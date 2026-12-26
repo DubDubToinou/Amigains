@@ -9,7 +9,7 @@ import { useStore } from '@/store/store';
 
 import { Icon } from './icons';
 import { Chip, Txt } from './kit';
-import { MAX_WIDTH, useColors } from './theme';
+import { FONT, MAX_WIDTH, useColors } from './theme';
 
 type Kind = 'machine' | 'libre' | null;
 
@@ -46,7 +46,7 @@ export function ExerciseList({
           <TextInput
             accessibilityLabel="Rechercher un exercice" placeholder="Développé couché, squat, dos…"
             placeholderTextColor={c.muted} value={query} onChangeText={setQuery} autoCorrect={false}
-            clearButtonMode="while-editing" style={{ flex: 1, height: 46, fontSize: 16, color: c.text }}
+            clearButtonMode="while-editing" style={{ flex: 1, height: 46, fontFamily: FONT.regular, fontSize: 16, color: c.text }}
           />
         </View>
         <Chips>
@@ -91,16 +91,16 @@ export function ExerciseList({
               style={({ pressed }) => ({
                 flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11,
                 marginBottom: 6, borderRadius: 12, borderWidth: 2, opacity: pressed ? 0.6 : 1,
-                backgroundColor: c.surface, borderColor: on ? c.primary : c.surface,
+                backgroundColor: c.surface, borderColor: on ? c.accent : c.surface,
               })}>
               <View style={{ flex: 1 }}>
                 <Txt v="strong">{item.name}</Txt>
                 <Txt v="small" c="muted">{ZONES[item.zone]}, {EQUIPMENTS[item.equipment].toLowerCase()}</Txt>
               </View>
               {selected ? (
-                <Icon name={on ? 'check' : 'plus'} size={22} color={on ? c.primary : c.muted} />
+                <Icon name={on ? 'check' : 'plus'} size={22} color={on ? c.accent : c.muted} />
               ) : favorites.includes(item.id) ? (
-                <Icon name="starOn" size={18} color={c.yellow} />
+                <Icon name="starOn" size={18} color={c.gold} />
               ) : null}
             </Pressable>
           );

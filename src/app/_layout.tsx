@@ -1,5 +1,7 @@
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
-import { BarlowCondensed_700Bold } from '@expo-google-fonts/barlow-condensed/700Bold';
+import { Gabarito_400Regular } from '@expo-google-fonts/gabarito/400Regular';
+import { Gabarito_600SemiBold } from '@expo-google-fonts/gabarito/600SemiBold';
+import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
+import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -11,7 +13,7 @@ import { onAuth } from '@/lib/auth';
 import { syncReminder } from '@/lib/notify';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
-import { DISPLAY_MEDIUM, useColors } from '@/ui/theme';
+import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -20,7 +22,7 @@ const sync = () => void syncWorkouts().catch(() => {}); // Hors ligne : on rées
 export default function RootLayout() {
   const dark = useColorScheme() === 'dark';
   const c = useColors();
-  const [fonts, fontError] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_700Bold });
+  const [fonts, fontError] = useFonts({ Gabarito_400Regular, Gabarito_600SemiBold, Gabarito_700Bold, Gabarito_800ExtraBold });
   const ready = useStore((s) => s.ready);
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
@@ -52,12 +54,12 @@ export default function RootLayout() {
     <ThemeProvider
       value={{
         ...base,
-        colors: { ...base.colors, background: c.bg, card: c.surface, text: c.text, border: c.line, primary: c.primary },
+        colors: { ...base.colors, background: c.bg, card: c.surface, text: c.text, border: c.line, primary: c.accent },
       }}>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerTitleStyle: { fontFamily: DISPLAY_MEDIUM, fontSize: 21 },
+          headerTitleStyle: { fontFamily: FONT.heading, fontSize: 20 },
           headerBackButtonDisplayMode: 'minimal',
           headerShadowVisible: false,
         }}>
@@ -74,6 +76,8 @@ export default function RootLayout() {
           <Stack.Screen name="rewards" options={{ title: 'Récompenses' }} />
           <Stack.Screen name="routine/[id]" options={{ title: 'Mon programme' }} />
           <Stack.Screen name="goal-new" options={{ title: 'Nouvel objectif', presentation: 'modal' }} />
+          <Stack.Screen name="profile" options={{ title: 'Profil' }} />
+          <Stack.Screen name="zone/[id]" options={{ title: 'Zone' }} />
           <Stack.Screen name="settings" options={{ title: 'Réglages' }} />
           <Stack.Screen name="sign-in" options={{ title: 'Connexion', presentation: 'modal' }} />
           <Stack.Screen name="auth/callback" options={{ headerShown: false }} />

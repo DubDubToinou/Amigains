@@ -40,12 +40,12 @@ export default function ChallengeNew() {
         {() => (
           <>
             <Field label="Titre" placeholder="Janvier en forme" value={title} onChangeText={setTitle} maxLength={60} />
-            <Txt v="small" style={{ fontWeight: '600' }}>On compte quoi ?</Txt>
+            <Txt v="label">On compte quoi ?</Txt>
             <Row style={{ flexWrap: 'wrap' }}>
               {METRICS.map((x) => <Chip key={x.value} label={x.label} on={x.value === metric} onPress={() => setMetric(x.value)} />)}
             </Row>
             <Field label={m.field} placeholder={m.placeholder} keyboardType="number-pad" value={target} onChangeText={setTarget} maxLength={8} />
-            <Txt v="small" style={{ fontWeight: '600' }}>Durée, à partir d’aujourd’hui</Txt>
+            <Txt v="label">Durée, à partir d’aujourd’hui</Txt>
             <Row style={{ flexWrap: 'wrap' }}>
               {DAYS.map((d) => <Chip key={d} label={`${d} jours`} on={d === days} onPress={() => setDays(d)} />)}
             </Row>

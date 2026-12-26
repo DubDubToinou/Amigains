@@ -15,7 +15,7 @@ export function ObjectivePicker({ value, onChange }: { value: Objective; onChang
           key={o} accessibilityRole="radio" accessibilityState={{ checked: o === value }} onPress={() => onChange(o)}
           style={{
             backgroundColor: c.surface, borderRadius: 12, padding: 14, borderWidth: 2,
-            borderColor: o === value ? c.primary : 'transparent',
+            borderColor: o === value ? c.accent : 'transparent',
           }}>
           <Txt v="strong">{OBJECTIVES[o].label}</Txt>
           <Txt v="small" c="muted">{OBJECTIVES[o].hint}</Txt>

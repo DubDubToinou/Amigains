@@ -40,30 +40,29 @@ export function BarLoad({ totalKg, barKg }: { totalKg: number; barKg: number }) 
   );
 }
 
-const WEEK_COLORS = ['#C8202F', '#1F5FBF', '#F2B705', '#2B8A4B'];
-
 /** La semaine est une barre à charger : une séance terminée ajoute un disque. */
-export function WeekBar({ done, target }: { done: number; target: number }) {
+export function WeekBar({ done, target, onGloss }: { done: number; target: number; onGloss?: boolean }) {
   const c = useColors();
+  const bar = onGloss ? c.onGlossMuted : c.bar;
   const slots = Math.max(done, target);
   return (
     <View
       accessible accessibilityLabel={`${done} séances sur ${target} cette semaine`}
       style={{ flexDirection: 'row', alignItems: 'center', height: 76 }}>
-      <View style={{ width: 18, height: 10, backgroundColor: c.bar, borderRadius: 2 }} />
-      <View style={{ width: 7, height: 28, backgroundColor: c.bar, borderRadius: 2, marginRight: 4 }} />
+      <View style={{ width: 18, height: 10, backgroundColor: bar, borderRadius: 2 }} />
+      <View style={{ width: 7, height: 28, backgroundColor: bar, borderRadius: 2, marginRight: 4 }} />
       {Array.from({ length: slots }, (_, i) => (
         <View
           key={i}
           style={[
             { width: 20, height: 74, borderRadius: 5, marginRight: 4 },
             i < done
-              ? { backgroundColor: WEEK_COLORS[i % 4] }
-              : { borderWidth: 2, borderStyle: 'dashed', borderColor: c.bar },
+              ? { backgroundColor: c.goldFill }
+              : { borderWidth: 2, borderStyle: 'dashed', borderColor: bar },
           ]}
         />
       ))}
-      <View style={{ flex: 1, height: 14, backgroundColor: c.bar, borderRadius: 3 }} />
+      <View style={{ flex: 1, height: 14, backgroundColor: bar, borderRadius: 3 }} />
     </View>
   );
 }

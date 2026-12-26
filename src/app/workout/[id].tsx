@@ -55,16 +55,16 @@ export default function WorkoutScreen() {
           <Row>
             <Row style={{ gap: 3 }}>
               <Txt v="strong">+{won.gain.xp} XP</Txt>
-              <Icon name="bolt" size={18} color={c.blue} />
+              <Icon name="bolt" size={18} color={c.xp} />
             </Row>
             <Coins n={won.coins} />
           </Row>
         </Row>
         {won.gain.xp ? null : <Txt c="muted">Valide au moins 3 séries pour qu’une séance rapporte de l’XP et des jetons.</Txt>}
-        {won.streak ? <Line icon="flame" color={c.primary} text={`Streak de ${plural(won.streak, 'semaine')}`} /> : null}
-        {won.levelUp ? <Line icon="bolt" color={c.blue} text={`Niveau ${won.levelUp} atteint`} /> : null}
-        {won.quests.map((q) => <Line key={q.id} icon="check" color={c.green} text={`Quête : ${q.label}`} coins={q.coins} />)}
-        {won.badges.map((b) => <Line key={b.id} icon="medal" color={c.yellow} text={`Badge : ${b.label}`} coins={b.coins} />)}
+        {won.streak ? <Line icon="flame" color={c.streak} text={`Streak de ${plural(won.streak, 'semaine')}`} /> : null}
+        {won.levelUp ? <Line icon="bolt" color={c.xp} text={`Niveau ${won.levelUp} atteint`} /> : null}
+        {won.quests.map((q) => <Line key={q.id} icon="check" color={c.accent} text={`Quête : ${q.label}`} coins={q.coins} />)}
+        {won.badges.map((b) => <Line key={b.id} icon="medal" color={c.gold} text={`Badge : ${b.label}`} coins={b.coins} />)}
       </Card>
 
       {records.length ? (
@@ -72,7 +72,7 @@ export default function WorkoutScreen() {
           <Txt v="heading">{records.length > 1 ? 'Records battus' : 'Record battu'}</Txt>
           {records.map((r) => (
             <Line
-              key={r.exerciseId + r.label} icon="trophy" color={c.yellow}
+              key={r.exerciseId + r.label} icon="trophy" color={c.gold}
               text={`${exerciseName(r.exerciseId)} : ${
                 r.label === 'kg' ? kg(r.value) : r.label === 'seconds' ? clock(r.value) : plural(r.value, 'répétition')
               }`}

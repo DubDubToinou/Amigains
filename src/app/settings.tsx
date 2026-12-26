@@ -49,7 +49,7 @@ export default function Settings() {
         <Card>
           <Row>
             <Txt style={{ flex: 1 }}>Me rappeler de m’entraîner après deux jours sans séance</Txt>
-            <Switch accessibilityLabel="Rappels d’entraînement" value={s.reminders} onValueChange={setReminders} trackColor={{ true: c.green }} />
+            <Switch accessibilityLabel="Rappels d’entraînement" value={s.reminders} onValueChange={setReminders} trackColor={{ true: c.accent }} />
           </Row>
         </Card>
       )}

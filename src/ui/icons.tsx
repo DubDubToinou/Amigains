@@ -7,6 +7,7 @@ const both = (ios: Name['ios'], android: Name['android']): Name => ({ ios, andro
 const ICONS = {
   home: both('house.fill', 'home'),
   exercises: both('dumbbell.fill', 'fitness_center'),
+  stats: both('chart.bar.fill', 'bar_chart'),
   goals: both('target', 'target'),
   community: both('person.2.fill', 'group'),
   profile: both('person.crop.circle.fill', 'account_circle'),

@@ -8,7 +8,7 @@ import { dayKey, dayLabel, num, plural } from '@/lib/format';
 import { syncWorkouts } from '@/lib/sync';
 import { weekStart } from '@/lib/workout';
 import { useLoad } from '@/ui/hooks';
-import { Button, Card, Chip, Empty, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
+import { Button, Card, Chip, Empty, IconButton, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
 import { attempt, metricText, PostCard, RankRow, WithAccount } from '@/ui/social';
 
 type Tab = 'feed' | 'friends' | 'challenges';
@@ -17,7 +17,10 @@ export default function Community() {
   const [tab, setTab] = useState<Tab>('feed');
   return (
     <Page top>
-      <Txt v="title">Communauté</Txt>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt v="title">Communauté</Txt>
+        <IconButton icon="profile" size={28} label="Mon profil" onPress={() => router.push('/profile')} />
+      </Row>
       <WithAccount>
         {(me) => (
           <>

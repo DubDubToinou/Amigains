@@ -19,7 +19,7 @@ import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Empty, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
-import { MAX_WIDTH, useColors } from '@/ui/theme';
+import { FONT, MAX_WIDTH, useColors } from '@/ui/theme';
 
 const buzz = (kind: 'set' | 'rest' | 'error') => {
   if (Platform.OS === 'web') return;
@@ -49,7 +49,7 @@ function NumInput({
         onChange(n !== null && integer ? Math.round(n) : n);
       }}
       style={{
-        flex: 1, minWidth: 0, height: 46, borderRadius: 10, textAlign: 'center', fontSize: 18, fontWeight: '600',
+        flex: 1, minWidth: 0, height: 46, borderRadius: 10, textAlign: 'center', fontSize: 18, fontFamily: FONT.strong,
         backgroundColor: c.sunken, color: c.text,
       }}
     />
@@ -73,7 +73,7 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
   };
 
   return (
-    <Row style={{ gap: 6, borderRadius: 10, backgroundColor: set.done ? c.greenSoft : undefined }}>
+    <Row style={{ gap: 6, borderRadius: 10, backgroundColor: set.done ? c.doneSoft : undefined }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${set.kind === 'warmup' ? 'Échauffement' : `Série ${index}`}. Toucher pour changer le type`}
@@ -85,7 +85,7 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
       {time ? (
         running ? (
           <View style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="heading" c="primary">{clock((now - watch.startedAt) / 1000)}</Txt>
+            <Txt v="heading" c="accent">{clock((now - watch.startedAt) / 1000)}</Txt>
           </View>
         ) : (
           <NumInput
@@ -111,9 +111,9 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
         onPress={toggle}
         style={{
           width: 48, height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: set.done ? c.green : c.line,
+          backgroundColor: set.done ? c.accent : c.line,
         }}>
-        <Icon name="check" size={22} color={set.done ? c.surface : c.muted} />
+        <Icon name="check" size={22} color={set.done ? c.onAccent : c.muted} />
       </Pressable>
       <IconButton icon="close" size={16} label={`Supprimer la série ${index}`} onPress={() => removeSet(ex.id, set.id)} />
     </Row>
@@ -214,7 +214,7 @@ function RestBar() {
   return (
     <View style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line, paddingBottom: bottom }}>
       <View style={{ padding: 14, gap: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
-        <Meter ratio={left / rest.totalSec} color={c.primary} label="Repos restant" />
+        <Meter ratio={left / rest.totalSec} color={c.accent} label="Repos restant" />
         <Row style={{ justifyContent: 'space-between' }}>
           <View>
             <Txt v="small" c="muted">Repos</Txt>
@@ -273,7 +273,7 @@ export default function Session() {
       <Card>
         <TextInput
           accessibilityLabel="Nom de la séance" value={active.title} onChangeText={renameActive} maxLength={60}
-          style={{ fontSize: 17, fontWeight: '600', color: c.text, padding: 0, minHeight: 30 }}
+          style={{ fontSize: 17, fontFamily: FONT.strong, color: c.text, padding: 0, minHeight: 30 }}
         />
         <Row style={{ justifyContent: 'space-between' }}>
           <Elapsed from={active.startedAt} />
