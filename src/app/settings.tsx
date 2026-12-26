@@ -24,7 +24,7 @@ export default function Settings() {
 
   const setReminders = async (on: boolean) => {
     if (on && !(await askPermission()))
-      return notice('Notifications désactivées', 'Autorise-les pour SportCompanion dans les réglages du téléphone.');
+      return notice('Notifications désactivées', 'Autorise-les pour Amigains dans les réglages du téléphone.');
     updateSettings({ reminders: on });
   };
 
@@ -113,7 +113,7 @@ export default function Settings() {
         </Card>
       ) : null}
       <Txt v="small" c="muted">
-        Catalogue d’exercices : exercises-dataset, © 2026 Hasan Emir Yıldırım, licence MIT. Noms français : SportCompanion.
+        Catalogue d’exercices : exercises-dataset, © 2026 Hasan Emir Yıldırım, licence MIT. Noms français : Amigains.
       </Txt>
     </Page>
   );

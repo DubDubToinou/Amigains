@@ -1,4 +1,4 @@
-# SportCompanion
+# Amigains
 
 Application de musculation pour iOS et Android : suivi de séance, 1 324 exercices expliqués en français, objectifs,
 gamification et communauté.
@@ -15,14 +15,14 @@ npx expo start
 
 Scanne le QR code avec Expo Go, ou appuie sur `w` pour un aperçu dans le navigateur. La connexion sociale demande une
 version de développement (`npx eas-cli@latest build --profile development`), car Expo Go ne connaît pas l'adresse de
-retour `sportcompanion://`.
+retour `amigains://`.
 
 ## Activer les comptes et la communauté
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute `supabase/migrations/0001_communaute.sql`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
-4. Dans **Authentication > URL Configuration**, ajoute `sportcompanion://auth/callback` aux adresses de redirection.
+4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
    son portail développeur, avec comme adresse de retour `https://<projet>.supabase.co/auth/v1/callback` :
 
@@ -32,7 +32,7 @@ retour `sportcompanion://`.
    | Facebook | Facebook | developers.facebook.com |
    | X (Twitter) | X / Twitter (OAuth 2.0) | developer.x.com |
    | LinkedIn | LinkedIn (OIDC) | linkedin.com/developers |
-   | Apple | Apple (ajouter aussi l'identifiant `com.dubdubtoinou.sportcompanion`) | developer.apple.com |
+   | Apple | Apple (ajouter aussi l'identifiant `com.dubdubtoinou.amigains`) | developer.apple.com |
 
 6. Pour la connexion par e-mail, ajoute `{{ .Token }}` au modèle **Magic Link** afin que le message contienne le code.
 
@@ -83,7 +83,7 @@ psql -d sc_test -f supabase/tests/stub_supabase.sql -f supabase/migrations/0001_
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
 - Politique de confidentialité et adresse de contact publiques.
 - Modération : les signalements arrivent dans la table `reports`, les mots refusés sont dans `banned_words`.
-- L'identifiant `com.dubdubtoinou.sportcompanion` (`app.json`) ne peut plus changer après la première publication.
+- L'identifiant `com.dubdubtoinou.amigains` (`app.json`) ne peut plus changer après la première publication.
 
 ## Catalogue
 
