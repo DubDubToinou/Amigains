@@ -36,7 +36,7 @@ export default function ExerciseScreen() {
         options={{
           headerRight: () => (
             <IconButton
-              icon={fav ? 'starOn' : 'star'} color={fav ? c.yellow : c.muted}
+              icon={fav ? 'starOn' : 'star'} color={fav ? c.gold : c.muted}
               label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onPress={() => toggleFavorite(id)}
             />
           ),
@@ -55,7 +55,7 @@ export default function ExerciseScreen() {
         <Txt v="heading">Comment faire</Txt>
         {e.steps.map((step, i) => (
           <Row key={i} style={{ alignItems: 'flex-start' }}>
-            <Txt v="heading" c="primary" style={{ width: 22 }}>{i + 1}</Txt>
+            <Txt v="heading" c="accent" style={{ width: 22 }}>{i + 1}</Txt>
             <Txt style={{ flex: 1 }}>{step}</Txt>
           </Row>
         ))}

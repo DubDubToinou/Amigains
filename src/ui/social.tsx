@@ -52,9 +52,9 @@ export function Avatar({ person, size = 42 }: { person: Person; size?: number })
   return (
     <View
       style={{
-        width: size, height: size, borderRadius: size / 2, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center',
+        width: size, height: size, borderRadius: size / 2, backgroundColor: c.glossBottom, alignItems: 'center', justifyContent: 'center',
       }}>
-      <Txt v="heading" style={{ color: c.surface, fontSize: size * 0.48, lineHeight: size * 0.6 }}>
+      <Txt v="heading" style={{ color: c.onGloss, fontSize: size * 0.48, lineHeight: size * 0.6 }}>
         {person.display_name.slice(0, 1).toUpperCase()}
       </Txt>
     </View>
@@ -105,7 +105,7 @@ export function SharedWorkoutView({ w }: { w: SharedWorkout }) {
       {w.exercises.slice(0, 6).map((e, i) => (
         <Row key={i} style={{ justifyContent: 'space-between' }}>
           <Txt v="small" style={{ flex: 1 }}>{e.sets} × {e.name}</Txt>
-          <Txt v="small" style={{ fontWeight: '600' }}>{e.best}</Txt>
+          <Txt v="label">{e.best}</Txt>
         </Row>
       ))}
       {w.exercises.length > 6 ? <Txt v="small" c="muted">et {plural(w.exercises.length - 6, 'autre exercice', 'autres exercices')}</Txt> : null}
@@ -157,7 +157,7 @@ export function PostCard({
       {post.body ? <Txt>{post.body}</Txt> : null}
       {post.workout ? <SharedWorkoutView w={post.workout} /> : null}
       <Row style={{ gap: 20 }}>
-        <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.primary : c.muted} n={post.likes}
+        <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.accent : c.muted} n={post.likes}
           label={post.liked ? 'Retirer mon j’aime' : 'J’aime'} onPress={like} />
         <Action icon="comment" color={c.muted} n={post.comments} label="Commentaires"
           onPress={open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
@@ -181,7 +181,7 @@ function Action({ icon, color, n, label, onPress }: {
 
 export function RankRow({ rank, person, me, value, sub }: { rank: number; person: Person; me: string; value: string; sub?: string }) {
   const c = useColors();
-  const medal = ['#F2B705', '#A7B0B9', '#B8763E'][rank - 1];
+  const medal = ['#F2C230', '#A9B8B0', '#C08A55'][rank - 1];
   const mine = person.id === me;
   return (
     <Pressable
@@ -194,7 +194,7 @@ export function RankRow({ rank, person, me, value, sub }: { rank: number; person
         style={{
           width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: medal,
         }}>
-        <Txt v="heading" style={medal ? { color: '#14171B' } : undefined}>{rank}</Txt>
+        <Txt v="heading" style={medal ? { color: c.onGold } : undefined}>{rank}</Txt>
       </View>
       <Avatar person={person} size={36} />
       <View style={{ flex: 1 }}>

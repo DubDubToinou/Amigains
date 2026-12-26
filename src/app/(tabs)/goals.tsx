@@ -45,7 +45,7 @@ export default function Goals() {
             <Row style={{ alignItems: 'flex-start' }}>
               <View style={{ flex: 1 }}>
                 <Txt v="heading">{t.title}</Txt>
-                <Txt v="small" c={r.late ? 'primary' : 'muted'}>
+                <Txt v="small" c={r.late ? 'danger' : 'muted'}>
                   {r.reached ? 'Objectif atteint' : g.deadline ? `${r.late ? 'Échéance passée le' : 'Avant le'} ${dayLabel(g.deadline)}` : 'Sans date limite'}
                 </Txt>
               </View>
@@ -56,7 +56,7 @@ export default function Goals() {
                 }}
               />
             </Row>
-            <Meter ratio={r.ratio} color={r.reached ? c.green : c.blue} label={t.title} />
+            <Meter ratio={r.ratio} color={r.reached ? c.goldFill : c.accent} label={t.title} />
             <Txt v="small" c="muted">Aujourd’hui : {t.value(r.current)}</Txt>
           </Card>
         );

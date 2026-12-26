@@ -17,12 +17,12 @@ export default function Rewards() {
     <Page>
       <Row style={{ alignItems: 'stretch' }}>
         <Card style={{ flex: 1, gap: 2 }}>
-          <Icon name="flame" size={28} color={p.streak ? c.primary : c.bar} />
+          <Icon name="flame" size={28} color={p.streak ? c.streak : c.bar} />
           <Txt v="hero">{num(p.streak)}</Txt>
           <Txt v="small" c="muted">{p.streak >= 2 ? 'semaines' : 'semaine'} de streak. Record : {num(p.bestStreak)}</Txt>
         </Card>
         <Card style={{ flex: 1, gap: 2 }}>
-          <Icon name="coin" size={28} color={c.yellow} />
+          <Icon name="coin" size={28} color={c.gold} />
           <Txt v="hero">{num(p.coins)}</Txt>
           <Txt v="small" c="muted">jetons. Bientôt utilisables dans l’application</Txt>
         </Card>

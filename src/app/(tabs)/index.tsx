@@ -10,7 +10,7 @@ import { WeekBar } from '@/ui/barbell';
 import { confirm } from '@/ui/dialogs';
 import { QuestList, Wallet } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
-import { Button, Card, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, GlossCard, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -41,14 +41,15 @@ export default function Home() {
 
   return (
     <Page top>
-      <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <Txt v="title">Ta semaine</Txt>
+      <Row style={{ justifyContent: 'space-between' }}>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
+        <IconButton icon="profile" size={28} label="Mon profil" onPress={() => router.push('/profile')} />
       </Row>
 
-      <Card>
-        <WeekBar done={p.week.done} target={p.week.target} />
-        <Txt v="heading">
+      <GlossCard>
+        <Txt v="title" c="onGloss">Ta semaine</Txt>
+        <WeekBar onGloss done={p.week.done} target={p.week.target} />
+        <Txt v="heading" c="onGloss">
           {left > 0
             ? `Encore ${plural(left, 'séance')} pour ${p.streak ? 'garder ton streak' : 'lancer ton streak'}`
             : `Semaine chargée, streak de ${plural(p.streak, 'semaine')}`}
@@ -59,13 +60,13 @@ export default function Home() {
               key={i} accessible accessibilityLabel={`${DAY_NAMES[i]}, ${days[i] ? 'entraînement fait' : 'pas de séance'}`}
               style={{
                 width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
-                backgroundColor: days[i] ? c.text : c.sunken,
+                backgroundColor: days[i] ? c.goldFill : 'transparent', borderWidth: days[i] ? 0 : 1, borderColor: c.glossLine,
               }}>
-              <Txt v="small" style={{ fontWeight: '700', color: days[i] ? c.surface : c.muted }}>{d}</Txt>
+              <Txt v="label" style={{ color: days[i] ? c.onGold : c.onGlossMuted }}>{d}</Txt>
             </View>
           ))}
         </Row>
-      </Card>
+      </GlossCard>
 
       {active ? (
         <Button label={`Reprendre : ${active.title}`} icon="play" onPress={() => router.push('/session')} />

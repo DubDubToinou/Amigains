@@ -27,3 +27,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Gabarito
+
+Police de l’application, distribuée par `@expo-google-fonts/gabarito`.
+Licence SIL Open Font License 1.1 : Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
