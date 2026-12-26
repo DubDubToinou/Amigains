@@ -10,7 +10,7 @@ export const light = {
   /** Vert d'action : icônes, liens, jauges, graphiques. */
   accent: '#067344', onAccent: '#FFFFFF',
   /** Dégradé brillant des boutons et des grandes surfaces, du haut vers le bas. */
-  glossTop: '#0A8450', glossBottom: '#04502F', onGloss: '#FFFFFF', onGlossMuted: '#CBEBDA', glossLine: '#3FB583',
+  glossTop: '#087546', glossBottom: '#04502F', onGloss: '#FFFFFF', onGlossMuted: '#CBEBDA', glossLine: '#3FB583',
   doneSoft: '#D3EFE0', gold: '#8A6100', goldFill: '#F2C230', onGold: '#0A1F15',
   streak: '#C2500A', xp: '#0B6B78', danger: '#B3261E',
   bar: '#7F9689',
@@ -22,7 +22,7 @@ export const dark: Colors = {
   bg: '#06140E', surface: '#0C2118', sunken: '#143326', line: '#23493A',
   text: '#EDF7F1', muted: '#9CBBAA',
   accent: '#2BD98A', onAccent: '#06140E',
-  glossTop: '#0A8450', glossBottom: '#04502F', onGloss: '#FFFFFF', onGlossMuted: '#CBEBDA', glossLine: '#3FB583',
+  glossTop: '#087546', glossBottom: '#04502F', onGloss: '#FFFFFF', onGlossMuted: '#CBEBDA', glossLine: '#3FB583',
   doneSoft: '#0F4A31', gold: '#F2C230', goldFill: '#F2C230', onGold: '#0A1F15',
   streak: '#FF9A4D', xp: '#6FDCE3', danger: '#FF7A6E',
   bar: '#5E7D6E',

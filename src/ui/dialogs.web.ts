@@ -21,7 +21,7 @@ function open(title: string, message: string | undefined, buttons: { label: stri
       const button = document.createElement('button');
       button.textContent = b.label;
       button.style.cssText = `min-height:44px;padding:0 16px;border-radius:10px;font:16px ${FONT.strong},system-ui;cursor:pointer;${
-        b.main ? 'background:linear-gradient(#0A8450,#04502F);color:#fff;border:0' : `background:transparent;color:${fg};border:1px solid ${line}`
+        b.main ? 'background:linear-gradient(#087546,#04502F);color:#fff;border:0' : `background:transparent;color:${fg};border:1px solid ${line}`
       }`;
       button.onclick = () => {
         answer = b.value;
