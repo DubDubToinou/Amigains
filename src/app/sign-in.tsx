@@ -49,7 +49,7 @@ export default function SignIn() {
       <Txt v="title">Rejoins tes amis</Txt>
       <Txt c="muted">
         Un compte sert à la communauté et sauvegarde tes séances en ligne. Leur détail reste privé. Tes amis voient ton XP
-        et ton nombre de séances de la semaine.
+        et ton nombre de séances de la semaine, du mois et de l’année.
       </Txt>
       <View style={{ gap: 10 }}>
         {PROVIDERS.map((p) => (

@@ -5,8 +5,8 @@ import {
   fetchChallenges, fetchFeed, fetchFriends, PAGE, type Challenge, type Post,
 } from '@/lib/community';
 import { dayKey, dayLabel, num, plural } from '@/lib/format';
+import { RANK_PERIODS, rankRange, type RankPeriod } from '@/lib/ranking';
 import { syncWorkouts } from '@/lib/sync';
-import { weekStart } from '@/lib/workout';
 import { useLoad } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, IconButton, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
 import { attempt, metricText, PostCard, RankRow, WithAccount } from '@/ui/social';
@@ -88,34 +88,44 @@ function Feed({ me }: { me: string }) {
 }
 
 function Friends({ me }: { me: string }) {
-  const { data, error, reload } = useLoad(async () => {
-    await syncWorkouts().catch(() => {});
-    const monday = new Date(weekStart(Date.now()));
-    const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-    return fetchFriends(dayKey(monday), dayKey(sunday));
-  }, me);
+  const [period, setPeriod] = useState<RankPeriod>('week');
   return (
     <>
-      {error && !data ? <Failed text={error} retry={reload} /> : null}
-      {!data && !error ? <Loading /> : null}
-      {data ? (
-        <Card>
-          <Txt v="heading">XP de la semaine</Txt>
-          {data.map((r, i) => (
-            <RankRow
-              key={r.user_id} rank={i + 1} me={me} person={{ ...r, id: r.user_id }}
-              value={`${num(r.xp)} XP`} sub={plural(r.sessions, 'séance')}
-            />
-          ))}
-          <Txt v="small" c="muted">
-            {data.length > 1
-              ? 'Le classement repart de zéro chaque lundi.'
-              : 'Tu es seul pour l’instant. Vous apparaissez ici dès que vous vous abonnez l’un à l’autre.'}
-          </Txt>
-        </Card>
-      ) : null}
+      <Row style={{ flexWrap: 'wrap' }}>
+        {RANK_PERIODS.map((p) => (
+          <Chip key={p.value} label={p.label} on={p.value === period} onPress={() => setPeriod(p.value)} />
+        ))}
+      </Row>
+      {/* `key` : un changement de période ne montre jamais les chiffres de la précédente. */}
+      <Ranking key={period} me={me} period={period} />
       <Button icon="search" label="Trouver des amis" onPress={() => router.push('/people')} />
     </>
+  );
+}
+
+function Ranking({ me, period }: { me: string; period: RankPeriod }) {
+  const { title, reset } = RANK_PERIODS.find((p) => p.value === period)!;
+  const { data, error, reload } = useLoad(async () => {
+    await syncWorkouts().catch(() => {});
+    const { from, to } = rankRange(period, Date.now());
+    return fetchFriends(from, to);
+  }, me);
+  if (!data) return error ? <Failed text={error} retry={reload} /> : <Loading />;
+  return (
+    <Card>
+      <Txt v="heading">{title}</Txt>
+      {data.map((r, i) => (
+        <RankRow
+          key={r.user_id} rank={i + 1} me={me} person={{ ...r, id: r.user_id }}
+          value={`${num(r.xp)} XP`} sub={plural(r.sessions, 'séance')}
+        />
+      ))}
+      <Txt v="small" c="muted">
+        {data.length > 1
+          ? reset
+          : 'Tu es seul pour l’instant. Vous apparaissez ici dès que vous vous abonnez l’un à l’autre.'}
+      </Txt>
+    </Card>
   );
 }
 
