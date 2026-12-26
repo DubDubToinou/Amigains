@@ -1,0 +1,207 @@
+import { router } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { useAuth } from '@/lib/auth';
+import {
+  blockPerson, deletePost, errorText, report, setLike, type Metric, type Person, type Post, type ReportTarget, type SharedWorkout,
+} from '@/lib/community';
+import { ago, duration, num, plural, volumeLabel } from '@/lib/format';
+import { supabase } from '@/lib/supabase';
+
+import { confirm, notice } from './dialogs';
+import { useNow } from './hooks';
+import { Icon } from './icons';
+import { Button, Card, Empty, IconButton, Loading, Row, Txt } from './kit';
+import { useColors } from './theme';
+
+/** Affiche `children` avec l'identifiant de la personne connectée, sinon invite à se connecter. */
+export function WithAccount({ children }: { children: (me: string) => ReactNode }) {
+  const { ready, session } = useAuth();
+  if (!ready) return <Loading />;
+  if (session) return <>{children(session.user.id)}</>;
+  return supabase ? (
+    <Empty
+      title="Entraîne-toi avec les autres"
+      text="Partage tes séances, compare ton XP avec tes amis et relève des défis à plusieurs."
+      action={<Button label="Se connecter" onPress={() => router.push('/sign-in')} />}
+    />
+  ) : (
+    <Empty
+      title="La communauté arrive bientôt"
+      text="Le serveur n’est pas encore configuré. Tout le reste de l’application fonctionne sans compte."
+    />
+  );
+}
+
+export const metricText = (m: Metric, n: number) =>
+  m === 'sessions' ? plural(n, 'séance') : m === 'volume' ? volumeLabel(n) : `${num(n)} min`;
+
+export async function attempt(job: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await job();
+    return true;
+  } catch (e) {
+    notice('Action impossible', errorText(e));
+    return false;
+  }
+}
+
+export function Avatar({ person, size = 42 }: { person: Person; size?: number }) {
+  const c = useColors();
+  return (
+    <View
+      style={{
+        width: size, height: size, borderRadius: size / 2, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center',
+      }}>
+      <Txt v="heading" style={{ color: c.surface, fontSize: size * 0.48, lineHeight: size * 0.6 }}>
+        {person.display_name.slice(0, 1).toUpperCase()}
+      </Txt>
+    </View>
+  );
+}
+
+const REASONS = ['Spam', 'Harcèlement ou haine', 'Contenu choquant', 'Conseil dangereux'];
+
+/** Signaler et bloquer, exigés par les magasins d'applications pour tout contenu publié par les membres. */
+export function SafetyMenu({
+  type, id, authorId, onHidden,
+}: { type: ReportTarget; id: string; authorId: string | null; onHidden: () => void }) {
+  const c = useColors();
+  return (
+    <View style={{ gap: 6, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
+      <Txt v="strong">Signaler</Txt>
+      {REASONS.map((r) => (
+        <Pressable
+          key={r} accessibilityRole="button" style={{ minHeight: 42, justifyContent: 'center' }}
+          onPress={async () => {
+            if (await attempt(() => report(type, id, r))) notice('Merci', 'Ton signalement a été transmis à la modération.');
+          }}>
+          <Txt>{r}</Txt>
+        </Pressable>
+      ))}
+      {authorId ? (
+        <Button
+          kind="danger" label="Bloquer cette personne"
+          onPress={async () => {
+            const ok = await confirm('Bloquer cette personne ?', 'Vous ne verrez plus rien l’un de l’autre. Elle n’en sera pas informée.', 'Bloquer');
+            if (ok && (await attempt(() => blockPerson(authorId)))) onHidden();
+          }}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+export function SharedWorkoutView({ w }: { w: SharedWorkout }) {
+  const c = useColors();
+  return (
+    <View style={{ backgroundColor: c.sunken, borderRadius: 12, padding: 12, gap: 6 }}>
+      <Txt v="heading">{w.title}</Txt>
+      <Txt v="small" c="muted">
+        {[duration(w.durationSec * 1000), plural(w.sets, 'série'), w.volumeKg ? volumeLabel(w.volumeKg) : null]
+          .filter(Boolean).join(', ')}
+      </Txt>
+      {w.exercises.slice(0, 6).map((e, i) => (
+        <Row key={i} style={{ justifyContent: 'space-between' }}>
+          <Txt v="small" style={{ flex: 1 }}>{e.sets} × {e.name}</Txt>
+          <Txt v="small" style={{ fontWeight: '600' }}>{e.best}</Txt>
+        </Row>
+      ))}
+      {w.exercises.length > 6 ? <Txt v="small" c="muted">et {plural(w.exercises.length - 6, 'autre exercice', 'autres exercices')}</Txt> : null}
+    </View>
+  );
+}
+
+export function PostCard({
+  post, me, onChange, onGone, open,
+}: { post: Post; me: string; onChange: (p: Post) => void; onGone: () => void; open?: boolean }) {
+  const c = useColors();
+  const now = useNow(60000);
+  const [menu, setMenu] = useState(false);
+  const mine = post.author.id === me;
+
+  const like = async () => {
+    const liked = !post.liked;
+    onChange({ ...post, liked, likes: post.likes + (liked ? 1 : -1) });
+    if (!(await attempt(() => setLike(post.id, me, liked)))) onChange(post);
+  };
+
+  return (
+    <Card>
+      <Row>
+        <Pressable
+          accessibilityRole="link" style={{ flex: 1 }}
+          onPress={() => router.push({ pathname: '/user/[id]', params: { id: post.author.id } })}>
+          <Row>
+            <Avatar person={post.author} />
+            <View style={{ flex: 1 }}>
+              <Txt v="strong">{post.author.display_name}</Txt>
+              <Txt v="small" c="muted">@{post.author.username}, {ago(Date.parse(post.created_at), now)}</Txt>
+            </View>
+          </Row>
+        </Pressable>
+        {mine ? (
+          <IconButton
+            icon="trash" label="Supprimer la publication"
+            onPress={async () => {
+              if ((await confirm('Supprimer cette publication ?', 'Ses commentaires seront supprimés aussi.', 'Supprimer')) &&
+                (await attempt(() => deletePost(post.id)))) onGone();
+            }}
+          />
+        ) : (
+          <IconButton icon="more" label="Signaler ou bloquer" onPress={() => setMenu(!menu)} />
+        )}
+      </Row>
+      {menu ? <SafetyMenu type="post" id={post.id} authorId={post.author.id} onHidden={onGone} /> : null}
+      {post.body ? <Txt>{post.body}</Txt> : null}
+      {post.workout ? <SharedWorkoutView w={post.workout} /> : null}
+      <Row style={{ gap: 20 }}>
+        <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.primary : c.muted} n={post.likes}
+          label={post.liked ? 'Retirer mon j’aime' : 'J’aime'} onPress={like} />
+        <Action icon="comment" color={c.muted} n={post.comments} label="Commentaires"
+          onPress={open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
+      </Row>
+    </Card>
+  );
+}
+
+function Action({ icon, color, n, label, onPress }: {
+  icon: 'heart' | 'heartOn' | 'comment'; color: string; n: number; label: string; onPress?: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={`${label}, ${n}`} onPress={onPress} disabled={!onPress} hitSlop={6}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40 }}>
+      <Icon name={icon} size={22} color={color} />
+      <Txt v="small">{n}</Txt>
+    </Pressable>
+  );
+}
+
+export function RankRow({ rank, person, me, value, sub }: { rank: number; person: Person; me: string; value: string; sub?: string }) {
+  const c = useColors();
+  const medal = ['#F2B705', '#A7B0B9', '#B8763E'][rank - 1];
+  const mine = person.id === me;
+  return (
+    <Pressable
+      accessibilityRole="link" onPress={() => router.push({ pathname: '/user/[id]', params: { id: person.id } })}
+      style={{
+        flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 12,
+        backgroundColor: mine ? c.sunken : undefined,
+      }}>
+      <View
+        style={{
+          width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: medal,
+        }}>
+        <Txt v="heading" style={medal ? { color: '#14171B' } : undefined}>{rank}</Txt>
+      </View>
+      <Avatar person={person} size={36} />
+      <View style={{ flex: 1 }}>
+        <Txt v="strong">{person.display_name}{mine ? ' (toi)' : ''}</Txt>
+        {sub ? <Txt v="small" c="muted">{sub}</Txt> : null}
+      </View>
+      <Txt v="heading">{value}</Txt>
+    </Pressable>
+  );
+}

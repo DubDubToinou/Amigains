@@ -1,0 +1,58 @@
+import { View } from 'react-native';
+
+import { num, plural } from '@/lib/format';
+import { REWARDS } from '@/lib/game';
+import { BadgeTile, QuestList } from '@/ui/game';
+import { useProgress } from '@/ui/hooks';
+import { Icon } from '@/ui/icons';
+import { Card, Meter, Page, Row, Txt } from '@/ui/kit';
+import { useColors } from '@/ui/theme';
+
+export default function Rewards() {
+  const c = useColors();
+  const p = useProgress();
+  const of = (period: string) => p.quests.filter((q) => q.period === period);
+  const r = REWARDS;
+  return (
+    <Page>
+      <Row style={{ alignItems: 'stretch' }}>
+        <Card style={{ flex: 1, gap: 2 }}>
+          <Icon name="flame" size={28} color={p.streak ? c.primary : c.bar} />
+          <Txt v="hero">{num(p.streak)}</Txt>
+          <Txt v="small" c="muted">{p.streak >= 2 ? 'semaines' : 'semaine'} de streak. Record : {num(p.bestStreak)}</Txt>
+        </Card>
+        <Card style={{ flex: 1, gap: 2 }}>
+          <Icon name="coin" size={28} color={c.yellow} />
+          <Txt v="hero">{num(p.coins)}</Txt>
+          <Txt v="small" c="muted">jetons. Bientôt utilisables dans l’application</Txt>
+        </Card>
+      </Row>
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Txt v="heading">Niveau {num(p.level)}</Txt>
+          <Txt c="muted">{num(p.levelXp)} / {num(p.levelSpan)} XP</Txt>
+        </Row>
+        <Meter ratio={p.levelXp / p.levelSpan} label={`Niveau ${p.level}`} />
+      </Card>
+      <QuestList title="Quêtes du jour" quests={of('day')} />
+      <QuestList title="Quêtes de la semaine" quests={of('week')} />
+      <QuestList title="Défi du mois" quests={of('month')} />
+      <Card>
+        <Txt v="heading">Badges : {num(p.badges.filter((b) => b.done).length)} sur {num(p.badges.length)}</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: '3%', rowGap: 8 }}>
+          {p.badges.map((b) => <BadgeTile key={b.id} badge={b} />)}
+        </View>
+      </Card>
+      <Card>
+        <Txt v="heading">Comment gagner</Txt>
+        <Txt>Séance d’au moins {r.minSets} séries : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
+        <Txt>Chaque exercice : {r.xp.exercise} XP et {r.coins.exercise} jetons. Chaque série : {r.xp.set} XP.</Txt>
+        <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
+        <Txt c="muted">
+          Le streak compte les semaines où tu atteins ton objectif ({plural(p.week.target, 'séance')}). Au-delà de{' '}
+          {r.maxExercises} exercices et {r.maxSets} séries, une séance ne rapporte pas plus : inutile de forcer.
+        </Txt>
+      </Card>
+    </Page>
+  );
+}

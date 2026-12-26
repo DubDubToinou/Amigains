@@ -1,0 +1,92 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
+
+import { exerciseName } from '@/data/catalog';
+import { clock, num } from '@/lib/format';
+import type { Routine } from '@/lib/types';
+import { setDraft, useDraft } from '@/store/draft';
+import { deleteRoutine, getState, saveRoutine, useStore } from '@/store/store';
+import { confirm } from '@/ui/dialogs';
+import { Button, Card, Field, IconButton, Page, Row, Txt } from '@/ui/kit';
+
+type Item = Routine['exercises'][number];
+
+function Stepper({ label, value, onStep }: { label: string; value: string; onStep: (d: -1 | 1) => void }) {
+  const small = { minHeight: 42, paddingVertical: 4, paddingHorizontal: 16 };
+  return (
+    <Row style={{ justifyContent: 'space-between' }}>
+      <Txt style={{ flex: 1 }}>{label}</Txt>
+      <Button kind="plain" label="−" style={small} onPress={() => onStep(-1)} />
+      <Txt v="strong" style={{ width: 52, textAlign: 'center' }}>{value}</Txt>
+      <Button kind="plain" label="+" style={small} onPress={() => onStep(1)} />
+    </Row>
+  );
+}
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+export default function RoutineScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const exists = useStore((s) => s.routines.some((r) => r.id === id));
+  const draft = useDraft();
+
+  useEffect(() => {
+    setDraft(getState().routines.find((r) => r.id === id) ?? { id, name: '', exercises: [] });
+    return () => setDraft(null);
+  }, [id]);
+
+  if (!draft) return <Page>{null}</Page>;
+  const patch = (i: number, p: Partial<Item>) =>
+    setDraft({ ...draft, exercises: draft.exercises.map((e, j) => (j === i ? { ...e, ...p } : e)) });
+  const move = (i: number, d: -1 | 1) => {
+    const exercises = [...draft.exercises];
+    [exercises[i], exercises[i + d]] = [exercises[i + d], exercises[i]];
+    setDraft({ ...draft, exercises });
+  };
+
+  return (
+    <Page>
+      <Field
+        label="Nom du programme" placeholder="Haut du corps" maxLength={60} value={draft.name}
+        onChangeText={(name) => setDraft({ ...draft, name })}
+      />
+      {draft.exercises.map((e, i) => (
+        <Card key={i}>
+          <Row>
+            <Txt v="heading" style={{ flex: 1 }}>{exerciseName(e.exerciseId)}</Txt>
+            {i > 0 ? <IconButton icon="up" label="Monter" onPress={() => move(i, -1)} /> : null}
+            {i < draft.exercises.length - 1 ? <IconButton icon="down" label="Descendre" onPress={() => move(i, 1)} /> : null}
+            <IconButton
+              icon="trash" label="Retirer"
+              onPress={() => setDraft({ ...draft, exercises: draft.exercises.filter((_, j) => j !== i) })}
+            />
+          </Row>
+          <Stepper label="Séries" value={num(e.sets)} onStep={(d) => patch(i, { sets: clamp(e.sets + d, 1, 12) })} />
+          <Stepper label="Répétitions" value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
+          <Stepper label="Repos" value={clock(e.restSec)} onStep={(d) => patch(i, { restSec: clamp(e.restSec + d * 15, 0, 600) })} />
+        </Card>
+      ))}
+      <Button
+        kind="plain" icon="plus" label="Ajouter des exercices"
+        onPress={() => router.push({ pathname: '/pick', params: { to: 'routine' } })}
+      />
+      <Button
+        label="Enregistrer" disabled={!draft.exercises.length}
+        onPress={() => {
+          saveRoutine({ ...draft, name: draft.name.trim() || 'Mon programme' });
+          router.back();
+        }}
+      />
+      {exists ? (
+        <Button
+          kind="danger" icon="trash" label="Supprimer le programme"
+          onPress={async () => {
+            if (!(await confirm('Supprimer ce programme ?', 'Tes séances passées sont conservées.', 'Supprimer'))) return;
+            deleteRoutine(id);
+            router.back();
+          }}
+        />
+      ) : null}
+    </Page>
+  );
+}

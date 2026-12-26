@@ -1,0 +1,462 @@
+1|Relevé de buste 3/4
+2|Flexion latérale à 45°
+3|Crunch vélo (air bike)
+1512|Étirement accroupi à quatre pattes
+6|Touches de talons alternées
+7|Tirage latéral alterné à la poulie
+1368|Rotations des chevilles
+3293|Traction archer
+3294|Pompe archer
+2355|Suspension aux sangles, jambes fléchies
+2333|Suspension aux sangles, jambes tendues
+3214|Toucher d'orteils circulaire, bras écartés
+3204|Relevé de buste complet, bras au-dessus de la tête
+9|Dips pectoraux assistés (à genoux)
+11|Relevé de genoux suspendu assisté
+10|Relevé de genoux suspendu avec repoussée du partenaire
+1708|Étirement assisté des mollets, allongé
+1709|Étirement assisté des fessiers, allongé
+1710|Étirement assisté des fessiers et du piriforme, allongé
+12|Relevé de jambes allongé avec repoussée latérale du partenaire
+13|Relevé de jambes allongé avec repoussée du partenaire
+14|Russian twist assisté
+15|Traction assistée, prise serrée parallèle
+16|Leg curl allongé assisté par un partenaire
+1713|Étirement assisté des quadriceps, sur le ventre
+1714|Étirement assisté du droit fémoral, sur le ventre
+17|Traction assistée
+1716|Étirement assisté des pectoraux, assis sur ballon
+1712|Étirement assisté des adducteurs, sur le côté
+1758|Relevé de buste assisté
+1431|Traction supination assistée, debout
+1432|Traction assistée, debout
+18|Extension triceps assistée debout (à la serviette)
+19|Dips triceps assistés (à genoux)
+2364|Dips pectoraux assistés, prise large (à genoux)
+3220|Sauts fente alternés
+3672|Pas avant-arrière
+1314|Extension du dos sur ballon
+3297|Back lever
+1405|Étirement du dos et des pectoraux
+1473|Saut en arrière
+20|Planche d'équilibre
+968|Curl biceps alterné à l'élastique
+969|V-up alterné à l'élastique
+970|Traction assistée à l'élastique
+971|Roulette abdominale assistée à l'élastique
+1254|Développé couché à l'élastique
+980|Extension de hanche buste penché à l'élastique
+972|Crunch vélo à l'élastique
+974|Tirage vertical prise serrée à l'élastique
+975|Pompe prise serrée à l'élastique
+976|Curl concentré à l'élastique
+3117|Tirage vertical prise serrée à l'élastique, dos fixe
+3116|Tirage vertical supination à l'élastique, dos fixe
+977|Élévation frontale et latérale à l'élastique
+978|Élévation frontale à l'élastique
+1408|Relevé de bassin à l'élastique
+979|Pallof press horizontal à l'élastique
+981|Relevé de buste jackknife à l'élastique
+983|Tirage vertical à un bras à genoux, à l'élastique
+985|Crunch avec rotation à genoux, à l'élastique
+984|Rotation interne de hanche allongé, à l'élastique
+1002|Relevé de jambe tendue allongé, à l'élastique
+986|Curl biceps à un bras au-dessus de la tête, à l'élastique
+987|Squat bulgare à un bras, à l'élastique
+988|Tirage bas à un bras debout, à l'élastique
+989|Développé pectoraux à un bras avec rotation, à l'élastique
+990|Tirage assis à un bras avec rotation, à l'élastique
+991|Pull through à l'élastique
+992|Relevé de buste avec poussée à l'élastique
+993|Oiseau à l'élastique
+994|Curl poignets inversé à l'élastique
+996|Rotation interne de hanche assis, à l'élastique
+1011|Rotation du buste assis, à l'élastique
+997|Développé épaules à l'élastique
+1018|Shrug à l'élastique
+998|Extension triceps latérale à l'élastique
+999|Extension mollet sur une jambe à l'élastique
+1000|Flexion de cheville sur une jambe à l'élastique
+1001|Squat bulgare à l'élastique
+1004|Squat à l'élastique
+1003|Squat avec tirage à l'élastique
+1005|Crunch debout à l'élastique
+1022|Tirage deltoïdes postérieurs debout, à l'élastique
+1007|Crunch debout avec rotation, à l'élastique
+1008|Montée sur banc à l'élastique
+1009|Soulevé de terre jambes semi-tendues à l'élastique
+1023|Soulevé de terre jambes semi-tendues dos plat, à l'élastique
+1010|Soulevé de terre jambes tendues à l'élastique
+1012|Développé épaules avec rotation, à l'élastique
+1369|Extension mollets à l'élastique (sous les deux pieds)
+1013|Tirage vertical supination à l'élastique
+1014|V-up à l'élastique
+1015|Pallof press vertical à l'élastique
+1016|Curl poignets à l'élastique
+1017|Élévation en Y à l'élastique
+23|Curl biceps alterné à la barre
+24|Squat avant sur banc à la barre
+25|Développé couché à la barre
+26|Squat sur banc à la barre
+1316|Pullover bras fléchis à la barre
+27|Rowing buste penché à la barre
+2407|Curl biceps à la barre (avec arm blaster)
+28|Épaulé-développé à la barre
+29|Squat avant à la barre, prise d'épaulé
+30|Développé couché prise serrée à la barre
+31|Curl à la barre
+32|Soulevé de terre à la barre
+33|Développé décliné à la barre
+34|Pullover décliné bras fléchis à la barre
+35|Skull press décliné prise serrée à la barre
+1255|Pullover décliné à la barre
+36|Développé décliné prise large à la barre
+37|Pullover décliné prise large à la barre
+38|Drag curl à la barre
+1370|Extension mollets au sol à la barre
+39|Squat avant à la barre sur la poitrine
+41|Élévation frontale à la barre
+40|Élévation frontale et pullover à la barre
+42|Squat avant à la barre
+43|Squat complet à la barre
+1461|Squat complet à la barre (vue de dos)
+1462|Squat complet à la barre (vue de côté)
+1545|Squat Zercher complet à la barre
+1409|Pont fessier à la barre
+3562|Pont fessier à la barre, pieds sur banc
+44|Good morning à la barre
+45|Développé guillotine à la barre
+46|Hack squat à la barre
+1436|Squat barre haute
+47|Développé incliné à la barre
+1719|Développé incliné prise serrée à la barre
+48|Développé incliné prise inversée à la barre
+49|Rowing sur banc incliné à la barre
+50|Élévation d'épaules sur banc incliné à la barre
+51|Squat Jefferson à la barre
+52|JM press à la barre
+53|Squat sauté à la barre
+1410|Fente latérale à la barre
+1435|Squat barre basse
+54|Fente à la barre
+1720|Extension triceps allongé derrière la tête, à la barre
+55|Développé allongé prise serrée à la barre
+56|Extension triceps allongé prise serrée, à la barre
+57|Extension allongé à la barre
+58|Soulevé de bassin allongé à la barre
+59|Curl pupitre allongé à la barre
+61|Extension triceps allongé à la barre
+60|Barre au front (skull crusher)
+63|Squat pieds serrés à la barre
+64|Rowing à un bras buste penché, à la barre
+65|Développé au sol à un bras, à la barre
+66|Soulevé de terre latéral à un bras, à la barre
+67|Arraché à un bras à la barre
+68|Squat sur une jambe à la barre
+69|Squat overhead à la barre
+1411|Extension des poignets sur banc à la barre
+1412|Curl poignets sur banc à la barre
+3017|Rowing Pendlay à la barre
+1751|Développé couché sur butées (pin press)
+70|Curl pupitre à la barre
+71|Relevé de buste avec développé à la barre
+72|Curl incliné sur le ventre à la barre
+73|Pullover à la barre
+22|Pullover et développé à la barre
+74|Rack pull à la barre
+75|Élévation deltoïdes postérieurs à la barre
+76|Rowing deltoïdes postérieurs à la barre
+78|Fente arrière à la barre
+77|Fente arrière à la barre (variante)
+79|Curl poignets inversé à la barre (variante)
+2187|Développé couché prise serrée inversée à la barre
+80|Curl inversé à la barre
+118|Rowing buste penché prise inversée à la barre
+1256|Développé décliné prise inversée à la barre
+1257|Développé incliné prise inversée à la barre (banc)
+1317|Rowing sur banc incliné prise inversée, à la barre
+1721|Skull crusher prise inversée à la barre
+81|Curl pupitre inversé à la barre
+82|Curl poignets inversé à la barre
+84|Rollout abdominal à la barre
+83|Rollout abdominal à la barre depuis un banc
+85|Soulevé de terre roumain à la barre
+86|Développé militaire nuque assis à la barre
+87|Bradford press assis à la barre
+88|Extension mollets assis à la barre
+1371|Extension mollets assis à la barre (variante)
+1718|Extension triceps nuque prise serrée assis, à la barre
+89|Curl concentré prise serrée assis, à la barre
+90|Good morning assis à la barre
+91|Développé épaules assis à la barre
+92|Extension triceps assis au-dessus de la tête, à la barre
+94|Rotation du buste assis à la barre
+95|Shrug à la barre
+96|Flexion latérale à la barre
+98|Fente latérale fixe à la barre
+97|Fente latérale fixe à la barre (variante)
+1756|Soulevé de terre sur une jambe à la barre
+99|Squat bulgare à la barre
+2799|Relevé de jambes alterné assis à la barre
+2800|Relevé de jambes alterné assis à la barre (variante)
+100|Skieur à la barre
+101|Squat vitesse à la barre
+2810|Squat fendu à la barre
+102|Squat à genoux à la barre
+2798|Squat sauté et fente arrière à la barre
+103|Rollout abdominal debout à la barre
+104|Curl poignets dans le dos debout, à la barre
+105|Bradford press debout à la barre
+1372|Extension mollets debout à la barre
+106|Curl prise serrée debout à la barre
+1456|Développé militaire prise serrée debout à la barre
+2414|Curl concentré debout à la barre
+107|Élévation frontale au-dessus de la tête debout, à la barre
+108|Extension mollets jambes tendues debout, à la barre
+109|Extension triceps debout au-dessus de la tête, à la barre
+110|Curl prise inversée debout à la barre
+111|Bascule talons-pointes debout à la barre
+112|Rotation du buste debout à la barre
+1629|Curl biceps prise large debout à la barre
+1457|Développé militaire prise large debout à la barre
+113|Curl prise large debout à la barre
+114|Montée sur banc à la barre
+115|Good morning jambes tendues à la barre
+116|Soulevé de terre jambes tendues à la barre
+117|Soulevé de terre sumo à la barre
+3305|Thruster à la barre
+120|Rowing menton à la barre
+119|Rowing menton à la barre (variante 2)
+121|Rowing menton à la barre (variante 3)
+122|Développé couché prise large à la barre
+1258|Développé couché prise large inversée à la barre
+124|Squat pieds écartés à la barre
+123|Rowing menton prise large à la barre
+126|Curl poignets à la barre
+125|Curl poignets à la barre (variante)
+127|Squat Zercher à la barre
+3212|Toucher d'orteils simple
+128|Cordes ondulatoires (battle ropes)
+3360|Marche de l'ours
+1259|Étirement des pectoraux mains derrière la tête
+129|Dips sur banc (genoux fléchis)
+1399|Dips au sol
+130|Extension de hanche sur banc
+3019|Traction au banc
+3639|Rotation genoux fléchis, allongé
+1770|Curl concentré avec résistance de la jambe
+139|Traction biceps prise serrée
+140|Traction biceps
+137|Body-up (poussée triceps au sol)
+3543|Squat sauté en contrebas au poids du corps
+3544|Gainage latéral incliné
+1771|Extension triceps à genoux au poids du corps
+1769|Curl biceps allongé sur le côté au poids du corps
+3168|Rowing accroupi au poids du corps
+3167|Rowing accroupi au poids du corps (à la serviette)
+1373|Extension mollets debout au poids du corps
+3156|Rowing à un bras prise serrée debout, au poids du corps
+3158|Rowing prise serrée debout, au poids du corps
+3162|Rowing à un bras debout, au poids du corps
+3161|Rowing à un bras debout, au poids du corps (à la serviette)
+3166|Rowing debout au poids du corps
+3165|Rowing debout au poids du corps (à la serviette)
+138|Bottoms-up (relevé de bassin jambes hautes)
+1374|Saut de box avec réception sur une jambe
+2466|Pont mountain climber croisé
+1160|Burpee
+870|Relevé de fesses en planche (butt-ups)
+1494|Posture du papillon (yoga)
+148|Développé épaules alterné à la poulie
+149|Extension triceps alternée à la poulie
+3235|Leg curl inversé assisté à la poulie
+150|Tirage vertical barre à la poulie
+151|Développé couché à la poulie
+1630|Curl prise serrée à la poulie
+1631|Curl concentré à la poulie
+152|Extension concentrée sur le genou à la poulie
+153|Tirage vertical croisé à la poulie
+154|Oiseau croisé à la poulie vis-à-vis
+155|Écarté à la poulie vis-à-vis (variante)
+868|Curl à la poulie
+157|Soulevé de terre à la poulie
+158|Écarté décliné à la poulie
+1260|Développé décliné à un bras à la poulie
+1261|Développé décliné à la poulie
+159|Tirage assis décliné prise large à la poulie
+1632|Drag curl à la poulie
+160|Tirage assis au sol prise large à la poulie
+161|Élévation avant à la poulie
+162|Élévation frontale à la poulie
+164|Élévation frontale d'épaules à la poulie
+165|Curl marteau à la corde, poulie
+1722|Extension triceps au-dessus de la tête, poulie haute
+167|Tirage haut à genoux à la poulie
+168|Adduction de hanche à la poulie
+169|Développé incliné à la poulie
+1318|Rowing sur banc incliné à la poulie
+171|Écarté incliné à la poulie
+170|Écarté incliné sur ballon à la poulie
+172|Pushdown incliné à la poulie
+173|Extension triceps inclinée à la poulie
+174|Judo flip à la poulie
+860|Kickback à la poulie
+175|Crunch à genoux à la poulie
+3697|Tirage deltoïdes postérieurs à genoux à la corde, poulie
+176|Extension triceps à genoux à la poulie
+2330|Tirage vertical amplitude complète à la poulie
+177|Tirage vertical à la corde, poulie
+2616|Tirage vertical barre en V à la poulie
+178|Élévation latérale à la poulie
+179|Écarté poulie basse
+180|Tirage horizontal assis à la poulie basse
+1634|Curl biceps allongé à la poulie
+182|Curl prise serrée allongé à la poulie
+184|Pullover-extension allongé à la corde, poulie
+185|Écarté allongé à la poulie
+186|Extension triceps allongé à la poulie
+188|Écarté poulies à mi-hauteur
+189|Rowing à un bras buste penché à la poulie
+190|Curl à un bras à la poulie
+1262|Écarté décliné à un bras à la poulie
+1263|Écarté à un bras sur ballon à la poulie
+1264|Écarté incliné à un bras sur ballon à la poulie
+1265|Développé incliné à un bras à la poulie
+1266|Développé incliné à un bras sur ballon à la poulie
+191|Élévation latérale buste penché à un bras à la poulie
+192|Élévation latérale à un bras à la poulie
+1633|Curl pupitre à un bras à la poulie
+1267|Développé à un bras sur ballon à la poulie
+3563|Tirage vertical à un bras à la poulie
+1635|Curl pupitre inversé à un bras à la poulie
+193|Tirage haut à un bras dos droit à genoux, poulie
+1723|Pushdown triceps à un bras à la poulie
+1636|Curl poulies hautes
+1637|Curl poulies hautes sur ballon
+194|Extension triceps au-dessus de la tête à la corde, poulie
+1319|Rowing avec rotation des paumes à la poulie
+195|Curl pupitre à la poulie
+1268|Développé sur ballon à la poulie
+196|Pull through à la corde, poulie
+198|Tirage vertical à la poulie
+197|Tirage vertical barre pro à la poulie
+1638|Curl biceps à la barre de tirage vertical
+201|Pushdown triceps à la poulie
+199|Pushdown bras tendus à la poulie
+200|Pushdown triceps à la corde, poulie
+202|Tirage deltoïdes postérieurs aux étriers, poulie
+203|Tirage deltoïdes postérieurs à la corde, poulie
+204|Extension du bras vers l'arrière à la poulie
+205|Tirage nuque à la poulie
+873|Crunch inversé à la poulie
+206|Curl inversé à la poulie
+2406|Pushdown triceps prise inversée barre EZ (avec arm blaster)
+1413|Curl inversé à un bras à la poulie
+209|Curl pupitre inversé à la poulie
+210|Curl poignets inversé à la poulie
+207|Pushdown prise inversée à la poulie
+208|Tirage haut assis dos droit prise inversée, poulie
+1320|Tirage assis croisé à la corde, poulie
+1321|Tirage assis surélevé à la corde, poulie
+1322|Rowing sur banc incliné avec extension à la corde, poulie
+1639|Curl marteau au pupitre à la corde, poulie
+1724|Extension triceps au-dessus de la tête à la corde, poulie haute
+1725|Extension triceps inclinée à la corde, poulie
+1726|Extension triceps allongé au sol à la corde, poulie
+1640|Curl marteau au pupitre à un bras à la corde, poulie
+1323|Tirage assis à la corde, poulie
+211|Russian twist sur ballon à la poulie
+2144|Développé pectoraux assis à la poulie
+212|Crunch assis à la poulie
+1641|Curl assis à la poulie
+213|Tirage haut assis barre en V à la poulie
+214|Tirage assis alterné à un bras à la poulie
+1642|Curl concentré assis à un bras à la poulie
+1643|Curl assis poulies hautes
+215|Élévation latérale arrière assis à la poulie
+861|Tirage assis à la poulie
+216|Rotation interne d'épaule assis à la poulie
+2399|Rotation du buste assis à la poulie
+218|Tirage assis prise large à la poulie
+219|Développé épaules à la poulie
+220|Shrug à la poulie
+222|Flexion latérale à la poulie
+221|Crunch latéral sur Bosu à la poulie
+223|Crunch oblique à la poulie
+1717|Squat avec tirage à la corde, poulie
+1644|Curl accroupi à la poulie
+224|Curl poignets dans le dos debout, poulie
+1375|Extension mollets debout à la poulie
+225|Oiseau croisé debout, poulies hautes
+226|Crunch debout à la poulie
+874|Crunch debout à la corde, poulie
+227|Écarté debout à la poulie
+228|Extension de hanche debout à la poulie
+229|Curl intérieur debout à la poulie
+230|Élévation diagonale debout à la poulie (lift)
+231|Extension triceps à un bras debout à la poulie
+1376|Extension mollet sur une jambe debout à la poulie
+232|Tirage vertical debout à la corde, poulie
+233|Tirage deltoïdes postérieurs debout à la corde, poulie
+1727|Extension triceps à un bras prise inversée au-dessus de la tête, poulie
+234|Tirage debout barre en V à la poulie
+235|Rotation externe d'épaule debout à la poulie
+236|Tirage debout avec rotation barre en V, poulie
+1269|Croisé debout buste droit à la poulie
+238|Pulldown bras tendus à la poulie
+237|Pulldown bras tendus à la corde, poulie
+239|Tirage assis dos droit à la poulie
+240|Oiseau allongé sur le dos à la poulie
+2464|Rowing kayak Thibaudeau à la poulie
+241|Pushdown triceps barre en V à la poulie
+2405|Pushdown triceps barre en V (avec arm blaster)
+242|Crunch inversé genoux groupés à la poulie
+243|Rotation du buste à la poulie
+862|Rotation du buste de haut en bas à la poulie
+244|Tirage avec rotation à la poulie
+1645|Curl à deux bras sur banc incliné à la poulie
+1728|Kickback triceps à deux bras à la poulie
+245|Tirage vertical supination à la poulie
+1270|Croisé haut des pectoraux à la poulie
+1324|Tirage haut à la poulie
+246|Rowing menton à la poulie
+1325|Tirage nuque prise large à la poulie
+247|Curl poignets à la poulie
+1407|Étirement des mollets en poussée contre un mur
+1377|Étirement des mollets mains au mur
+1378|Étirement des mollets avec une corde
+248|Rowing allongé à la barre cambrée
+2963|Relevé de jambes tendues à la chaise romaine
+1548|Étirement jambe tendue sur chaise
+1271|Étirement des pectoraux et de l'avant des épaules
+251|Dips pectoraux
+1430|Dips pectoraux sur station de traction
+2462|Dips pectoraux sur barre droite
+1272|Étirement des pectoraux avec ballon
+3216|Pompe avec toucher de poitrine
+1326|Traction supination
+253|Traction prise parallèle serrée
+257|Étirement en cercles des genoux
+1273|Pompe claquée
+258|Pompe horloge
+1327|Traction supination prise serrée
+259|Pompe prise serrée
+2398|Pompe prise serrée sur les genoux
+260|Cocoons (crunch groupé allongé)
+1468|Crabe avec rotation et toucher d'orteils
+262|Crunch croisé
+267|Crunch bras au-dessus de la tête
+271|Crunch sur ballon
+272|Crunch sur ballon, bras tendus
+274|Crunch au sol
+3016|Curl-up
+3769|Squat révérence
+2331|Vélo elliptique
+276|Dead bug
+277|Crunch décliné
+279|Pompe déclinée
+282|Relevé de buste décliné
+1274|Pompe profonde
+283|Pompe diamant
+284|Extension mollets à l'âne (donkey)
+1275|Pompe en chute (drop push-up)

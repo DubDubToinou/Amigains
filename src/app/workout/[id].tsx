@@ -1,0 +1,127 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
+import { View } from 'react-native';
+
+import { exerciseName } from '@/data/catalog';
+import { useAuth } from '@/lib/auth';
+import { clock, dateLabel, duration, kg, num, plural, volumeLabel } from '@/lib/format';
+import { unlockedBy } from '@/lib/game';
+import { doneSetCount, newRecords, workoutVolume } from '@/lib/workout';
+import { deleteWorkout, useStore } from '@/store/store';
+import { confirm } from '@/ui/dialogs';
+import { Coins } from '@/ui/game';
+import { Icon } from '@/ui/icons';
+import { Button, Card, Empty, Page, Row, Txt } from '@/ui/kit';
+import { useColors } from '@/ui/theme';
+
+const Big = ({ value, label }: { value: string; label: string }) => (
+  <View style={{ flexGrow: 1 }}>
+    <Txt v="title">{value}</Txt>
+    <Txt v="small" c="muted">{label}</Txt>
+  </View>
+);
+
+export default function WorkoutScreen() {
+  const c = useColors();
+  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
+  const workouts = useStore((s) => s.workouts);
+  const settings = useStore((s) => s.settings);
+  const { session } = useAuth();
+  const w = workouts.find((x) => x.id === id);
+  const won = useMemo(() => unlockedBy(id, workouts, settings), [id, workouts, settings]);
+  if (!w || !won) return <Page><Empty title="Séance introuvable" text="Elle a peut-être été supprimée." /></Page>;
+
+  const volume = workoutVolume(w);
+  const records = newRecords(w, workouts);
+
+  return (
+    <Page>
+      <View>
+        <Txt v="hero">{fresh ? 'Séance terminée' : w.title}</Txt>
+        <Txt c="muted">{fresh ? `${w.title}, ` : ''}{dateLabel(w.startedAt)}</Txt>
+      </View>
+
+      <Card>
+        <Row style={{ alignItems: 'flex-start' }}>
+          <Big value={duration(w.endedAt - w.startedAt)} label="Durée" />
+          <Big value={num(doneSetCount(w))} label="Séries" />
+          {volume ? <Big value={volumeLabel(volume)} label="Soulevés" /> : null}
+        </Row>
+      </Card>
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Txt v="heading">Gagné</Txt>
+          <Row>
+            <Row style={{ gap: 3 }}>
+              <Txt v="strong">+{won.gain.xp} XP</Txt>
+              <Icon name="bolt" size={18} color={c.blue} />
+            </Row>
+            <Coins n={won.coins} />
+          </Row>
+        </Row>
+        {won.gain.xp ? null : <Txt c="muted">Valide au moins 3 séries pour qu’une séance rapporte de l’XP et des jetons.</Txt>}
+        {won.streak ? <Line icon="flame" color={c.primary} text={`Streak de ${plural(won.streak, 'semaine')}`} /> : null}
+        {won.levelUp ? <Line icon="bolt" color={c.blue} text={`Niveau ${won.levelUp} atteint`} /> : null}
+        {won.quests.map((q) => <Line key={q.id} icon="check" color={c.green} text={`Quête : ${q.label}`} coins={q.coins} />)}
+        {won.badges.map((b) => <Line key={b.id} icon="medal" color={c.yellow} text={`Badge : ${b.label}`} coins={b.coins} />)}
+      </Card>
+
+      {records.length ? (
+        <Card>
+          <Txt v="heading">{records.length > 1 ? 'Records battus' : 'Record battu'}</Txt>
+          {records.map((r) => (
+            <Line
+              key={r.exerciseId + r.label} icon="trophy" color={c.yellow}
+              text={`${exerciseName(r.exerciseId)} : ${
+                r.label === 'kg' ? kg(r.value) : r.label === 'seconds' ? clock(r.value) : plural(r.value, 'répétition')
+              }`}
+            />
+          ))}
+        </Card>
+      ) : null}
+
+      <Button
+        label="Partager avec la communauté" kind={fresh ? 'primary' : 'plain'}
+        onPress={() =>
+          session ? router.push({ pathname: '/post-new', params: { workout: w.id } }) : router.push('/sign-in')
+        }
+      />
+      {fresh ? <Button kind="plain" label="Retour à l’accueil" onPress={() => router.dismissTo('/')} /> : null}
+
+      {w.exercises.map((e) => (
+        <Card key={e.id} style={{ gap: 6 }}>
+          <Txt v="heading">{exerciseName(e.exerciseId)}</Txt>
+          {e.sets.map((s, i) => (
+            <Txt key={s.id}>
+              {s.kind === 'warmup' ? 'Échauffement' : `Série ${e.sets.slice(0, i + 1).filter((x) => x.kind === 'work').length}`} :{' '}
+              {[s.kg ? kg(s.kg) : null, e.mode === 'time' ? clock(s.seconds ?? 0) : plural(s.reps ?? 0, 'répétition')]
+                .filter(Boolean)
+                .join(' × ')}
+            </Txt>
+          ))}
+        </Card>
+      ))}
+
+      <Button
+        kind="danger" icon="trash" label="Supprimer cette séance"
+        onPress={async () => {
+          const ok = await confirm('Supprimer cette séance ?', 'L’XP et les jetons qu’elle a rapportés seront retirés.', 'Supprimer');
+          if (!ok) return;
+          router.dismissTo('/');
+          deleteWorkout(w.id);
+        }}
+      />
+    </Page>
+  );
+}
+
+function Line({ icon, color, text, coins }: { icon: 'flame' | 'bolt' | 'check' | 'medal' | 'trophy'; color: string; text: string; coins?: number }) {
+  return (
+    <Row>
+      <Icon name={icon} size={20} color={color} />
+      <Txt style={{ flex: 1 }}>{text}</Txt>
+      {coins ? <Coins n={coins} /> : null}
+    </Row>
+  );
+}

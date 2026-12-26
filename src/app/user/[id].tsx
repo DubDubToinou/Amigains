@@ -1,0 +1,72 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { fetchFeed, fetchProfile, setFollow } from '@/lib/community';
+import { plural } from '@/lib/format';
+import { useLoad } from '@/ui/hooks';
+import { Button, Card, Empty, IconButton, Loading, Page, Row, Txt } from '@/ui/kit';
+import { attempt, Avatar, PostCard, SafetyMenu, WithAccount } from '@/ui/social';
+
+export default function UserScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <Page><WithAccount>{(me) => <User id={id} me={me} />}</WithAccount></Page>;
+}
+
+function User({ id, me }: { id: string; me: string }) {
+  const [menu, setMenu] = useState(false);
+  const { data, setData, error, reload } = useLoad(async () => {
+    const [who, posts] = await Promise.all([fetchProfile(id, me), fetchFeed(me, { author: id })]);
+    return { who, posts };
+  }, `${id} ${me}`);
+  if (!data) return error ? <Empty title="Chargement impossible" text={error} /> : <Loading />;
+  const { who, posts } = data;
+  if (!who) return <Empty title="Profil indisponible" text="Ce compte n’existe plus ou n’est pas visible." />;
+  const p = who.profile;
+  const mine = id === me;
+  return (
+    <>
+      <Card>
+        <Row>
+          <Avatar person={p} size={60} />
+          <View style={{ flex: 1 }}>
+            <Txt v="title">{p.display_name}</Txt>
+            <Txt c="muted">@{p.username}</Txt>
+          </View>
+          {mine ? null : <IconButton icon="more" label="Signaler ou bloquer" onPress={() => setMenu(!menu)} />}
+        </Row>
+        {menu ? <SafetyMenu type="profile" id={id} authorId={id} onHidden={() => router.back()} /> : null}
+        {p.bio ? <Txt>{p.bio}</Txt> : null}
+        <Txt v="small" c="muted">
+          {plural(who.followers, 'abonné')}, {plural(who.following, 'abonnement')}
+          {who.followed && who.followsMe ? '. Vous êtes amis' : who.followsMe ? '. Te suit déjà' : ''}
+        </Txt>
+        {p.instagram ? (
+          <Button
+            kind="plain" label={`Instagram : @${p.instagram}`}
+            onPress={() => WebBrowser.openBrowserAsync(`https://www.instagram.com/${encodeURIComponent(p.instagram!)}/`)}
+          />
+        ) : null}
+        {mine ? (
+          <Button kind="plain" label="Modifier mon profil" onPress={() => router.push('/profile-edit')} />
+        ) : (
+          <Button
+            kind={who.followed ? 'plain' : 'primary'} label={who.followed ? 'Se désabonner' : 'S’abonner'}
+            onPress={async () => {
+              if (await attempt(() => setFollow(id, me, !who.followed))) await reload();
+            }}
+          />
+        )}
+      </Card>
+      {posts.length ? null : <Txt c="muted">Aucune publication pour l’instant.</Txt>}
+      {posts.map((x) => (
+        <PostCard
+          key={x.id} post={x} me={me}
+          onChange={(n) => setData({ who, posts: posts.map((y) => (y.id === n.id ? n : y)) })}
+          onGone={() => setData({ who, posts: posts.filter((y) => y.id !== x.id) })}
+        />
+      ))}
+    </>
+  );
+}

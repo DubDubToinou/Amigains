@@ -1,0 +1,71 @@
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** 75 -> « 1:15 », 3700 -> « 1:01:40 » */
+export function clock(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`;
+}
+
+export function duration(ms: number): string {
+  const min = Math.max(1, Math.round(ms / 60000));
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${pad(min % 60)}`;
+}
+
+/** Nombre à la française, une ou deux décimales au plus : 1 250,5 */
+export function num(n: number): string {
+  const [int, dec] = String(Math.round(n * 100) / 100).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  return dec ? `${grouped},${dec}` : grouped;
+}
+
+export const kg = (n: number) => `${num(n)} kg`;
+
+/** Charge totale : en tonnes à partir de 10 000 kg. */
+export const volumeLabel = (n: number) =>
+  n >= 10000 ? `${num(Math.round(n / 100) / 10)} t` : kg(Math.round(n));
+
+/** Lit une saisie « 82,5 » ou « 82.5 ». */
+export function parseNum(text: string): number | null {
+  const n = Number(text.replace(',', '.').replace(/\s/g, ''));
+  return text.trim() === '' || !Number.isFinite(n) || n < 0 ? null : n;
+}
+
+export function dayKey(time: number | Date): string {
+  const d = new Date(time);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+
+export function dateLabel(time: number | Date): string {
+  const d = new Date(time);
+  return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+export function dayLabel(key: string): string {
+  const [y, m, d] = key.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+export function ago(time: number, now: number): string {
+  const min = Math.floor((now - time) / 60000);
+  if (min < 1) return "à l'instant";
+  if (min < 60) return `il y a ${min} min`;
+  if (min < 1440) return `il y a ${Math.floor(min / 60)} h`;
+  if (min < 10080) return `il y a ${Math.floor(min / 1440)} j`;
+  return dateLabel(time);
+}
+
+/** Accepte JJ/MM/AAAA et renvoie AAAA-MM-JJ, ou null si la date n'existe pas. */
+export function parseDate(text: string): string | null {
+  const m = text.trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  if (!m) return null;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(y, mo - 1, d);
+  return date.getMonth() === mo - 1 && date.getDate() === d ? dayKey(date) : null;
+}
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n >= 2 ? many : one}`;

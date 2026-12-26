@@ -1,0 +1,529 @@
+2133|Marche du fermier
+455|Curl des doigts à la barre
+3303|Drapeau (human flag)
+456|Relevé de buste avec flexion des jambes (genoux fléchis)
+457|Relevé de buste avec flexion des jambes (bras tendus)
+458|Écarté au sol (avec barre)
+459|Battements de jambes
+1472|Saut en avant
+3470|Fente avant
+3194|Squat Frankenstein
+2429|Crunch grenouille
+3301|Planche grenouille
+3296|Front lever
+3295|Répétitions de front lever
+464|Gainage ventral avec rotation
+3315|Maltaise complète
+3299|Planche complète (full planche)
+3327|Pompe en planche complète
+466|Traction sternum Gironda
+3561|Pont fessier en marche
+3523|Pont fessier, pieds sur banc
+3193|Glute-ham raise
+467|Traction gorille
+469|Crunch adducteurs
+1383|Extension mollets au hack squat
+1384|Extension mollet sur une jambe au hack squat
+3221|Demi-flexions de genoux
+3202|Demi-relevé de buste
+1511|Étirement des ischio-jambiers
+2139|Vélo à bras
+3218|Toucher d'orteils circulaire, mains jointes
+3215|Toucher d'orteils circulaire, mains jointes inversées
+3302|Équilibre sur les mains (handstand)
+471|Pompe en équilibre sur les mains
+1764|Relevé de bassin suspendu
+472|Relevé de jambes suspendu
+1761|Relevé de genoux oblique suspendu
+473|Pike suspendu
+474|Relevé de bassin suspendu, jambes tendues
+475|Relevé de jambes tendues suspendu
+476|Relevé de bassin suspendu avec rotation, jambes tendues
+3636|Montée de genoux contre un mur
+484|Relevé de bassin, genoux fléchis
+1418|Étirement genoux à la poitrine
+3234|Écarté Hyght aux haltères
+489|Extension lombaire au banc
+488|Extension lombaire sur banc plat
+3289|Dips impossibles
+1471|Chenille (inchworm)
+3698|Chenille (variante)
+490|Pompe inclinée prise serrée
+491|Relevé de jambes et bassin incliné, jambes tendues
+492|Pompe inclinée avec saut en profondeur
+493|Pompe inclinée
+3785|Pompe inclinée sur box
+494|Pompe inclinée prise inversée
+3011|Pompe scapulaire inclinée
+495|Relevé de buste incliné avec rotation
+1564|Étirement des fléchisseurs de hanche et quadriceps
+496|Leg curl inversé avec appui sur banc
+2400|Leg curl inversé sur machine de tirage
+499|Rowing inversé
+2300|Rowing inversé genoux fléchis
+2298|Rowing inversé sur banc
+497|Rowing inversé (variante)
+498|Rowing inversé aux sangles
+1419|Étirement en croix de fer
+1297|Contraction isométrique des pectoraux
+500|Essuie-glaces isométriques en pompe
+501|Burpee jack
+3224|Jumping jack
+507|Relevé jackknife
+508|Relevé de buste Janda
+2612|Corde à sauter
+514|Squat sauté
+513|Squat sauté (variante)
+517|Windmill avancé au kettlebell
+518|Épaulé suspendu alterné au kettlebell
+520|Développé alterné au kettlebell
+519|Développé alterné au sol au kettlebell
+521|Renegade row alterné au kettlebell
+522|Rowing alterné au kettlebell
+523|Développé Arnold au kettlebell
+524|Bent press au kettlebell
+525|Épaulé bottoms-up en suspension au kettlebell
+526|Épaulé suspendu alterné à deux kettlebells
+527|Jeté à deux kettlebells
+528|Push press à deux kettlebells
+529|Arraché à deux kettlebells
+530|Windmill à deux kettlebells
+531|Développé au sol à un bras, grande amplitude, au kettlebell
+532|Figure en 8 au kettlebell
+533|Squat avant au kettlebell
+534|Goblet squat au kettlebell
+535|Épaulé suspendu au kettlebell
+536|Fente avec passage du kettlebell
+537|Épaulé-jeté à un bras au kettlebell
+1298|Développé au sol à un bras au kettlebell
+538|Jeté à un bras au kettlebell
+539|Développé militaire latéral à un bras au kettlebell
+540|Push press à un bras au kettlebell
+541|Rowing à un bras au kettlebell
+542|Arraché à un bras au kettlebell
+543|Pirate supper legs au kettlebell
+544|Pistol squat au kettlebell
+545|Pompe pliométrique au kettlebell
+546|Développé assis au kettlebell
+1438|Développé militaire assis à deux bras au kettlebell
+547|Développé en balancier au kettlebell
+548|Tirage haut sumo au kettlebell
+549|Swing au kettlebell
+550|Thruster au kettlebell
+551|Relevé turc (style squat) au kettlebell
+552|Épaulé à deux bras au kettlebell
+553|Développé militaire à deux bras au kettlebell
+1345|Rowing à deux bras au kettlebell
+554|Windmill au kettlebell
+555|Kick out sit
+558|Muscle-up en kipping
+3640|Crunch toucher de genoux
+1420|Squat sauté depuis les genoux
+1346|Étirement des dorsaux à genoux
+3239|Gainage à genoux avec toucher d'épaule
+3211|Pompe sur les genoux
+3288|Dips coréens
+3418|Traction en L
+3419|L-sit au sol
+562|Rotation 180 au landmine
+3237|Élévation latérale au landmine
+3300|Planche inclinée (planche lean)
+2271|Crochet gauche (boxe)
+570|Rentré de jambes sur banc plat
+1576|Étirement des ischio-jambiers jambe levée
+2287|Presse à cuisses alternée à la machine
+571|Tirage assis alterné prise serrée à la machine
+572|Traction supination assistée à la machine
+573|Extension du dos à la machine
+574|Rowing buste penché à la machine
+3200|Rowing buste penché barre en V à la machine
+575|Curl biceps à la machine
+2289|Presse à mollets à la machine
+577|Développé pectoraux à la machine
+576|Développé pectoraux à la machine (variante)
+578|Soulevé de terre à la machine
+1300|Développé décliné à la machine
+1253|Extension mollets à l'âne à la machine
+579|Tirage vertical avant à la machine
+580|Shrug sans prise à la machine
+1439|Shrug sans prise à la machine (variante)
+2288|Pince de préhension à la machine
+1615|Curl pupitre prise marteau à la machine
+581|Tirage haut à la machine
+2286|Extension de hanche à la machine
+2611|Presse horizontale à une jambe à la machine
+1299|Développé incliné à la machine
+1479|Développé incliné à la machine (variante)
+582|Leg curl à genoux à la machine
+583|Rotation du buste à genoux à la machine
+584|Élévation latérale à la machine
+585|Leg extension à la machine
+586|Leg curl allongé à la machine
+3195|Leg curl allongé deux-une jambe à la machine
+587|Développé militaire à la machine
+588|Tirage assis prise serrée à la machine
+589|Rowing à un bras buste penché à la machine
+1356|Tirage haut latéral à un bras à la machine
+1347|Tirage vertical large à un bras à la machine
+590|Développé épaule à un bras à la machine
+591|Dips triceps prise pronation à la machine
+592|Curl pupitre à la machine
+1614|Curl pupitre à la machine (variante)
+2285|Pullover à la machine
+2736|Tirage vertical prise inversée à la machine
+1616|Curl pupitre prise inversée à la machine
+1348|Tirage vertical prise inversée à la machine (rowing)
+593|Hyperextension inversée à la machine
+1349|T-bar row prise inversée à la machine
+2315|Mollets en rotation à la machine
+2335|Presse à mollets assis à la machine
+594|Extension mollets assis à la machine
+1452|Crunch assis à la machine
+595|Crunch assis à la machine (appui poitrine)
+3760|Crunch assis à la machine (variante)
+1451|Dips assis à la machine
+596|Pec deck (écarté assis à la machine)
+3759|Good morning assis à la machine
+597|Abduction de hanche assis à la machine
+598|Adduction de hanche assis à la machine
+599|Leg curl assis à la machine
+600|Crunch avec relevé de jambes assis à la machine
+602|Oiseau assis à la machine
+601|Oiseau assis prise parallèle à la machine
+1350|Tirage assis à la machine
+1385|Extension mollets assis à la presse à cuisses
+603|Développé épaules à la machine
+869|Développé épaules à la machine (variante 2)
+2318|Développé épaules à la machine (variante 3)
+604|Shrug à la machine
+605|Extension mollets debout à la machine
+3758|Développé pectoraux debout à la machine
+606|T-bar row à la machine
+1351|T-bar row prise supination à la machine
+607|Extension triceps à la machine
+1313|Rowing unilatéral à la machine
+609|London bridge (traversée à la corde)
+3013|Pont fessier bas au sol
+1352|Enroulement du bas du dos
+3582|Fente sautée
+1688|Fente avec rotation
+613|Étirement des quadriceps allongé sur le côté
+2312|Coude-genou allongé
+620|Relevé de jambes allongé sur banc plat
+865|Relevé de jambes et bassin allongé
+1301|Développé intérieur des pectoraux à la machine
+624|Marche assise contre un mur
+1353|Réception et lancer au-dessus de la tête au médecine-ball
+1302|Passe poitrine au médecine-ball
+1303|Lancer poitrine départ trois appuis au médecine-ball
+1304|Lancers poitrine enchaînés au médecine-ball
+1305|Lancer poitrine simple au médecine-ball
+1312|Lancer poitrine avec course au médecine-ball
+1701|Pompe prise serrée sur médecine-ball
+1354|Slam au-dessus de la tête au médecine-ball
+1750|Lancer poitrine allongé au médecine-ball
+627|Traction prise mixte
+3217|Pompe hindoue modifiée
+1421|Pompe modifiée sur avant-bras
+628|Marche du monstre
+630|Mountain climber
+631|Muscle-up
+1401|Muscle-up sur barre verticale
+2328|Pompe serrée sur ballon
+1403|Étirement latéral du cou
+634|Crunch négatif
+1495|Crunch oblique (variante)
+635|Crunch oblique au sol
+636|Curl marteau à la barre olympique
+637|Extension triceps à la barre olympique
+1355|Étirement d'un bras contre un mur
+638|Traction supination à un bras
+639|Dips à un bras
+640|Slam à un bras au médecine-ball
+1773|Rowing à un bras à la serviette
+1386|Extension mollet à l'âne sur une jambe
+1387|Extension mollet au sol sur une jambe
+1476|Squat sur une jambe
+641|Otis up (relevé de buste avec poussée)
+642|Pompe avec coup de pied extérieur
+643|Étirement des triceps au-dessus de la tête
+3147|Bascule du bassin
+1422|Bascule du bassin vers pont
+1388|Étirement des péroniers
+3662|Pompe pike vers cobra
+1306|Pompe pliométrique
+1687|Pas arrière avec extension des bras
+1389|Étirement du tibial postérieur
+3119|Squat complet accroupi (potty squat)
+3132|Squat complet accroupi avec appui
+648|Épaulé en puissance (power clean)
+3665|Gainage dynamique avec pointé (power point plank)
+3203|Demi-relevé de buste, mains derrière la tête
+1707|Rotation sur le ventre sur ballon
+651|Traction prise neutre
+650|Rentré de genoux sur ballon
+652|Traction pronation
+1689|Pousser-tirer au poids du corps
+3638|Poussée puis course
+1307|Pompe mains sur Bosu
+662|Pompe
+653|Pompe sur Bosu
+655|Pompe sur ballon
+656|Pompe sur ballon (variante)
+659|Pompe contre un mur
+658|Pompe contre un mur (variante)
+660|Pompe prise serrée sur haltère
+661|Pompe avec coup de pied intérieur
+663|Pompe sur médecine-ball
+1467|Pompe sur avant-bras
+3145|Pompe plus (avec protraction)
+664|Pompe vers gainage latéral
+3533|Extension quadriceps au poids du corps
+3201|Quart de relevé de buste
+3552|Pieds rapides
+666|Pompe à un bras avec élévation
+668|Pont décliné arrière
+669|Étirement du deltoïde postérieur
+670|Traction nuque
+1582|Étirement du gros orteil allongé avec corde (yoga)
+3236|Hip thrust à genoux à la bande de résistance
+3007|Leg extension à la bande de résistance
+3123|Curl biceps assis à la bande de résistance
+3124|Développé pectoraux assis à la bande de résistance
+3006|Abduction de hanche assis à la bande de résistance
+3122|Développé épaules assis à la bande de résistance
+3144|Tirage assis dos droit à la bande de résistance
+872|Crunch inversé
+672|Dips inversés sur banc
+673|Tirage vertical prise inversée à la poulie, machine
+674|Traction prise inversée
+675|Hyperextension inversée sur ballon
+1423|Hyperextension inversée sur banc plat
+3663|Planche inversée avec relevé de jambe
+677|Dips aux anneaux
+2571|Étirement de la grenouille en balancier
+678|Traction Rocky avant-nuque
+2208|Automassage du dos au rouleau
+2204|Body saw au rouleau
+2205|Automassage hanche et dorsaux au rouleau
+2202|Automassage de la hanche au rouleau
+2206|Crunch inversé au rouleau
+2203|Mobilité d'épaule assis au rouleau
+2209|Mobilité d'épaule assis sur une jambe au rouleau
+2207|Automassage latéral des dorsaux au rouleau
+680|Grimper de corde
+685|Course à pied
+684|Course sur tapis
+1585|Étirement du coureur
+687|Russian twist
+3012|Dips scapulaires
+3021|Pompe scapulaire
+688|Traction scapulaire
+3219|Sauts ciseaux
+1390|Étirement des mollets assis
+1424|Étirement des fessiers assis
+689|Relevé de jambes assis
+690|Étirement du bas du dos assis
+2567|Étirement du piriforme assis
+691|Crunch latéral assis contre un mur
+1587|Posture assise jambes écartées (yoga)
+697|Leg curl inversé auto-assisté
+1766|Leg curl inversé auto-assisté (variante)
+696|Leg curl inversé auto-assisté au sol
+3222|Demi-squat sauté
+3656|Course à petites foulées
+1763|Traction prise largeur d'épaules
+3699|Toucher d'épaules en planche
+699|Pompe avec toucher d'épaule
+1774|Gainage latéral avec abduction de hanche
+705|Gainage latéral dynamique
+709|Flexion latérale des hanches aux barres parallèles
+710|Abduction de hanche sur le côté
+1358|Étirement au sol allongé sur le côté
+3667|Adduction de hanche allongé sur le côté
+1775|Gainage latéral avec adduction de hanche
+716|Étirement latéral du cou en poussée
+717|Pompe latérale
+721|Étirement latéral du poignet
+720|Traction d'un côté à l'autre
+3213|Toucher d'orteils d'un côté à l'autre
+725|Pompe à un bras
+3645|Pont fessier sur une jambe, jambe tendue
+727|Extension mollet sur une jambe, pied sur haltère
+730|Glissement d'une jambe sur plateforme
+1759|Squat sur une jambe (pistol squat)
+1489|Sissy squat
+735|Relevé de buste
+3679|Relevé de buste, bras sur la poitrine
+3361|Sauts du patineur
+2142|Ergomètre de ski
+3671|Pas du skieur
+3304|Skin the cat
+1425|Presse à cuisses 45° à une jambe
+738|Presse à mollets 45°
+739|Presse à cuisses 45°
+1464|Presse à cuisses 45° (vue de dos)
+1463|Presse à cuisses 45° (vue de côté)
+740|Presse à cuisses 45° pieds écartés
+1391|Extension mollets à la presse à cuisses
+741|Hack squat pieds serrés à la machine
+742|Extension mollets inclinée vers l'avant à la machine
+743|Hack squat à la machine
+2334|Presse à mollets allongé à la machine
+744|Squat allongé à la machine
+1392|Extension mollet sur une jambe à la presse à cuisses
+1496|Frappes à la masse
+746|Shrug dans le dos à la Smith machine
+747|Développé nuque à la Smith machine
+748|Développé couché à la Smith machine
+749|Good morning genoux fléchis à la Smith machine
+1359|Rowing buste penché à la Smith machine
+750|Squat chaise à la Smith machine
+751|Développé couché prise serrée à la Smith machine
+752|Soulevé de terre à la Smith machine
+753|Développé décliné à la Smith machine
+754|Développé décliné prise inversée à la Smith machine
+1433|Squat avant prise d'épaulé à la Smith machine
+3281|Squat complet à la Smith machine
+755|Hack squat à la Smith machine
+756|Relevé de bassin à la Smith machine
+757|Développé incliné à la Smith machine
+758|Développé incliné prise inversée à la Smith machine
+759|Élévation d'épaules inclinée à la Smith machine
+760|Presse à cuisses à la Smith machine
+1434|Squat barre basse à la Smith machine
+1683|Curl biceps à la Smith machine
+1625|Développé décliné prise serrée à la Smith machine
+1752|Extension triceps inclinée à la Smith machine
+1626|Développé décliné prise serrée inversée à la Smith machine
+761|Rowing prise serrée à la Smith machine
+1360|Rowing à un bras à la Smith machine
+1393|Extension mollet au sol sur une jambe à la Smith machine
+762|Rowing deltoïdes postérieurs à la Smith machine
+763|Flexion des chevilles à la Smith machine
+1394|Flexion des chevilles à la Smith machine (variante)
+1361|Rowing buste penché prise inversée à la Smith machine
+764|Développé prise inversée à la Smith machine
+1395|Extension mollet assis sur une jambe à la Smith machine
+765|Développé épaules assis à la Smith machine
+1426|Curl poignets assis à la Smith machine
+766|Développé épaules à la Smith machine
+767|Shrug à la Smith machine
+768|Squat bulgare à la Smith machine
+769|Fente du sprinteur à la Smith machine
+770|Squat à la Smith machine
+771|Curl poignets dans le dos debout à la Smith machine
+772|Développé militaire nuque debout à la Smith machine
+773|Extension mollets debout à la Smith machine
+774|Développé militaire debout à la Smith machine
+3142|Squat sumo à la Smith machine
+1396|Relevé d'orteils à la Smith machine
+775|Rowing menton à la Smith machine
+1308|Développé couché prise large à la Smith machine
+1309|Développé décliné prise large à la Smith machine
+776|Tirage d'arraché
+777|Spell caster aux haltères
+1362|Sphinx
+778|Pompe araignée
+1363|Étirement de la colonne
+2329|Rotation de la colonne
+2368|Squats fendus
+786|Jeté en squat (squat jerk)
+1705|Squat sur Bosu
+1685|Squat avec extension des bras
+1686|Squat avec extension des bras et rotation
+2297|Crunch grande amplitude sur ballon, mains derrière la tête
+3291|Stalder press
+3669|Archer debout
+788|Développé nuque debout
+1490|Extension mollets debout sur une marche
+1397|Mollets debout
+1398|Étirement des mollets debout
+1599|Étirement ischio-jambiers et mollets debout avec sangle
+794|Étirement latéral debout
+1364|Bascule du bassin debout
+795|Leg curl debout sur une jambe
+796|Roulette abdominale debout
+3223|Saut en étoile
+2138|Vélo d'appartement, rythme rapide
+798|Vélo d'appartement, rythme modéré
+3314|Maltaise jambes écartées
+3298|Planche jambes écartées (straddle)
+1427|Abduction de hanche jambe tendue
+803|Pompe superman
+805|Fallout abdominal en suspension
+806|Pompe en suspension
+807|Crunch inversé en suspension
+808|Rowing en suspension
+809|Squat bulgare en suspension
+3433|Battements du nageur
+3318|Swing 360
+1753|Dips entre trois bancs
+2459|Retournement de pneu
+811|Soulevé de terre à la trap bar
+814|Dips triceps
+812|Dips triceps, jambes sur banc
+813|Dips triceps entre deux bancs
+815|Dips triceps au sol
+816|Développé triceps au poids du corps
+817|Étirement des triceps
+871|Crunch groupé
+818|Tirage vertical prise parallèle à deux poignées
+1466|Relevé de bassin avec rotation
+2802|Relevé de jambes avec rotation
+2801|Relevé de jambes avec rotation (variante)
+3231|Toucher des deux pieds
+1365|Étirement du haut du dos
+1366|Chien tête en haut (yoga)
+3420|V-sit au sol
+826|Relevé de jambes vertical aux barres parallèles
+2141|Marche au vélo elliptique
+3655|Fente marchée avec montée de genou
+1460|Fente marchée
+3666|Marche sur tapis incliné
+2311|Marche à l'escalier mécanique (stepmill)
+830|Dips sur banc lestés
+2987|Traction supination prise serrée lestée
+3643|Squat cosaque lesté
+832|Crunch lesté
+3670|Relevé de buste décliné lesté
+833|Extension mollets à l'âne lestée
+1310|Pompe en chute lestée
+2135|Gainage ventral lesté
+834|Élévation frontale au disque
+866|Relevé de jambes et bassin suspendu lesté
+835|Extension lombaire lestée sur ballon
+3641|Pas à genoux avec balancier lesté
+3644|Fente avec balancier lesté
+3286|Muscle-up lesté
+3312|Muscle-up lesté à la barre
+3290|Traction à une main lestée
+840|Crunch lesté bras au-dessus de la tête sur ballon
+841|Traction lestée
+844|Cercles de bras lestés
+846|Russian twist lesté
+845|Russian twist lesté, jambes levées
+2371|Russian twist lesté (variante)
+847|Curl biceps assis lesté sur ballon
+849|Rotation du buste assis lestée sur ballon
+850|Flexion latérale lestée sur ballon
+851|Sissy squat lesté
+852|Squat lesté
+853|Curl debout au disque
+854|Pincement de disque debout
+3313|Dips sur barre droite lestés
+3642|Fente étirement lestée
+856|Svend press au disque
+1754|Dips entre trois bancs lestés
+1755|Dips triceps lestés
+1767|Dips triceps lestés aux barres parallèles hautes
+857|Roulette abdominale
+3637|Course de la roue (wheel run)
+1429|Traction prise large
+1367|Traction nuque prise large
+1311|Pompe mains écartées
+2363|Dips pectoraux prise large aux barres parallèles hautes
+858|Sprints fractionnés
+1604|Le meilleur étirement du monde
+1428|Rotations des poignets
+859|Rouleau à poignets

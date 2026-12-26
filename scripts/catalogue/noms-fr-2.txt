@@ -1,0 +1,333 @@
+285|Curl biceps alterné aux haltères
+2403|Curl biceps alterné aux haltères (avec arm blaster)
+1646|Curl marteau alterné au pupitre aux haltères
+1647|Curl alterné au pupitre aux haltères
+1648|Curl marteau alterné assis aux haltères
+286|Développé latéral alterné aux haltères
+1649|Curl alterné sur ballon, jambe levée, aux haltères
+1650|Curl alterné assis sur ballon aux haltères
+2137|Développé Arnold aux haltères
+287|Développé Arnold aux haltères (variante)
+288|Pullover circulaire à l'haltère
+289|Développé couché aux haltères
+290|Développé assis sur banc aux haltères
+291|Squat sur banc aux haltères
+293|Rowing buste penché aux haltères
+1651|Curl en fente, mouvement de bowling, à l'haltère
+1652|Curl sur ballon, jambe levée, aux haltères
+1653|Curl en équilibre sur une jambe aux haltères
+294|Curl biceps aux haltères
+2401|Curl biceps aux haltères (avec arm blaster)
+1654|Curl biceps inversé aux haltères
+1655|Squat avec curl biceps aux haltères
+1656|Curl biceps en V sur Bosu aux haltères
+1201|Burpee aux haltères
+295|Épaulé aux haltères
+1731|Développé prise serrée aux haltères
+296|Développé couché prise serrée aux haltères
+297|Curl concentré à l'haltère
+3635|Fente avant controlatérale à l'haltère
+298|Curl marteau croisé aux haltères
+1657|Curl marteau croisé aux haltères (variante)
+299|Cuban press aux haltères
+2136|Cuban press aux haltères (variante)
+300|Soulevé de terre aux haltères
+301|Développé décliné aux haltères
+302|Écarté décliné aux haltères
+303|Développé décliné prise marteau aux haltères
+1276|Écarté décliné à un bras à l'haltère
+1617|Développé décliné prise marteau à un bras à l'haltère
+305|Shrug décliné aux haltères
+304|Shrug décliné aux haltères (variante)
+306|Extension triceps déclinée aux haltères
+307|Écarté décliné avec rotation aux haltères
+1437|Curl des doigts aux haltères
+308|Écarté couché aux haltères
+1277|Écarté sur ballon aux haltères
+1732|Fente avant avec extension triceps à l'haltère
+310|Élévation frontale aux haltères
+309|Élévation frontale aux haltères (variante)
+311|Élévation latérale pouces vers le haut aux haltères
+1760|Goblet squat à l'haltère
+313|Curl marteau aux haltères
+1659|Curl marteau sur ballon aux haltères
+312|Curl marteau aux haltères (variante)
+2402|Curl marteau aux haltères (avec arm blaster)
+1664|Curl coudes hauts aux haltères
+3545|Développé incliné alterné aux haltères
+314|Développé incliné aux haltères
+315|Curl biceps incliné aux haltères
+316|Respiration-ouverture inclinée aux haltères
+318|Curl incliné aux haltères
+317|Curl incliné aux haltères (variante)
+319|Écarté incliné aux haltères
+1278|Écarté incliné sur ballon aux haltères
+320|Curl marteau incliné aux haltères
+321|Développé incliné prise marteau aux haltères
+1618|Développé incliné prise marteau sur ballon aux haltères
+322|Curl incliné intérieur aux haltères
+1279|Écarté incliné à un bras à l'haltère
+1280|Écarté incliné à un bras sur ballon à l'haltère
+1619|Développé incliné prise marteau à un bras à l'haltère
+1620|Développé incliné prise marteau à un bras sur ballon à l'haltère
+323|Élévation latérale inclinée à un bras à l'haltère
+1281|Développé incliné à un bras à l'haltère
+1282|Développé incliné à un bras sur ballon à l'haltère
+324|Développé incliné paumes face à face aux haltères
+1283|Développé incliné sur ballon aux haltères
+325|Élévation inclinée aux haltères
+326|Élévation latérale arrière inclinée aux haltères
+327|Rowing sur banc incliné aux haltères
+328|Élévation d'épaules inclinée aux haltères
+329|Shrug sur banc incliné aux haltères
+3542|Élévation en T inclinée aux haltères
+330|Extension triceps inclinée aux haltères
+331|Écarté incliné avec rotation aux haltères
+1733|Extension inclinée à deux bras aux haltères
+3541|Élévation en Y inclinée aux haltères
+332|Croix de fer aux haltères
+333|Kickback triceps à l'haltère
+1734|Kickback triceps sur ballon aux haltères
+1660|Curl biceps à genoux sur ballon aux haltères
+334|Élévation latérale aux haltères
+335|Élévation latérale puis frontale aux haltères
+336|Fente aux haltères
+1658|Fente avec curl biceps aux haltères
+337|Extension allongé devant le visage à l'haltère
+1729|Extension triceps alternée allongé aux haltères
+338|Développé coudes serrés allongé aux haltères
+863|Rotation externe d'épaule allongé à l'haltère
+339|Leg curl allongé à l'haltère
+340|Développé couché prise marteau aux haltères
+2470|Élévation deltoïdes postérieurs allongé au sol aux haltères
+341|Deltoïde postérieur à un bras allongé à l'haltère
+343|Développé couché à un bras à l'haltère
+342|Développé couché à un bras à l'haltère (variante)
+344|Extension triceps à un bras en pronation, allongé, à l'haltère
+345|Élévation latérale arrière à un bras allongé à l'haltère
+346|Extension triceps à un bras en supination, allongé, à l'haltère
+347|Pronation de l'avant-bras allongé à l'haltère
+2705|Pronation de l'avant-bras allongé au sol à l'haltère
+1284|Pullover allongé sur ballon à l'haltère
+1328|Rowing deltoïdes postérieurs allongé aux haltères
+348|Élévation latérale arrière allongé aux haltères
+1735|Extension triceps à un bras allongé à l'haltère
+349|Supination de l'avant-bras allongé à l'haltère
+2706|Supination de l'avant-bras allongé au sol à l'haltère
+1661|Curl biceps allongé sur le dos aux haltères
+350|Curl allongé sur le dos aux haltères
+351|Extension triceps allongé aux haltères
+1662|Curl large allongé aux haltères
+352|Développé couché prise neutre aux haltères
+1285|Écarté à un bras sur banc à l'haltère
+292|Rowing à un bras à l'haltère
+1286|Écarté pectoraux à un bras sur ballon à l'haltère
+353|Curl concentré à un bras sur ballon à l'haltère
+1287|Développé décliné à un bras à l'haltère
+1288|Écarté à un bras sur ballon à l'haltère
+1736|French press à un bras sur ballon à l'haltère
+1663|Curl marteau au pupitre à un bras à l'haltère
+1621|Développé prise marteau à un bras sur ballon à l'haltère
+1289|Développé pectoraux incliné à un bras à l'haltère
+354|Kickback triceps à un bras à l'haltère
+355|Élévation latérale à un bras à l'haltère
+356|Élévation latérale à un bras avec appui à l'haltère
+1290|Développé à un bras sur ballon à l'haltère
+1665|Curl à un bras sur le ventre à l'haltère
+1666|Curl marteau à un bras sur le ventre à l'haltère
+1291|Pullover à un bras sur ballon à l'haltère
+358|Curl poignet inversé à un bras à l'haltère
+359|Oiseau à un bras avec appui à l'haltère
+1622|Développé prise inversée à un bras à l'haltère
+1414|Curl pupitre inversé à un bras à l'haltère
+1667|Spider curl inversé à un bras à l'haltère
+1668|Curl biceps à un bras assis sur ballon à l'haltère
+1669|Curl marteau à un bras assis à l'haltère
+1415|Curl poignet neutre à un bras assis à l'haltère
+361|Développé épaule à un bras à l'haltère
+360|Développé épaule à un bras à l'haltère (variante)
+3888|Arraché à un bras à l'haltère
+1670|Curl à un bras debout à l'haltère
+1671|Curl marteau à un bras debout à l'haltère
+362|Extension triceps à un bras sur banc à l'haltère
+363|Rowing menton à un bras à l'haltère
+364|Curl poignet à un bras à l'haltère
+1672|Curl Zottman au pupitre à un bras à l'haltère
+1292|Écarté sur ballon, une jambe levée, aux haltères
+365|Curl poignets neutre sur banc aux haltères
+366|Curl poignet neutre à un bras sur banc à l'haltère
+1441|Curl poignet inversé à un bras sur banc à l'haltère
+367|Curl poignet à un bras sur banc à l'haltère
+368|Curl poignets inversé sur banc aux haltères
+369|Curl poignets sur banc aux haltères
+1329|Rowing buste penché avec rotation des paumes aux haltères
+1623|Développé incliné sur banc, paumes face à face, aux haltères
+370|Curl marteau au pupitre aux haltères
+371|Squat pliométrique aux haltères
+372|Curl pupitre aux haltères
+1673|Curl pupitre sur ballon aux haltères
+1293|Développé sur ballon aux haltères
+373|Extension triceps prise pronation aux haltères
+374|Curl incliné sur le ventre aux haltères
+1674|Curl marteau incliné sur le ventre aux haltères
+375|Pullover à l'haltère
+1294|Pullover avec extension de hanche sur ballon à l'haltère
+1295|Pullover sur ballon à l'haltère
+1700|Push press aux haltères
+376|Élévation aux haltères
+2292|Élévation deltoïdes postérieurs aux haltères
+377|Rowing deltoïdes postérieurs aux haltères
+378|Écarté arrière aux haltères
+380|Élévation latérale arrière aux haltères
+379|Élévation latérale arrière, tête en appui, aux haltères
+381|Fente arrière aux haltères
+382|Curl biceps prise inversée aux haltères
+1624|Développé couché prise inversée aux haltères
+383|Oiseau aux haltères
+1330|Rowing à un bras sur banc incliné prise inversée à l'haltère
+1331|Rowing à deux bras sur banc incliné prise inversée aux haltères
+2327|Rowing prise inversée aux haltères
+384|Curl pupitre inversé aux haltères
+1675|Spider curl inversé aux haltères
+385|Curl poignets inversé aux haltères
+1459|Soulevé de terre roumain aux haltères
+386|Oiseau avec rotation aux haltères
+2397|Scott press aux haltères
+387|Élévation frontale alternée assis aux haltères
+1676|Curl marteau alterné assis sur ballon aux haltères
+388|Développé alterné assis aux haltères
+3546|Développé épaules alterné assis aux haltères
+389|Extension triceps assis sur banc à l'haltère
+2317|Élévation latérale bras fléchis assis aux haltères
+1730|Kickback alterné assis buste penché aux haltères
+1737|Extension triceps assis buste penché aux haltères
+1677|Curl biceps assis aux haltères
+390|Curl biceps assis sur ballon aux haltères
+3547|Curl biceps et développé épaules assis aux haltères
+1379|Extension mollets assis aux haltères
+391|Curl assis aux haltères
+392|Élévation frontale assis aux haltères
+1678|Curl marteau assis aux haltères
+393|Curl biceps intérieur assis aux haltères
+394|Kickback triceps assis aux haltères
+396|Élévation latérale assis aux haltères
+395|Élévation latérale assis aux haltères (variante)
+397|Curl poignets neutre assis aux haltères
+1679|Curl à un bras assis sur ballon, jambe levée, à l'haltère
+398|Kickback triceps à un bras assis à l'haltère
+399|Rotation du poignet à un bras assis à l'haltère
+400|Extension mollet sur une jambe assis à l'haltère
+1380|Extension mollet sur une jambe assis, prise marteau, à l'haltère
+1381|Extension mollet sur une jambe assis, paume vers le haut, à l'haltère
+401|Curl poignets paumes vers le haut assis aux haltères
+402|Curl pupitre assis aux haltères
+403|Curl concentré prise inversée assis à l'haltère
+1738|Extension triceps à un bras prise inversée assis à l'haltère
+405|Développé épaules assis aux haltères
+404|Développé épaules assis prise parallèle aux haltères
+2188|Extension triceps assis à l'haltère
+406|Shrug aux haltères
+407|Flexion latérale à l'haltère
+408|Élévation à un bras allongé sur le côté à l'haltère
+3664|Gainage latéral avec écarté arrière à l'haltère
+3548|Marche avec haltère au-dessus de la tête, à un bras
+409|Extension mollet sur une jambe à l'haltère
+1757|Soulevé de terre sur une jambe aux haltères
+2805|Soulevé de terre sur une jambe avec appui sur step aux haltères
+410|Squat bulgare aux haltères
+411|Squat sur une jambe aux haltères
+413|Squat aux haltères
+3560|Curl marteau et développé alternés debout aux haltères
+414|Développé épaules alterné debout aux haltères
+415|Élévation alternée debout aux haltères
+1739|Kickback triceps alterné debout aux haltères
+2143|Tour du monde debout aux haltères
+1740|Extension triceps à un bras buste penché debout à l'haltère
+1741|Extension triceps à deux bras buste penché debout aux haltères
+416|Curl biceps debout aux haltères
+417|Extension mollets debout aux haltères
+418|Curl concentré debout à l'haltère
+419|Élévation frontale au-dessus de la tête debout aux haltères
+2321|Curl biceps intérieur debout aux haltères
+420|Kickback triceps debout aux haltères
+421|Curl concentré à un bras debout à l'haltère
+422|Curl à un bras debout sur banc incliné à l'haltère
+1680|Curl à un bras debout, appui banc incliné, à l'haltère
+423|Extension triceps à un bras debout à l'haltère
+424|Développé à un bras paume vers l'intérieur debout à l'haltère
+425|Curl inversé à un bras debout à l'haltère
+426|Développé épaules debout aux haltères
+427|Développé épaules paumes face à face debout aux haltères
+428|Curl pupitre debout à l'haltère
+429|Curl inversé debout aux haltères
+430|Extension triceps debout à l'haltère
+2293|Curl Zottman au pupitre debout à l'haltère
+1684|Montée sur step en équilibre avec curl biceps aux haltères
+431|Montée sur banc aux haltères
+2796|Montée sur banc et fente aux haltères
+2812|Squat fendu sur step aux haltères
+432|Soulevé de terre jambes semi-tendues aux haltères
+433|Pullover bras tendus à l'haltère
+434|Soulevé de terre jambes tendues aux haltères
+2808|Pull through sumo à l'haltère
+2803|Squat avec appui à l'haltère
+436|Tate press aux haltères
+1742|Kickback triceps en équilibre sur une jambe à l'haltère
+1743|Développé couché avec rotation aux haltères
+437|Rowing menton aux haltères
+1765|Rowing menton aux haltères (vue de dos)
+864|Rotation externe d'épaule debout aux haltères
+5201|Curl du serveur à l'haltère
+438|Développé en W aux haltères
+439|Curl Zottman aux haltères
+2294|Curl Zottman au pupitre aux haltères
+2189|Extension triceps assis aux haltères
+1167|Étirement dynamique des pectoraux
+3287|Dips sur les coudes
+1772|Pompe inversée sur les coudes
+443|Crunch coude-genou
+3292|Elevator (dips sur les avant-bras)
+1332|Élévation de bras alternée sur ballon
+1333|Extension du dos bras tendus sur ballon
+1334|Extension du dos mains derrière la tête sur ballon
+1335|Extension du dos genoux décollés sur ballon
+1336|Extension du dos avec rotation sur ballon
+1744|Dips sur ballon
+1559|Étirement des fléchisseurs de hanche sur ballon
+1338|Étreinte du ballon (étirement)
+1339|Étirement des dorsaux sur ballon
+1341|Étirement du bas du dos sur ballon (pyramide)
+1342|Étirement latéral des dorsaux sur ballon
+1382|Extension mollets, ballon contre le mur
+3241|Extension mollets, ballon au mur, balle entre les chevilles
+3240|Extension mollets, ballon au mur, balle entre les genoux
+1416|Rotation du bas du corps sur une jambe, sur ballon
+1417|Leg curl diagonal sur une jambe, sur ballon
+1296|Pompe pike sur ballon
+1343|Relevé de jambes sur le ventre, sur ballon
+1560|Étirement des ischio-jambiers assis sur ballon
+1745|Étirement des triceps assis sur ballon
+1746|Extension triceps allongé sur ballon
+1747|French press sur ballon à la barre EZ
+3010|Pullover bras fléchis allongé à la barre EZ
+1748|Extension triceps derrière la tête prise serrée à la barre EZ
+1344|Rowing buste penché prise inversée à la barre EZ
+1682|Curl concentré prise serrée assis à la barre EZ
+1749|French press debout à la barre EZ
+445|Développé anti-gravité à la barre EZ
+1627|Curl pupitre prise serrée à la barre EZ
+446|Curl prise serrée à la barre EZ
+447|Curl à la barre EZ
+448|Barre au front déclinée prise serrée à la barre EZ
+2186|Extension triceps déclinée à la barre EZ
+449|Extension triceps inclinée à la barre EZ
+450|JM press à la barre EZ
+451|Curl prise inversée à la barre EZ
+452|Curl pupitre prise inversée à la barre EZ
+1458|Curl assis à la barre EZ
+453|Extension triceps assis à la barre EZ
+454|Spider curl à la barre EZ
+1628|Spider curl à la barre EZ (variante)
+2404|Curl biceps à la barre EZ (avec arm blaster)
+2432|Développé couché prise serrée à la barre EZ
+2741|Curl biceps prise large debout à la barre EZ

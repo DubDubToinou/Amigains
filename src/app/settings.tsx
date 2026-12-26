@@ -1,0 +1,120 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Platform, Share, Switch } from 'react-native';
+
+import { deleteAccount, signOut, useAuth } from '@/lib/auth';
+import { fetchBlocks, unblockAll } from '@/lib/community';
+import { num, plural } from '@/lib/format';
+import { askPermission } from '@/lib/notify';
+import { eraseAll, getState, forgetAccount, setWeeklyTarget, updateSettings, useStore } from '@/store/store';
+import { WeekBar } from '@/ui/barbell';
+import { confirm, notice } from '@/ui/dialogs';
+import { useProgress } from '@/ui/hooks';
+import { Button, Card, Chip, Page, Row, Txt } from '@/ui/kit';
+import { ObjectivePicker, TargetPicker } from '@/ui/pickers';
+import { attempt } from '@/ui/social';
+import { useColors } from '@/ui/theme';
+
+export default function Settings() {
+  const c = useColors();
+  const s = useStore((x) => x.settings);
+  const p = useProgress();
+  const { session } = useAuth();
+  const [busy, setBusy] = useState(false);
+
+  const setReminders = async (on: boolean) => {
+    if (on && !(await askPermission()))
+      return notice('Notifications désactivées', 'Autorise-les pour SportCompanion dans les réglages du téléphone.');
+    updateSettings({ reminders: on });
+  };
+
+  return (
+    <Page>
+      <Card>
+        <Txt v="heading">Séances par semaine</Txt>
+        <TargetPicker value={s.weeklyTarget} onChange={setWeeklyTarget} />
+        <WeekBar done={p.week.done} target={p.week.target} />
+        <Txt v="small" c="muted">Le changement vaut dès cette semaine. Les semaines passées ne bougent pas.</Txt>
+      </Card>
+      <Txt v="heading">Mon objectif</Txt>
+      <ObjectivePicker value={s.objective} onChange={(objective) => updateSettings({ objective })} />
+      <Card>
+        <Txt v="heading">Poids de ma barre</Txt>
+        <Row style={{ flexWrap: 'wrap' }}>
+          {[20, 15, 10, 7].map((n) => <Chip key={n} label={`${num(n)} kg`} on={s.barKg === n} onPress={() => updateSettings({ barKg: n })} />)}
+        </Row>
+        <Txt v="small" c="muted">Sert à calculer les disques à charger de chaque côté.</Txt>
+      </Card>
+      {Platform.OS === 'web' ? null : (
+        <Card>
+          <Row>
+            <Txt style={{ flex: 1 }}>Me rappeler de m’entraîner après deux jours sans séance</Txt>
+            <Switch accessibilityLabel="Rappels d’entraînement" value={s.reminders} onValueChange={setReminders} trackColor={{ true: c.green }} />
+          </Row>
+        </Card>
+      )}
+      <Card>
+        <Txt v="heading">Mes données</Txt>
+        <Button
+          kind="plain" label="Exporter mes données"
+          onPress={() => {
+            const { ready: _r, synced: _s, deleted: _d, ...data } = getState();
+            void Share.share({ message: JSON.stringify(data) }).catch(() => notice('Partage impossible', 'Cet appareil ne le permet pas.'));
+          }}
+        />
+        <Button
+          kind="danger" label="Tout effacer sur ce téléphone"
+          onPress={async () => {
+            const ok = await confirm(
+              'Tout effacer ?',
+              session
+                ? 'Séances, objectifs et réglages seront effacés de ce téléphone et tu seras déconnecté. Les séances sauvegardées sur ton compte restent en ligne.'
+                : 'Séances, objectifs et réglages seront perdus définitivement.',
+              'Tout effacer',
+            );
+            if (!ok) return;
+            if (session) await signOut();
+            await eraseAll();
+          }}
+        />
+      </Card>
+      {session ? (
+        <Card>
+          <Txt v="heading">Mon compte</Txt>
+          <Button
+            kind="plain" label="Débloquer des personnes"
+            onPress={() =>
+              attempt(async () => {
+                const n = (await fetchBlocks()).length;
+                if (!n) return notice('Personne n’est bloqué');
+                if (await confirm('Débloquer tout le monde ?', `Tu as bloqué ${plural(n, 'personne')}.`, 'Débloquer')) await unblockAll(session.user.id);
+              })
+            }
+          />
+          <Button
+            kind="plain" label="Se déconnecter"
+            onPress={() => attempt(signOut)}
+          />
+          <Button
+            kind="danger" busy={busy} label="Supprimer mon compte"
+            onPress={async () => {
+              const ok = await confirm(
+                'Supprimer ton compte ?', 'Ton profil, tes publications et tes séances en ligne seront supprimés définitivement. Celles de ce téléphone restent.', 'Supprimer',
+              );
+              if (!ok) return;
+              setBusy(true);
+              if (await attempt(deleteAccount)) {
+                forgetAccount();
+                router.dismissTo('/');
+              }
+              setBusy(false);
+            }}
+          />
+        </Card>
+      ) : null}
+      <Txt v="small" c="muted">
+        Catalogue d’exercices : exercises-dataset, © 2026 Hasan Emir Yıldırım, licence MIT. Noms français : SportCompanion.
+      </Txt>
+    </Page>
+  );
+}

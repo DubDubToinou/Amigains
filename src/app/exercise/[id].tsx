@@ -1,0 +1,90 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import { View } from 'react-native';
+
+import { EQUIPMENTS, getExercise, ZONES } from '@/data/catalog';
+import { clock, dateLabel, kg, plural } from '@/lib/format';
+import { bestOf, exerciseHistory } from '@/lib/workout';
+import { toggleFavorite, useStore } from '@/store/store';
+import { Bars } from '@/ui/charts';
+import { Button, Card, Empty, IconButton, Page, Row, Txt } from '@/ui/kit';
+import { useColors } from '@/ui/theme';
+
+const Fact = ({ label, value }: { label: string; value: string }) => (
+  <View style={{ flexBasis: '45%', flexGrow: 1 }}>
+    <Txt v="small" c="muted">{label}</Txt>
+    <Txt v="strong">{value}</Txt>
+  </View>
+);
+
+export default function ExerciseScreen() {
+  const c = useColors();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const e = getExercise(id);
+  const workouts = useStore((s) => s.workouts);
+  const fav = useStore((s) => s.favorites.includes(id));
+  if (!e) return <Page><Empty title="Exercice introuvable" text="Il n’existe pas dans le catalogue." /></Page>;
+
+  const best = bestOf(workouts, id);
+  const history = exerciseHistory(workouts, id).slice(-12);
+  const measure = best.kg ? 'kg' : best.seconds ? 'seconds' : 'reps';
+  const show = (n: number) => (measure === 'kg' ? kg(n) : measure === 'seconds' ? clock(n) : plural(n, 'répétition'));
+
+  return (
+    <Page>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <IconButton
+              icon={fav ? 'starOn' : 'star'} color={fav ? c.yellow : c.muted}
+              label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onPress={() => toggleFavorite(id)}
+            />
+          ),
+        }}
+      />
+      <Txt v="title">{e.name}</Txt>
+      <Card>
+        <Row style={{ flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 12 }}>
+          <Fact label="Muscle principal" value={e.muscle[0].toUpperCase() + e.muscle.slice(1)} />
+          <Fact label="Matériel" value={EQUIPMENTS[e.equipment]} />
+          <Fact label="Zone" value={ZONES[e.zone]} />
+          {e.secondary.length ? <Fact label="Travaille aussi" value={e.secondary.join(', ')} /> : null}
+        </Row>
+      </Card>
+      <Card>
+        <Txt v="heading">Comment faire</Txt>
+        {e.steps.map((step, i) => (
+          <Row key={i} style={{ alignItems: 'flex-start' }}>
+            <Txt v="heading" c="primary" style={{ width: 22 }}>{i + 1}</Txt>
+            <Txt style={{ flex: 1 }}>{step}</Txt>
+          </Row>
+        ))}
+        <Button
+          kind="plain" icon="video" label="Chercher une démonstration sur YouTube"
+          onPress={() =>
+            WebBrowser.openBrowserAsync(
+              `https://www.youtube.com/results?search_query=${encodeURIComponent(`${e.en} exercise form`)}`,
+            )
+          }
+        />
+      </Card>
+      {history.length ? (
+        <Card>
+          <Row style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            <Fact label="Ton record" value={show(best[measure])} />
+            {best.e1rm ? <Fact label="1RM estimé" value={kg(best.e1rm)} /> : null}
+          </Row>
+          <Bars
+            title="Meilleure série par séance"
+            data={history.map((h) => ({
+              key: h.workoutId, value: h.best[measure], label: dateLabel(h.at),
+              detail: `${dateLabel(h.at)} : ${show(h.best[measure])}`,
+            }))}
+          />
+        </Card>
+      ) : (
+        <Txt c="muted">Tes performances apparaîtront ici après ta première série.</Txt>
+      )}
+    </Page>
+  );
+}

@@ -1,0 +1,87 @@
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+
+import { num } from '@/lib/format';
+import type { Badge, Quest } from '@/lib/game';
+
+import { Icon, type IconName } from './icons';
+import { Card, Meter, Row, Txt } from './kit';
+import { useColors } from './theme';
+
+function Stat({ icon, color, value, label }: { icon: IconName; color: string; value: string; label: string }) {
+  return (
+    <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Icon name={icon} size={22} color={color} />
+      <Txt v="heading">{value}</Txt>
+    </View>
+  );
+}
+
+export function Wallet({ streak, coins, level }: { streak: number; coins: number; level: number }) {
+  const c = useColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint="Ouvre les récompenses" onPress={() => router.push('/rewards')}>
+      <Row style={{ gap: 14 }}>
+        <Stat icon="flame" color={streak ? c.primary : c.bar} value={num(streak)} label={`Streak de ${streak} semaines`} />
+        <Stat icon="coin" color={c.yellow} value={num(coins)} label={`${coins} jetons`} />
+        <Stat icon="bolt" color={c.blue} value={num(level)} label={`Niveau ${level}`} />
+      </Row>
+    </Pressable>
+  );
+}
+
+export function Coins({ n }: { n: number }) {
+  const c = useColors();
+  return (
+    <View accessible accessibilityLabel={`${n} jetons`} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+      <Txt v="strong">+{num(n)}</Txt>
+      <Icon name="coin" size={18} color={c.yellow} />
+    </View>
+  );
+}
+
+export function QuestList({ title, quests }: { title: string; quests: Quest[] }) {
+  const c = useColors();
+  return (
+    <Card>
+      <Txt v="heading">{title}</Txt>
+      {quests.map((q) => (
+        <View key={q.id} style={{ gap: 6 }}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Txt style={{ flex: 1 }}>{q.label}</Txt>
+            {q.done ? <Icon name="check" size={20} color={c.green} /> : null}
+            <Coins n={q.coins} />
+          </Row>
+          <Meter ratio={q.current / q.target} color={q.done ? c.green : c.blue} label={q.label} />
+          {q.target > 1 ? (
+            <Txt v="small" c="muted">{num(Math.floor(q.current))} sur {num(q.target)}</Txt>
+          ) : null}
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+const BADGE_ICON: Record<Badge['kind'], IconName> = {
+  sessions: 'exercises', streak: 'flame', volume: 'trophy', exercises: 'star', records: 'medal',
+};
+
+export function BadgeTile({ badge }: { badge: Badge }) {
+  const c = useColors();
+  return (
+    <View
+      accessible accessibilityLabel={`${badge.label}, ${badge.done ? 'obtenu' : `${badge.current} sur ${badge.target}`}`}
+      style={{ width: '31%', alignItems: 'center', gap: 6, paddingVertical: 8 }}>
+      <View
+        style={{
+          width: 62, height: 62, borderRadius: 31, alignItems: 'center', justifyContent: 'center',
+          backgroundColor: badge.done ? c.yellow : c.sunken,
+          borderWidth: badge.done ? 0 : 2, borderColor: c.line,
+        }}>
+        <Icon name={badge.done ? BADGE_ICON[badge.kind] : 'lock'} size={badge.done ? 30 : 22} color={badge.done ? '#14171B' : c.muted} />
+      </View>
+      <Txt v="small" style={{ textAlign: 'center' }} c={badge.done ? 'text' : 'muted'}>{badge.label}</Txt>
+      {badge.done ? null : <Txt v="small" c="muted">{num(badge.current)} / {num(badge.target)}</Txt>}
+    </View>
+  );
+}
