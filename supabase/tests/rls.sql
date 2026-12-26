@@ -72,6 +72,7 @@ select pg_temp.login('bbbbbbbb-0000-4000-8000-000000000002');
 do $$ begin
   assert (select count(*) from public.friends_leaderboard('2026-12-07', '2026-12-13')) = 2, 'amis';
   assert (select xp from public.friends_leaderboard('2026-12-07', '2026-12-13') limit 1) = 120, 'XP de la semaine';
+  assert (select xp from public.friends_leaderboard('2026-01-01', '2027-12-31') limit 1) = 210, 'XP sur une période plus longue';
 end $$;
 
 -- Alice bloque Bob : ils ne se voient plus, dans les deux sens
