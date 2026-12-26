@@ -1,4 +1,4 @@
--- SportCompanion : comptes, sauvegarde des séances et communauté.
+-- Amigains : comptes, sauvegarde des séances et communauté.
 -- Toutes les tables sont protégées par RLS ; rien n'est lisible sans être connecté.
 
 create table public.profiles (

@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "SportCompanion",
-    "slug": "sport-companion",
+    "name": "Amigains",
+    "slug": "amigains",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "sportcompanion",
+    "scheme": "amigains",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.dubdubtoinou.sportcompanion",
+      "bundleIdentifier": "com.dubdubtoinou.amigains",
       "usesAppleSignIn": true,
       "supportsTablet": true,
       "config": {
@@ -22,7 +22,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.dubdubtoinou.sportcompanion"
+      "package": "com.dubdubtoinou.amigains"
     },
     "web": {
       "output": "single",
