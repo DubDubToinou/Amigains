@@ -1,0 +1,77 @@
+/**
+ * Catalogue de l'avatar. Un prix à 0 : compris dès le départ. Le corps, le visage et les couleurs sont toujours gratuits.
+ * Les identifiants sont enregistrés sur le téléphone et en ligne : ne pas les renommer.
+ */
+export type AvatarItem = { id: string; name: string; price: number; color?: string };
+
+const free = (id: string, name: string, color?: string): AvatarItem => ({ id, name, price: 0, color });
+const paid = (id: string, name: string, price: number, color?: string): AvatarItem => ({ id, name, price, color });
+
+const CLOTH: AvatarItem[] = [
+  free('vert', 'Vert', '#0C7F4D'), free('noir', 'Noir', '#26302C'), free('blanc', 'Blanc', '#F3F5F2'), free('gris', 'Gris', '#8F9B95'),
+  free('bleu', 'Bleu', '#2C5FA8'), free('rouge', 'Rouge', '#C23B33'), free('orange', 'Orange', '#E8823A'), free('rose', 'Rose', '#E58BA6'),
+  free('violet', 'Violet', '#6E53A6'), free('sable', 'Sable', '#CDB994'),
+];
+
+export const AVATAR = {
+  shape: [free('epaules', 'Épaules larges'), free('hanches', 'Hanches marquées')],
+  build: [
+    free('mince', 'Mince'), free('naturel', 'Naturel'), free('fit', 'Fit'), free('muscle', 'Musclé'), free('massif', 'Massif'), free('rond', 'Rond'),
+  ],
+  skin: [
+    free('s1', 'Très clair', '#FBDCC8'), free('s2', 'Clair', '#F1C3A0'), free('s3', 'Doré', '#DFA477'), free('s4', 'Mat', '#C2824F'),
+    free('s5', 'Brun', '#935A35'), free('s6', 'Foncé', '#6A3F26'), free('s7', 'Très foncé', '#472A1C'),
+  ],
+  eyes: [free('marron', 'Marron', '#5B3A21'), free('noir', 'Noirs', '#231C18'), free('noisette', 'Noisette', '#93692F'), free('vert', 'Verts', '#3E8A57'), free('bleu', 'Bleus', '#3D7FB8'), free('gris', 'Gris', '#718089')],
+  mood: [free('sourire', 'Sourire'), free('calme', 'Calme'), free('determine', 'Déterminé'), free('rire', 'Grand sourire')],
+  hair: [
+    free('chauve', 'Crâne nu'), free('rase', 'Rasé'), free('court', 'Court'), free('meche', 'Mèche de côté'), free('boucle', 'Bouclé'),
+    free('carre', 'Carré'), free('long', 'Long'), free('queue', 'Queue de cheval'),
+    paid('degrade', 'Dégradé', 80), paid('chignon', 'Chignon', 80), paid('afro', 'Afro', 120), paid('tresses', 'Tresses', 120),
+    paid('dreads', 'Dreadlocks', 150), paid('crete', 'Crête', 180),
+  ],
+  hairColor: [
+    free('noir', 'Noir', '#25201E'), free('brun', 'Brun', '#4A3022'), free('chatain', 'Châtain', '#7C5232'), free('blond', 'Blond', '#D9AC5C'),
+    free('roux', 'Roux', '#B9542A'), free('gris', 'Gris', '#A9ADAD'),
+    paid('platine', 'Platine', 60, '#EFE6CF'), paid('emeraude', 'Émeraude', 60, '#1C9C65'), paid('bleu', 'Bleu', 60, '#3B77D1'),
+    paid('rose', 'Rose', 60, '#E77FA8'), paid('violet', 'Violet', 60, '#7F57C2'),
+  ],
+  beard: [
+    free('aucune', 'Sans barbe'), free('naissante', 'Trois jours'), free('courte', 'Courte'), free('moustache', 'Moustache'), free('bouc', 'Bouc'),
+    paid('guidon', 'Moustache en guidon', 80), paid('longue', 'Longue', 120), paid('viking', 'Viking', 200),
+  ],
+  glasses: [free('aucune', 'Sans lunettes'), free('vue', 'De vue'), free('rondes', 'Rondes'), paid('soleil', 'De soleil', 120), paid('sport', 'De sport', 180)],
+  top: [
+    free('tshirt', 'T-shirt'), free('debardeur', 'Débardeur'), free('manches', 'Manches longues'),
+    paid('raye', 'T-shirt rayé', 100), paid('stringer', 'Stringer', 150), paid('compression', 'Compression', 200),
+    paid('capuche', 'Sweat à capuche', 250), paid('veste', 'Veste de survêtement', 300), paid('kimono', 'Kimono', 450),
+  ],
+  topColor: CLOTH,
+  bottom: [
+    free('short', 'Short'), free('jogging', 'Jogging'), free('legging', 'Legging'),
+    paid('boxe', 'Short de boxe', 150), paid('bandes', 'Jogging à bandes', 180), paid('camouflage', 'Treillis', 220),
+  ],
+  bottomColor: CLOTH,
+  shoes: [free('baskets', 'Baskets'), paid('montantes', 'Montantes', 150), paid('haltero', 'Haltérophilie', 250), paid('dorees', 'Baskets d’or', 500)],
+  shoesColor: CLOTH,
+  head: [
+    free('aucun', 'Rien'), free('hijab', 'Hijab de sport'), paid('bandeau', 'Bandeau', 80), paid('casquette', 'Casquette', 120), paid('bonnet', 'Bonnet', 120),
+    paid('casque', 'Casque audio', 200), paid('couronne', 'Couronne', 1000),
+  ],
+  extra: [free('aucun', 'Rien'), paid('gants', 'Gants', 100), paid('ceinture', 'Ceinture de force', 200), paid('medaille', 'Médaille d’or', 350), paid('cape', 'Cape', 800)],
+  decor: [
+    free('menthe', 'Menthe', '#CBE9D8'), free('ciel', 'Ciel', '#C9E0F0'), free('sable', 'Sable', '#EFE2C8'), free('foret', 'Forêt', '#0B5A38'),
+    paid('salle', 'La salle', 200, '#27413A'), paid('coucher', 'Coucher de soleil', 250, '#F6B27A'), paid('montagne', 'Montagne', 300, '#BFDDEA'), paid('podium', 'Podium', 400, '#0A4A30'),
+  ],
+} satisfies Record<string, AvatarItem[]>;
+
+export type AvatarSlot = keyof typeof AVATAR;
+/** Un choix par emplacement. */
+export type Look = Record<AvatarSlot, string>;
+
+export const SLOTS = Object.keys(AVATAR) as AvatarSlot[];
+
+export const DEFAULT_LOOK: Look = {
+  shape: 'epaules', build: 'naturel', skin: 's3', eyes: 'marron', mood: 'sourire', hair: 'court', hairColor: 'brun', beard: 'aucune', glasses: 'aucune',
+  top: 'tshirt', topColor: 'vert', bottom: 'short', bottomColor: 'noir', shoes: 'baskets', shoesColor: 'blanc', head: 'aucun', extra: 'aucun', decor: 'menthe',
+};

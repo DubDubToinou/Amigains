@@ -2,7 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import { getExercise } from '@/data/catalog';
+import type { Look } from '@/data/avatar';
 import { OBJECTIVES, type Program } from '@/data/programs';
+import { purchaseId, unpaid, type ToPay } from '@/lib/avatar';
 import { currentPlan, withPlan } from '@/lib/daily';
 import { addDays, dayKey } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
@@ -33,6 +35,12 @@ export type State = {
   deleted: string[];
   /** Compte auquel se rapportent `synced` et `deleted`. */
   account: string | null;
+  /** Avatar choisi, `null` tant qu'il n'est pas créé. */
+  look: Look | null;
+  /** Avatar visible par tous, ou par les amis seulement. */
+  lookPublic: boolean;
+  /** L'avatar en ligne est à jour. */
+  lookSynced: boolean;
 
   // Tout ce qui suit reste sur le téléphone.
   checks: Check[];
@@ -68,7 +76,7 @@ export type State = {
 const initial: State = {
   ready: false,
   settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, barKg: 20, plates: 'or' },
-  workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
+  workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null, look: null, lookPublic: true, lookSynced: false,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
@@ -376,7 +384,7 @@ export function mergeRemote(remote: Workout[]) {
 export const markSynced = (ids: string[]) => set({ synced: [...new Set([...state.synced, ...ids])] });
 export const clearDeleted = (ids: string[]) => set({ deleted: state.deleted.filter((d) => !ids.includes(d)) });
 /** Après la suppression du compte : les séances locales redeviennent simplement locales. */
-export const forgetAccount = () => set({ synced: [], deleted: [], account: null, ropeGoal: null });
+export const forgetAccount = () => set({ synced: [], deleted: [], account: null, ropeGoal: null, lookSynced: false });
 
 /**
  * Rattache le téléphone au compte connecté. Si une autre personne s'y connecte, les séances déjà
@@ -386,7 +394,9 @@ export function attachAccount(id: string) {
   if (state.account === id) return;
   const leaving = state.account ? state.synced : [];
   set({
-    account: id, synced: [], deleted: [], ropeGoal: null,
+    account: id, synced: [], deleted: [], ropeGoal: null, lookSynced: false,
+    // L'avatar du compte précédent ne passe pas sur le nouveau.
+    ...(state.account ? { look: null, lookPublic: true } : null),
     workouts: leaving.length ? state.workouts.filter((w) => !leaving.includes(w.id)) : state.workouts,
   });
   if (leaving.length) void write(() => AsyncStorage.multiRemove(leaving.map((w) => WORKOUT + w)));
@@ -478,6 +488,25 @@ export function logRest(kind: RestKind) {
 
 export const buy = (item: string, price: number) =>
   set({ purchases: [...state.purchases, { id: newId(), item, price, at: Date.now() }] });
+/** Enregistre l'avatar et achète d'un coup les articles essayés. */
+export function saveLook(look: Look, toPay: ToPay[]) {
+  set({
+    look, lookSynced: false,
+    purchases: [...state.purchases, ...toPay.map(({ slot, item }) => ({ id: newId(), item: purchaseId(slot, item.id), price: item.price, at: Date.now() }))],
+  });
+}
+export const setLookPublic = (lookPublic: boolean) => set({ lookPublic, lookSynced: false });
+/** Avatar retrouvé sur le compte. Ce qu'il porte a déjà été payé, peut-être sur un autre téléphone. */
+export function restoreLook(look: Look, lookPublic: boolean) {
+  set({
+    look, lookPublic, lookSynced: true,
+    purchases: [...state.purchases, ...unpaid(look, state.purchases).map(({ slot, item }) => ({ id: newId(), item: purchaseId(slot, item.id), price: 0, at: Date.now() }))],
+  });
+}
+/** Sans effet si l'avatar a encore changé pendant l'envoi. */
+export const markLookSynced = (look: Look, lookPublic: boolean) => {
+  if (state.look === look && state.lookPublic === lookPublic) set({ lookSynced: true });
+};
 /** Sans effet si ce bonus a déjà été reçu. */
 export function addBonus(id: string, coins: number) {
   if (!state.bonuses.some((b) => b.id === id)) set({ bonuses: [...state.bonuses, { id, coins, at: Date.now() }] });

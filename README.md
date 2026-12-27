@@ -21,7 +21,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
-   `0002_ensemble.sql`, `0003_invitations.sql` puis `0004_recompenses_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
+   `0002_ensemble.sql`, `0003_invitations.sql`, `0004_recompenses_invitations.sql` puis `0005_avatars.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -65,7 +65,7 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
   que les jours de repos ne soient jamais pénalisés.
 - **XP et niveaux** : gagnés par séance, exercice, série et record, avec un plafond par séance.
 - **Jetons** : gagnés par séance, exercice, record, quête, badge, retour, jour de repos et duel. Ils servent dans la
-  boutique, pour les mises sur soi et pour les encouragements en or. Ils ne s'achètent pas.
+  boutique, pour l'avatar, pour les mises sur soi et pour les encouragements en or. Ils ne s'achètent pas.
 - **Quêtes** : trois par semaine et un défi par mois, tirés de façon stable selon la date.
 - **Défis du jour** (`src/lib/daily.ts`) : trois défis réglés sur l'objectif, la médiane des six dernières séances, l'objectif
   de charge en cours ou la zone délaissée, et la météo du corps. Ils ne demandent jamais plus qu'une séance habituelle, sauf un
@@ -75,6 +75,18 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
+
+## Avatar
+
+Profil > Créer mon avatar. Musculature, silhouette, peau, yeux, coiffures et tenues simples sont gratuits ; le reste s'achète en
+jetons, après un essai libre. Il remplace l'initiale partout où une personne apparaît, et se voit en pied sur son profil.
+
+- Le catalogue et les prix sont dans `src/data/avatar.ts`. Un identifiant déjà publié ne doit plus changer.
+- Le dessin est dans `src/ui/avatar.tsx`, en vectoriel et sans image. Un vêtement est calculé à partir du corps, donc il va à
+  toutes les carrures.
+- La carrure se choisit : elle n'est jamais déduite du poids ou des mesures.
+- Avec un compte, l'avatar est enregistré en ligne (`0005_avatars.sql`), visible par tous ou par les amis seulement. Les achats
+  restent sur le téléphone : sur un nouveau, seuls les articles portés sont retrouvés.
 
 ## Amigains Premium
 

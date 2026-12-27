@@ -8,8 +8,11 @@ import {
   blockPerson, deletePost, errorText, report, setLike, type Metric, type Person, type Post, type ReportTarget, type SharedWorkout,
 } from '@/lib/community';
 import { ago, duration, num, plural, volumeLabel } from '@/lib/format';
+import { useLook } from '@/lib/looks';
 import { supabase } from '@/lib/supabase';
+import { useStore } from '@/store/store';
 
+import { AvatarFace } from './avatar';
 import { confirm, notice } from './dialogs';
 import { useNow } from './hooks';
 import { Icon } from './icons';
@@ -48,8 +51,11 @@ export async function attempt(job: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
+/** Avatar de la personne, ou son initiale si elle n'en a pas ou le réserve à ses amis. */
 export function Avatar({ person, size = 42 }: { person: Person; size?: number }) {
   const c = useColors();
+  const look = useLook(person.id);
+  if (look) return <AvatarFace look={look} size={size} />;
   return (
     <View
       style={{
@@ -207,6 +213,18 @@ export function RankRow({ rank, person, me, value, sub }: { rank: number; person
         {sub ? <Txt v="small" c="muted">{sub}</Txt> : null}
       </View>
       <Txt v="heading">{value}</Txt>
+    </Pressable>
+  );
+}
+
+/** Bouton vers mon profil : mon avatar dès qu'il existe. */
+export function ProfileButton() {
+  const look = useStore((s) => s.look);
+  const open = () => router.push('/profile');
+  if (!look) return <IconButton icon="profile" size={28} label="Mon profil" onPress={open} />;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Mon profil" onPress={open} hitSlop={4} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+      <AvatarFace look={look} size={44} />
     </Pressable>
   );
 }

@@ -5,6 +5,8 @@ import { View } from 'react-native';
 
 import { fetchFeed, fetchProfile, setFollow } from '@/lib/community';
 import { plural } from '@/lib/format';
+import { refreshLook, useLook } from '@/lib/looks';
+import { AvatarStage } from '@/ui/avatar';
 import { useLoad } from '@/ui/hooks';
 import { Button, Card, Empty, IconButton, Loading, Page, Row, Txt } from '@/ui/kit';
 import { attempt, Avatar, PostCard, SafetyMenu, WithAccount } from '@/ui/social';
@@ -16,7 +18,9 @@ export default function UserScreen() {
 
 function User({ id, me }: { id: string; me: string }) {
   const [menu, setMenu] = useState(false);
+  const look = useLook(id);
   const { data, setData, error, reload } = useLoad(async () => {
+    refreshLook(id);
     const [who, posts] = await Promise.all([fetchProfile(id, me), fetchFeed(me, { author: id })]);
     return { who, posts };
   }, `${id} ${me}`);
@@ -27,9 +31,10 @@ function User({ id, me }: { id: string; me: string }) {
   const mine = id === me;
   return (
     <>
+      {look ? <AvatarStage look={look} height={360} label={`Avatar de ${p.display_name}`} /> : null}
       <Card>
         <Row>
-          <Avatar person={p} size={60} />
+          {look ? null : <Avatar person={p} size={60} />}
           <View style={{ flex: 1 }}>
             <Txt v="title">{p.display_name}</Txt>
             <Txt c="muted">@{p.username}</Txt>
@@ -49,7 +54,10 @@ function User({ id, me }: { id: string; me: string }) {
           />
         ) : null}
         {mine ? (
-          <Button kind="plain" label="Modifier mon profil" onPress={() => router.push('/profile-edit')} />
+          <>
+            <Button kind="plain" label={look ? 'Changer mon avatar' : 'Créer mon avatar'} onPress={() => router.push('/avatar')} />
+            <Button kind="plain" label="Modifier mon profil" onPress={() => router.push('/profile-edit')} />
+          </>
         ) : (
           <Button
             kind={who.followed ? 'plain' : 'primary'} label={who.followed ? 'Se désabonner' : 'S’abonner'}

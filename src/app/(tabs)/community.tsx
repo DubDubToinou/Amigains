@@ -13,8 +13,8 @@ import {
 } from '@/lib/together';
 import { Disc } from '@/ui/blocks';
 import { useLoad, useNow } from '@/ui/hooks';
-import { Button, Card, Chip, Empty, IconButton, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
-import { attempt, Avatar, metricText, PostCard, RankRow, WithAccount } from '@/ui/social';
+import { Button, Card, Chip, Empty, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
+import { attempt, Avatar, metricText, PostCard, ProfileButton, RankRow, WithAccount } from '@/ui/social';
 import { Failed } from '@/ui/together';
 
 type Tab = 'feed' | 'together' | 'friends' | 'challenges';
@@ -27,7 +27,7 @@ export default function Community() {
         <Txt v="title">Communauté</Txt>
         <Row>
           <Button kind="plain" icon="invite" label="Inviter" style={{ minHeight: 44, paddingVertical: 6 }} onPress={() => router.push('/invite')} />
-          <IconButton icon="profile" size={28} label="Mon profil" onPress={() => router.push('/profile')} />
+          <ProfileButton />
         </Row>
       </Row>
       <WithAccount>
