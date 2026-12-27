@@ -81,3 +81,9 @@ export function parseDate(text: string): string | null {
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n >= 2 ? many : one}`;
+
+/** Minuit, heure du téléphone, au début du jour donné. */
+export function dayStart(day: string): number {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d).getTime();
+}

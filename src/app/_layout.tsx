@@ -7,10 +7,11 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { AppState, useColorScheme } from 'react-native';
 
 import { onAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/format';
+import { syncHealth } from '@/lib/health-sync';
 import { syncReminder, syncSupplements } from '@/lib/notify';
 import { isPaused } from '@/lib/pause';
 import { pushRopeProgress } from '@/lib/rope-goal';
@@ -33,6 +34,7 @@ export default function RootLayout() {
   const pauses = useStore((s) => s.pauses);
   const supplements = useStore((s) => s.supplements);
   const intakes = useStore((s) => s.intakes);
+  const healthLinked = useStore((s) => s.healthLinked);
   const shown = ready && (fonts || !!fontError);
 
   useEffect(() => {
@@ -57,6 +59,15 @@ export default function RootLayout() {
   useEffect(() => {
     if (ready) syncSupplements(supplements, intakes, workouts);
   }, [ready, supplements, intakes, workouts]);
+
+  // À chaque retour dans l'app, on relit les mesures de la montre.
+  useEffect(() => {
+    if (!ready || !healthLinked) return;
+    const read = () => void syncHealth().catch(() => {}); // Autorisation retirée ou app Santé absente : l'écran dédié l'explique.
+    read();
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') read(); });
+    return () => sub.remove();
+  }, [ready, healthLinked]);
 
   if (!shown) return null;
   const base = dark ? DarkTheme : DefaultTheme;

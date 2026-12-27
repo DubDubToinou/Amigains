@@ -1,13 +1,13 @@
 import { getState } from '@/store/store';
 
 import { getAuth } from './auth';
+import { isSession } from './game';
 import { goalProgress } from './goals';
 import { supabase } from './supabase';
 import { targetFor } from './targets';
 import { updateRope } from './together';
 import type { Goal } from './types';
 import { previousWeek, weekStart } from './workout';
-import { isSession } from './game';
 
 type Source = Pick<ReturnType<typeof getState>, 'goals' | 'workouts' | 'weights' | 'pauses' | 'settings'>;
 

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { OBJECTIVES, PROGRAMS } from '@/data/programs';
 import { dayKey, daysBetween, num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
+import { HEALTH_SOURCE } from '@/lib/health';
 import { newId } from '@/lib/id';
 import { proteinToday } from '@/lib/food';
 import { isPaused } from '@/lib/pause';
@@ -111,6 +112,7 @@ export default function Home() {
         />
         {trained ? null : <ListRow title="Jour de repos" subtitle="Marcher, s’étirer ou dormir compte aussi" left={<Disc icon="walk" />} onPress={() => router.push('/rest-day')} />}
         <ListRow title="Ma soirée" subtitle="Sept minutes pour bien récupérer" left={<Disc icon="moon" />} onPress={() => router.push('/evening')} />
+        {HEALTH_SOURCE ? <ListRow title="Ma montre" subtitle="Sommeil, pas et cœur, sans rien noter" left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
       </Card>
 
       <QuestList title="Quêtes du jour" quests={p.quests.filter((q) => q.period === 'day')} />
