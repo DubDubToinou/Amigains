@@ -86,7 +86,7 @@ export default function WorkoutScreen() {
         </Card>
       ) : null}
 
-      <Button kind="plain" icon="camera" label="Ma photo de séance" onPress={() => router.push({ pathname: '/photo-session/[id]', params: { id: w.id } })} />
+      <Button kind="plain" icon="camera" label="Partager en photo ou en story" onPress={() => router.push({ pathname: '/photo-session/[id]', params: { id: w.id } })} />
       <Button
         label="Partager avec la communauté" kind={fresh ? 'primary' : 'plain'}
         onPress={() =>

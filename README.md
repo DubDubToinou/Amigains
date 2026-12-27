@@ -44,6 +44,19 @@ l'API ouverte aux comptes personnels. Le compte Instagram s'affiche à la place 
 **Apple** est là parce que l'App Store exige (règle 4.8) une option équivalente respectueuse de la vie privée dès qu'une
 application propose Google, Facebook, X ou LinkedIn.
 
+## Partager vers Instagram et Facebook
+
+La photo de séance, le film de saison et la comparaison de photos partent vers toutes les applications du téléphone par
+le menu de partage, sans réglage. Rien n'est publié à la place de la personne : elle valide dans l'application choisie.
+
+Les boutons **Story Instagram** et **Story Facebook** ouvrent directement l'éditeur de story. Ils apparaissent quand :
+
+- `EXPO_PUBLIC_FACEBOOK_APP_ID` est renseigné dans `.env.local` : c'est l'identifiant de l'app créée sur
+  [developers.facebook.com](https://developers.facebook.com), la même que pour la connexion Facebook.
+  [Meta l'exige](https://developers.facebook.com/blog/post/2022/10/10/introducing-important-update-to-Instagram-sharing-to-stories/) ;
+- l'application Instagram ou Facebook est installée ;
+- Amigains tourne en version de développement ou publiée, car Expo Go ne contient pas `react-native-share`.
+
 ## Gamification
 
 Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée supplémentaire à stocker.
