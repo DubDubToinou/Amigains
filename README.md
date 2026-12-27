@@ -64,6 +64,22 @@ Les boutons **Story Instagram** et **Story Facebook** ouvrent directement l'édi
 - l'application Instagram ou Facebook est installée ;
 - Amigains tourne en version de développement ou publiée, car Expo Go ne contient pas `react-native-share`.
 
+## Site amigains.com
+
+Le site est dans `site/`, en HTML sans étape de construction : accueil, contact, mentions légales, confidentialité et suppression
+de compte. Pour le mettre en ligne, envoyer le contenu du dossier à la racine de l'hébergement. L'offre Starter d'Infomaniak,
+comprise avec le domaine, suffit : 10 Mo, HTML seulement, sans PHP.
+
+Le formulaire passe par la fonction Supabase `supabase/functions/contact`, qui envoie le message à contact@amigains.com et ne garde
+rien en base. Pour l'activer :
+
+1. Créer l'adresse contact@amigains.com chez Infomaniak.
+2. Dans Supabase, **Edge Functions > Secrets**, ajouter `CONTACT_SMTP_PASSWORD` avec le mot de passe de cette adresse.
+3. Déployer : `npx supabase functions deploy contact --no-verify-jwt --project-ref jdlzgymbhjopmoyproti`. Les visiteurs n'ont pas
+   de compte, d'où l'absence de vérification du jeton.
+
+La fonction n'accepte que les envois venant d'amigains.com. En cas d'échec, la page propose d'envoyer le message par e-mail.
+
 ## Gamification
 
 Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée supplémentaire à stocker.

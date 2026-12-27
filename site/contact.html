@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacter Amigains</title>
+<meta name="description" content="Une question, un souci ou l’envie de tester Amigains avant sa sortie : écris-nous.">
+<link rel="canonical" href="https://amigains.com/contact.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Contacter Amigains">
+<meta property="og:description" content="Une question, un souci ou l’envie de tester Amigains avant sa sortie : écris-nous.">
+<meta property="og:image" content="https://amigains.com/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#087546">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="contact">
+<header class="tete large">
+  <a class="lien-logo" href="index.html"><img src="img/logo.svg" alt="Amigains, accueil" width="149" height="36"></a>
+  <nav aria-label="Menu"><a href="index.html">L’application</a></nav>
+</header>
+<main class="duo large">
+  <div>
+    <h1>Écris-nous</h1>
+    <p class="intro">Une question, un souci, une idée, ou l’envie de tester l’application avant sa sortie ? On lit tout et on te répond par e-mail.</p>
+    <p class="adresse"><a href="mailto:contact@amigains.com">contact@amigains.com</a></p>
+  </div>
+  <form id="formulaire" action="https://jdlzgymbhjopmoyproti.supabase.co/functions/v1/contact" method="post">
+    <label for="sujet">Sujet
+      <select id="sujet" name="sujet">
+        <option value="question">J’ai une question</option>
+        <option value="test">Je veux tester sur Android</option>
+        <option value="probleme">Quelque chose ne marche pas</option>
+        <option value="autre">Autre chose</option>
+      </select>
+    </label>
+    <label for="nom">Ton prénom <input id="nom" name="nom" autocomplete="given-name" maxlength="80" required></label>
+    <label for="email">Ton e-mail <span id="aide" hidden>Celui du compte Google de ton téléphone, pour recevoir l’accès au test.</span>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></label>
+    <label for="message">Ton message <textarea id="message" name="message" maxlength="4000" required></textarea></label>
+    <label class="piege" aria-hidden="true">Laisse ce champ vide <input name="site" tabindex="-1" autocomplete="off"></label>
+    <p id="retour" role="status"></p>
+    <button class="bouton" type="submit">Envoyer</button>
+    <p class="infos">Ton prénom, ton e-mail et ton message servent seulement à te répondre, et à t’ouvrir l’accès au test si tu le demandes. <a href="confidentialite.html">Politique de confidentialité</a></p>
+  </form>
+</main>
+</div>
+<script src="contact.js"></script>
+<footer>
+  <div class="large">
+    <nav aria-label="Informations">
+      <a href="contact.html">Contact</a>
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="supprimer-mon-compte.html">Supprimer mon compte</a>
+      <a href="mentions-legales.html">Mentions légales</a>
+    </nav>
+    <p>Dessins des exercices : <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a></p>
+  </div>
+</footer>
+</body>
+</html>
