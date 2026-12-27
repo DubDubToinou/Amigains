@@ -78,6 +78,15 @@ export type Tweak = { exerciseId: string; kind: TweakKind; from: number; until: 
 export type RestKind = 'marche' | 'etirement' | 'sommeil';
 export type RestDay = { date: string; kind: RestKind };
 
+export type DayMode = 'seance' | 'debut' | 'reprise' | 'leger' | 'semaine' | 'enchaine' | 'fatigue' | 'pause';
+export type QuestKind =
+  | 'seance' | 'series' | 'exercices' | 'minutes' | 'volume' | 'etirement' | 'libre' | 'cardio' | 'lourd' | 'longues'
+  | 'zone' | 'objectif' | 'repos' | 'marche' | 'meteo' | 'soiree';
+/** `arg` précise la zone ou l'exercice visé. */
+export type DailyQuest = { kind: QuestKind; target: number; coins: number; arg?: string };
+/** Défis d'une journée, gardés pour que changer de réglages ne réécrive pas les jetons déjà gagnés. */
+export type DayPlan = { date: string; mode: DayMode; quests: DailyQuest[] };
+
 export type Purchase = { id: string; item: string; price: number; at: number };
 /** Jetons gagnés avec les autres. `id` empêche de les compter deux fois. */
 export type Bonus = { id: string; coins: number; at: number };

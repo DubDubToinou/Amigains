@@ -2,8 +2,10 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { errorText } from '@/lib/community';
+import { currentPlan, withPlan } from '@/lib/daily';
 import { dayKey, dayTime } from '@/lib/format';
 import { computeProgress, type Life } from '@/lib/game';
+import type { DayPlan } from '@/lib/types';
 import { useStore } from '@/store/store';
 
 export function useNow(everyMs = 1000): number {
@@ -15,6 +17,24 @@ export function useNow(everyMs = 1000): number {
   return now;
 }
 
+/** Défis adaptés du jour. */
+export function useDayPlan(): DayPlan {
+  const today = dayKey(useNow(60000));
+  const workouts = useStore((s) => s.workouts);
+  const settings = useStore((s) => s.settings);
+  const goals = useStore((s) => s.goals);
+  const weights = useStore((s) => s.weights);
+  const checks = useStore((s) => s.checks);
+  const pauses = useStore((s) => s.pauses);
+  const rests = useStore((s) => s.rests);
+  const evenings = useStore((s) => s.evenings);
+  const plans = useStore((s) => s.plans);
+  return useMemo(
+    () => currentPlan({ workouts, settings, goals, weights, checks, pauses, rests, evenings, plans }, today),
+    [workouts, settings, goals, weights, checks, pauses, rests, evenings, plans, today],
+  );
+}
+
 /** Tout ce qui compte dans le jeu en dehors des séances. */
 export function useLife(): Life {
   const pauses = useStore((s) => s.pauses);
@@ -24,7 +44,14 @@ export function useLife(): Life {
   const bonuses = useStore((s) => s.bonuses);
   const steps = useStore((s) => s.steps);
   const weights = useStore((s) => s.weights);
-  return useMemo(() => ({ pauses, purchases, bets, rests, bonuses, steps, weights }), [pauses, purchases, bets, rests, bonuses, steps, weights]);
+  const checks = useStore((s) => s.checks);
+  const evenings = useStore((s) => s.evenings);
+  const saved = useStore((s) => s.plans);
+  const plan = useDayPlan();
+  return useMemo(
+    () => ({ pauses, purchases, bets, rests, bonuses, steps, weights, checks, evenings, plans: withPlan(saved, plan) }),
+    [pauses, purchases, bets, rests, bonuses, steps, weights, checks, evenings, saved, plan],
+  );
 }
 
 /** Progression du jour. Recalculée quand l'historique ou l'objectif change, et au changement de jour. */
