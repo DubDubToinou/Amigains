@@ -133,6 +133,19 @@ Pour ouvrir la vente :
 RevenueCat reçoit les achats et l'identifiant du compte Amigains, jamais l'e-mail ni les séances. La politique de
 confidentialité et les fiches des magasins doivent le mentionner.
 
+## Confidentialité
+
+Deux pages web sont prêtes dans `site/`, pas encore en ligne : `confidentialite.html` et `supprimer-mon-compte.html`. Google Play
+demande les deux.
+
+1. Remplace chaque `[À COMPLÉTER : …]` (surligné en jaune). `grep -rn "À COMPLÉTER" site` ne doit plus rien trouver.
+2. Mets le dossier `site/` en ligne à une adresse publique, puis saisis les deux adresses dans Google Play Console.
+3. Renseigne `EXPO_PUBLIC_PRIVACY_URL`, en local et dans les variables d'environnement EAS. Le lien apparaît alors dans les
+   réglages, à la connexion et sur la page Premium.
+
+Toute fonction qui envoie une nouvelle donnée en ligne, ou à un nouveau service, doit d'abord être ajoutée à la politique.
+La connexion demande d'avoir 15 ans ou plus, et un objectif de poids ne rejoint une cordée qu'avec un accord exprès.
+
 ## Notifications
 
 Elles sont programmées par le téléphone, sans serveur, et actives au départ (bilan à 8 h) une fois l'accord du téléphone

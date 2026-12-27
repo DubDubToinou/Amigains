@@ -20,6 +20,7 @@ import { Button, Card, Chip, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { ObjectivePicker, TargetPicker } from '@/ui/pickers';
 import { attempt } from '@/ui/social';
 import { openPremium } from '@/ui/premium';
+import { openPrivacy, PRIVACY_URL } from '@/ui/privacy';
 import { useColors } from '@/ui/theme';
 
 export default function Settings() {
@@ -83,6 +84,7 @@ export default function Settings() {
       )}
       <Card>
         <Txt v="heading">{tr('Mes données')}</Txt>
+        {PRIVACY_URL ? <ListRow title={tr('Politique de confidentialité')} subtitle={tr('Ce qui reste ici, ce qui part en ligne')} left={<Disc icon="shield" />} onPress={openPrivacy} /> : null}
         <Button
           kind="plain" label={tr('Exporter mes données')}
           onPress={() => {

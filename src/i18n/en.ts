@@ -2,6 +2,16 @@ import type { Plurals } from '.';
 
 /** Traductions anglaises, rangées sous le texte français du code. */
 export const EN: Record<string, string> = {
+  // Confidentialité
+  'Politique de confidentialité': 'Privacy policy',
+  'Lire la politique de confidentialité': 'Read the privacy policy',
+  'Ce qui reste ici, ce qui part en ligne': 'What stays here, what goes online',
+  'J’ai {0} ans ou plus': 'I’m {0} or older',
+  'Nécessaire pour avoir un compte. Sans compte, l’app fonctionne aussi.': 'Required to have an account. The app also works without one.',
+  'Partager cet objectif de poids ?': 'Share this weight goal?',
+  'Ta phrase et ton pourcentage d’avancée seront enregistrés en ligne et vus par ta cordée. Le pourcentage peut donner une indication sur ton corps. Ton poids n’est pas envoyé. Tu peux changer d’objectif ou quitter la cordée à tout moment.': 'Your sentence and your progress percentage will be saved online and seen by your rope team. The percentage can give a hint about your body. Your weight isn’t sent. You can change goals or leave the rope team at any time.',
+  'J’accepte': 'I agree',
+  'Mon objectif de poids': 'My weight goal',
   // Avatar, note de l’app et semaine Premium
   'N°': 'No.',
   '{0} : {1}': '{0}: {1}',
