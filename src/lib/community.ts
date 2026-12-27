@@ -35,6 +35,13 @@ export type FriendRank = { user_id: string; username: string; display_name: stri
 
 const PERSON = 'id, username, display_name';
 
+/** Vrai tant que la personne porte le nom d'utilisateur donné à la création du compte (voir `create_profile`). */
+export const hasDefaultName = (p: Person) => /^athlete_[0-9a-f]{12}$/.test(p.username);
+
+/** Met un nom saisi librement au format accepté : « @Zoé Martin » devient « zoe_martin ». */
+export const cleanUsername = (text: string) =>
+  text.trim().replace(/^@/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s.-]+/g, '_');
+
 export function ok<T>(r: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (r.error) throw r.error;
   return r.data as NonNullable<T>;
@@ -47,6 +54,7 @@ export function errorText(e: unknown): string {
   if (message.includes('complet')) return tr('Le groupe est complet : cinq personnes au plus.');
   if (message.includes('code_inconnu')) return tr('Ce code n’existe pas ou ne marche plus. Vérifie-le avec ton ami.');
   if (message.includes('code_personnel')) return tr('C’est ton propre code : partage-le avec un ami.');
+  if (message.includes('profiles_username_key')) return tr('Ce nom d’utilisateur est déjà pris. Choisis-en un autre.');
   if (code === '42501') return tr('Cette action n’est plus possible. Reviens en arrière et réessaie.');
   if (code === '23505') return tr('Déjà fait, ou ce nom est déjà pris.');
   if (code === '23514') return tr('Une des valeurs saisies n’est pas acceptée.');
@@ -206,6 +214,9 @@ export async function fetchProfile(id: string, me: string) {
     followed: !!mine.data, followsMe: !!back.data,
   };
 }
+
+export const fetchPerson = async (id: string) =>
+  ok(await db().from('profiles').select(PERSON).eq('id', id).single()) as Person;
 
 export const updateProfile = async (
   me: string,

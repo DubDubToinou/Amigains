@@ -15,6 +15,7 @@ import {
 import { Disc } from '@/ui/blocks';
 import { useLoad, useNow } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
+import { MyName } from '@/ui/my-name';
 import { attempt, Avatar, metricText, PostCard, ProfileButton, RankRow, WithAccount } from '@/ui/social';
 import { Failed } from '@/ui/together';
 
@@ -34,6 +35,7 @@ export default function Community() {
       <WithAccount>
         {(me) => (
           <>
+            <MyName me={me} onlyDefault />
             <Segmented<Tab>
               value={tab} onChange={setTab}
               options={[
