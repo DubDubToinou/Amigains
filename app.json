@@ -7,6 +7,9 @@
     "icon": "./assets/images/icon.png",
     "scheme": "amigains",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "en": "./locales/en.json"
+    },
     "ios": {
       "bundleIdentifier": "com.dubdubtoinou.amigains",
       "usesAppleSignIn": true,
@@ -15,6 +18,8 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
+        "CFBundleDevelopmentRegion": "fr",
+        "CFBundleAllowMixedLocalizations": true,
         "LSApplicationQueriesSchemes": ["instagram-stories", "facebook-stories"]
       }
     },
@@ -47,6 +52,12 @@
         }
       ],
       "expo-font",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": ["fr", "en"]
+        }
+      ],
       "expo-apple-authentication",
       [
         "expo-notifications",

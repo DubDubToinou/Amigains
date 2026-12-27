@@ -1,6 +1,8 @@
 import { Platform } from 'react-native';
 import Purchases, { INTRO_ELIGIBILITY_STATUS, PURCHASES_ERROR_CODE, type PurchasesPackage } from 'react-native-purchases';
 
+import { tr } from '@/i18n';
+
 import { getAuth, onAuth } from './auth';
 import { membershipOf, offersOf, setMembership, type Offer, type StoreInfo } from './premium';
 
@@ -53,7 +55,7 @@ export type PurchaseResult = 'done' | 'cancelled' | 'pending';
 
 export async function purchase(offer: Offer): Promise<PurchaseResult> {
   const chosen = packages.find((p) => p.identifier === offer.id);
-  if (!chosen) throw new Error('Offre introuvable');
+  if (!chosen) throw new Error(tr('Offre introuvable'));
   try {
     const { customerInfo } = await Purchases.purchasePackage(chosen);
     apply(customerInfo);

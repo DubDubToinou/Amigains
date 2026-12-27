@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { shiftTime, timeLabel } from '@/lib/schedule';
 import type { TimeOfDay } from '@/lib/types';
 
@@ -12,9 +13,9 @@ export function TimePicker({ value, onChange }: { value: TimeOfDay; onChange: (t
   return (
     <View style={{ gap: 10 }}>
       <Row style={{ justifyContent: 'center', gap: 20 }}>
-        <IconButton icon="down" size={30} label="Quinze minutes plus tôt" onPress={() => onChange(shiftTime(value, -15))} />
+        <IconButton icon="down" size={30} label={tr('Quinze minutes plus tôt')} onPress={() => onChange(shiftTime(value, -15))} />
         <Txt v="title" accessibilityLiveRegion="polite" style={{ minWidth: 110, textAlign: 'center' }}>{timeLabel(value)}</Txt>
-        <IconButton icon="up" size={30} label="Quinze minutes plus tard" onPress={() => onChange(shiftTime(value, 15))} />
+        <IconButton icon="up" size={30} label={tr('Quinze minutes plus tard')} onPress={() => onChange(shiftTime(value, 15))} />
       </Row>
       <Row style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
         {QUICK.map((t) => (

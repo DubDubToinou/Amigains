@@ -1,3 +1,5 @@
+import { localized } from '@/i18n';
+
 import { fetchFriends, ok, type Person } from './community';
 import { addDays, dayKey, daysBetween } from './format';
 import { newId } from './id';
@@ -20,10 +22,10 @@ export async function fetchFriendList(me: string): Promise<Person[]> {
 // ---------------------------------------------------------------- Encouragements
 
 export type CheerKind = 'allez' | 'bravo' | 'ensemble' | 'encore';
-export const CHEERS: { value: CheerKind; label: string }[] = [
+export const CHEERS: { value: CheerKind; label: string }[] = localized([
   { value: 'allez', label: 'Allez !' }, { value: 'bravo', label: 'Bien joué' }, { value: 'encore', label: 'Encore une' },
   { value: 'ensemble', label: 'On y va ensemble ?' },
-];
+], ['label']);
 export const cheerText = (k: CheerKind) => CHEERS.find((c) => c.value === k)?.label ?? '';
 export type Cheer = { id: string; message: CheerKind; created_at: string; from: Person };
 
@@ -231,12 +233,12 @@ export const writeCircle = (circle_id: string, kind: CircleMessage['kind'], body
   run(db().from('circle_messages').insert({ circle_id, kind, body: body.trim(), week: dayKey(weekStart(Date.now())) }));
 export const deleteCircleMessage = (id: string) => run(db().from('circle_messages').delete().eq('id', id));
 
-const QUESTIONS = [
+const QUESTIONS = localized([
   'Qu’est-ce qui t’a fait venir cette semaine ?', 'Quel exercice évites-tu, et pourquoi ?', 'Ton meilleur souvenir à l’entraînement ?',
   'Qu’est-ce qui te fait rater une séance ?', 'De quoi es-tu fier ce mois-ci ?', 'Le conseil que tu aurais aimé avoir au début ?',
   'Que manges-tu avant de t’entraîner ?', 'Seul ou accompagné ?', 'Quelle est ta musique de séance ?',
   'Comment récupères-tu après une grosse séance ?', 'Quel petit progrès les autres ne voient pas ?', 'Que dirais-tu à quelqu’un qui commence ?',
-];
+]);
 /** La même question pour tout le monde, une par semaine. */
 export const weekQuestion = (monday: string) =>
   QUESTIONS[Math.abs(Math.round(daysBetween('2026-01-05', monday) / 7)) % QUESTIONS.length];

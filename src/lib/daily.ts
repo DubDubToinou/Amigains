@@ -6,6 +6,7 @@
  * pousse pas à s'entraîner, et ni le poids ni les repas ne rapportent quoi que ce soit.
  */
 import { getExercise, type Zone } from '@/data/catalog';
+import { localized } from '@/i18n';
 
 import { addDays, dayKey, daysBetween, dayTime } from './format';
 import { hash, isSession, measure, REWARDS, ZONE_QUEST } from './game';
@@ -26,7 +27,7 @@ export type DayInput = {
   plans: DayPlan[];
 } & Habits;
 
-export const MODE_NOTE: Record<DayMode, string> = {
+export const MODE_NOTE: Record<DayMode, string> = localized({
   seance: 'Réglés sur ton objectif et tes dernières séances.',
   debut: 'Pour bien commencer, sans te presser.',
   reprise: 'Content de te revoir : on reprend en douceur.',
@@ -36,7 +37,7 @@ export const MODE_NOTE: Record<DayMode, string> = {
   fatigue: 'Ta météo du corps est basse : place à la récupération.',
   prevu: 'Jour de repos prévu : récupère bien.',
   pause: 'Pause protégée : aucun défi, ton streak t’attend.',
-};
+});
 /** Journées où aucun défi ne demande de s'entraîner. */
 export const isRecovery = (mode: DayMode) => ['semaine', 'enchaine', 'fatigue', 'prevu', 'pause'].includes(mode);
 

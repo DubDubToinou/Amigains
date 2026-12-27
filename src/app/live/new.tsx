@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { tr } from '@/i18n';
 import type { Person } from '@/lib/community';
 import { createLive } from '@/lib/together';
 import { startEmpty, useStore } from '@/store/store';
@@ -18,10 +19,10 @@ export default function LiveNew() {
       <WithAccount>
         {(me) => (
           <>
-            <Info icon="timer" title="Chacun dans sa salle, en même temps" text="Vous n’avez pas besoin de faire les mêmes exercices. Seuls les repos sont partagés." />
+            <Info icon="timer" title={tr('Chacun dans sa salle, en même temps')} text={tr('Vous n’avez pas besoin de faire les mêmes exercices. Seuls les repos sont partagés.')} />
             <FriendPicker me={me} value={friend?.id ?? null} onChange={setFriend} />
             <Button
-              label={friend ? `Inviter ${friend.display_name}` : 'Choisis un ami'} disabled={!friend} busy={busy}
+              label={friend ? tr('Inviter {0}', friend.display_name) : tr('Choisis un ami')} disabled={!friend} busy={busy}
               onPress={async () => {
                 if (!friend) return;
                 setBusy(true);
@@ -33,7 +34,7 @@ export default function LiveNew() {
                 setBusy(false);
               }}
             />
-            <Info icon="shield" title="Ce que l’autre voit" text="L’exercice en cours et ta dernière série, le temps de la séance. Rien n’est gardé ensuite." />
+            <Info icon="shield" title={tr('Ce que l’autre voit')} text={tr('L’exercice en cours et ta dernière série, le temps de la séance. Rien n’est gardé ensuite.')} />
           </>
         )}
       </WithAccount>

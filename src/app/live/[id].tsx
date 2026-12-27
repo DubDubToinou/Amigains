@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { exerciseName } from '@/data/catalog';
+import { tr } from '@/i18n';
 import { errorText } from '@/lib/community';
 import { clock, num } from '@/lib/format';
 import { syncRestAlert } from '@/lib/notify';
@@ -20,7 +21,7 @@ import { attempt, Avatar, WithAccount } from '@/ui/social';
 const EVERY = 2500;
 
 const setText = (s: SetEntry | undefined, e: WorkoutExercise) =>
-  !s ? '' : e.mode === 'time' ? clock(s.seconds ?? 0) : s.kg ? `${num(s.kg)} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} rep`;
+  !s ? '' : e.mode === 'time' ? clock(s.seconds ?? 0) : s.kg ? tr('{0} kg × {1}', num(s.kg), s.reps ?? 0) : tr('{0} rep', s.reps ?? 0);
 
 /** Où j'en suis : la prochaine série à faire, et la dernière faite. */
 function here(a: ActiveWorkout | null) {
@@ -116,10 +117,10 @@ function LiveView({ id, me }: { id: string; me: string }) {
     wasResting.current = resting;
   }, [resting]);
 
-  if (!live) return error ? <Empty title="Séance indisponible" text={error} /> : <Loading />;
+  if (!live) return error ? <Empty title={tr('Séance indisponible')} text={error} /> : <Loading />;
   const session = lives?.find((l) => l.id === id);
   const other = session && (session.host.id === me ? session.guest : session.host);
-  const name = other?.display_name ?? 'Ton ami';
+  const name = other?.display_name ?? tr('Ton ami');
   const theirs = live.states.find((s) => s.user_id !== me);
   const { current, next, state } = here(active);
   const fresh = theirs?.message && theirs.message_at && Date.parse(live.now) - Date.parse(theirs.message_at) < 60000 ? theirs.message : null;
@@ -128,7 +129,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
     if (!current || !next) return router.push('/session');
     const r = toggleSet(current.id, next.id);
     if (!r.ok) {
-      notice('Série à compléter', 'Renseigne-la dans ta séance, puis reviens ici.');
+      notice(tr('Série à compléter'), tr('Renseigne-la dans ta séance, puis reviens ici.'));
       return router.push('/session');
     }
     stopRest(); // Le repos partagé remplace celui de la séance.
@@ -136,20 +137,20 @@ function LiveView({ id, me }: { id: string; me: string }) {
 
   return (
     <>
-      <Txt v="title">Séance avec {name}</Txt>
+      <Txt v="title">{tr('Séance avec {0}', name)}</Txt>
       <GlossCard>
         <Txt v="strong" c="onGlossMuted" style={{ textAlign: 'center' }}>
-          {ended ? 'Séance terminée' : live.status === 'invited' ? `On attend ${name}` : resting ? 'Repos ensemble' : 'C’est parti'}
+          {ended ? tr('Séance terminée') : live.status === 'invited' ? tr('On attend {0}', name) : resting ? tr('Repos ensemble') : tr('C’est parti')}
         </Txt>
-        <Txt v="hero" c="onGloss" style={{ textAlign: 'center', fontSize: 72, lineHeight: 80 }}>{resting ? clock(left) : ended ? 'Bravo' : 'Go'}</Txt>
+        <Txt v="hero" c="onGloss" style={{ textAlign: 'center', fontSize: 72, lineHeight: 80 }}>{resting ? clock(left) : ended ? tr('Bravo') : 'Go'}</Txt>
         <Txt c="onGlossMuted" style={{ textAlign: 'center' }}>
-          {live.status === 'invited' ? 'L’invitation l’attend dans Communauté, onglet Ensemble.' : resting ? 'Vous repartez en même temps' : 'Le premier qui finit sa série lance le repos'}
+          {live.status === 'invited' ? tr('L’invitation l’attend dans Communauté, onglet Ensemble.') : resting ? tr('Vous repartez en même temps') : tr('Le premier qui finit sa série lance le repos')}
         </Txt>
       </GlossCard>
-      {error ? <Txt v="small" c="danger">{error} Je réessaie toutes les quelques secondes.</Txt> : null}
+      {error ? <Txt v="small" c="danger">{tr('{0} Je réessaie toutes les quelques secondes.', error)}</Txt> : null}
       <Row style={{ alignItems: 'stretch' }}>
         {[
-          { key: 'moi', who: 'Toi', s: state, person: { id: me, username: '', display_name: 'Toi' } },
+          { key: 'moi', who: tr('Toi'), s: state, person: { id: me, username: '', display_name: tr('Toi') } },
           { key: 'autre', who: name, s: theirs, person: other ?? { id: '', username: '', display_name: name } },
         ].map((x) => (
           <Card key={x.key} style={{ flex: 1, gap: 8 }}>
@@ -157,34 +158,34 @@ function LiveView({ id, me }: { id: string; me: string }) {
               <Avatar person={x.person} size={34} />
               <Txt v="strong" style={{ flex: 1 }} numberOfLines={1}>{x.who}</Txt>
             </Row>
-            <Txt v="heading">{x.s?.last_set || 'Au départ'}</Txt>
-            <Txt v="small" c="muted" numberOfLines={2}>{x.s?.exercise_id ? exerciseName(x.s.exercise_id) : 'Pas encore d’exercice'}</Txt>
-            {x.s?.sets_total ? <Meter ratio={x.s.sets_done / x.s.sets_total} label={`${x.s.sets_done} séries sur ${x.s.sets_total}`} /> : null}
+            <Txt v="heading">{x.s?.last_set || tr('Au départ')}</Txt>
+            <Txt v="small" c="muted" numberOfLines={2}>{x.s?.exercise_id ? exerciseName(x.s.exercise_id) : tr('Pas encore d’exercice')}</Txt>
+            {x.s?.sets_total ? <Meter ratio={x.s.sets_done / x.s.sets_total} label={tr('{0} séries sur {1}', x.s.sets_done, x.s.sets_total)} /> : null}
           </Card>
         ))}
       </Row>
-      {fresh ? <Info icon="heart" title={`${name} : ${cheerText(fresh)}`} /> : null}
+      {fresh ? <Info icon="heart" title={tr('{0} : {1}', name, cheerText(fresh))} /> : null}
       {ended ? (
-        <Button label="Retrouver ma séance" onPress={() => router.replace(active ? '/session' : '/')} />
+        <Button label={tr('Retrouver ma séance')} onPress={() => router.replace(active ? '/session' : '/')} />
       ) : (
         <>
           {active ? (
             <Button
-              label={next ? 'Ma série est faite' : active.exercises.length ? 'Toutes tes séries sont faites' : 'Choisir mes exercices'}
+              label={next ? tr('Ma série est faite') : active.exercises.length ? tr('Toutes tes séries sont faites') : tr('Choisir mes exercices')}
               onPress={next ? finishSet : () => router.push('/session')}
             />
           ) : (
-            <Button label="Démarrer ma séance" onPress={() => { startEmpty(); router.push('/session'); }} />
+            <Button label={tr('Démarrer ma séance')} onPress={() => { startEmpty(); router.push('/session'); }} />
           )}
           <Row style={{ flexWrap: 'wrap' }}>
             {CHEERS.filter((x) => x.value !== 'ensemble').map((x) => <Chip key={x.value} label={x.label} on={false} onPress={() => sync(x.value)} />)}
           </Row>
-          {resting ? <Button kind="plain" label="Reprendre sans attendre" onPress={() => attempt(async () => { await restTogether(id, 0); await sync(); })} /> : null}
-          {active ? <Button kind="plain" label="Voir ma séance en détail" onPress={() => router.push('/session')} /> : null}
+          {resting ? <Button kind="plain" label={tr('Reprendre sans attendre')} onPress={() => attempt(async () => { await restTogether(id, 0); await sync(); })} /> : null}
+          {active ? <Button kind="plain" label={tr('Voir ma séance en détail')} onPress={() => router.push('/session')} /> : null}
           <Button
-            kind="danger" label="Terminer la séance à deux"
+            kind="danger" label={tr('Terminer la séance à deux')}
             onPress={async () => {
-              if ((await confirm('Terminer à deux ?', 'Ta propre séance continue, tu pourras la finir et l’enregistrer.', 'Terminer')) && (await attempt(() => endLive(id)))) await sync();
+              if ((await confirm(tr('Terminer à deux ?'), tr('Ta propre séance continue, tu pourras la finir et l’enregistrer.'), tr('Terminer'))) && (await attempt(() => endLive(id)))) await sync();
             }}
           />
         </>

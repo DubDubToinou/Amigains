@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { sendEmailCode, signInWith, verifyEmailCode, type Provider } from '@/lib/auth';
 import { errorText } from '@/lib/community';
 import { supabase } from '@/lib/supabase';
@@ -27,8 +28,8 @@ export default function SignIn() {
     return (
       <Page>
         <Empty
-          title="Les comptes ne sont pas encore activés"
-          text="Le serveur de l’application n’est pas configuré. Tes séances, tes objectifs et tes récompenses fonctionnent sans compte et restent sur ce téléphone."
+          title={tr('Les comptes ne sont pas encore activés')}
+          text={tr('Le serveur de l’application n’est pas configuré. Tes séances, tes objectifs et tes récompenses fonctionnent sans compte et restent sur ce téléphone.')}
         />
       </Page>
     );
@@ -38,7 +39,7 @@ export default function SignIn() {
     try {
       if (await job()) router.back();
     } catch (e) {
-      notice('Connexion impossible', errorText(e));
+      notice(tr('Connexion impossible'), errorText(e));
     } finally {
       setBusy(null);
     }
@@ -46,10 +47,9 @@ export default function SignIn() {
 
   return (
     <Page>
-      <Txt v="title">Rejoins tes amis</Txt>
+      <Txt v="title">{tr('Rejoins tes amis')}</Txt>
       <Txt c="muted">
-        Un compte sert à la communauté et sauvegarde tes séances en ligne. Leur détail reste privé. Tes amis voient ton XP
-        et ton nombre de séances de la semaine, du mois et de l’année.
+        {tr('Un compte sert à la communauté et sauvegarde tes séances en ligne. Leur détail reste privé. Tes amis voient ton XP et ton nombre de séances de la semaine, du mois et de l’année.')}
       </Txt>
       <View style={{ gap: 10 }}>
         {PROVIDERS.map((p) => (
@@ -59,30 +59,30 @@ export default function SignIn() {
               minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
               borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || (busy && busy !== p.id) ? 0.6 : 1,
             })}>
-            <Txt v="strong" style={{ color: p.fg }}>{busy === p.id ? 'Connexion…' : `Continuer avec ${p.label}`}</Txt>
+            <Txt v="strong" style={{ color: p.fg }}>{busy === p.id ? tr('Connexion…') : tr('Continuer avec {0}', p.label)}</Txt>
           </Pressable>
         ))}
       </View>
-      <Txt v="heading">Ou par e-mail</Txt>
+      <Txt v="heading">{tr('Ou par e-mail')}</Txt>
       <Field
-        label="Adresse e-mail" value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
+        label={tr('Adresse e-mail')} value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
         autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"
       />
       {sent ? (
         <>
           <Field
-            label="Code reçu par e-mail" value={code} onChangeText={setCode} keyboardType="number-pad"
+            label={tr('Code reçu par e-mail')} value={code} onChangeText={setCode} keyboardType="number-pad"
             autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={10}
           />
           <Button
-            label="Valider le code" busy={busy === 'code'} disabled={code.trim().length < 6}
+            label={tr('Valider le code')} busy={busy === 'code'} disabled={code.trim().length < 6}
             onPress={() => run('code', () => verifyEmailCode(email.trim(), code.trim()).then(() => true))}
           />
-          <Button kind="plain" label="Changer d’adresse" onPress={() => { setSent(false); setCode(''); }} />
+          <Button kind="plain" label={tr('Changer d’adresse')} onPress={() => { setSent(false); setCode(''); }} />
         </>
       ) : (
         <Button
-          kind="plain" label="Recevoir un code" busy={busy === 'email'} disabled={!/^\S+@\S+\.\S+$/.test(email.trim())}
+          kind="plain" label={tr('Recevoir un code')} busy={busy === 'email'} disabled={!/^\S+@\S+\.\S+$/.test(email.trim())}
           onPress={() => run('email', () => sendEmailCode(email.trim()).then(() => { setSent(true); return false; }))}
         />
       )}

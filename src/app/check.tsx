@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { exerciseName, getExercise, ZONES, type Zone } from '@/data/catalog';
+import { tr } from '@/i18n';
 import { dayKey } from '@/lib/format';
 import { planFor } from '@/lib/mood';
 import type { Level } from '@/lib/types';
@@ -41,30 +42,30 @@ function CheckScreen() {
     if (!ready) return;
     const aside = saveCheck({ date: today, sleep, energy, sore, zones: sore === 3 ? zones : [] }, apply);
     router.back();
-    if (aside.length) notice('Mis de côté aujourd’hui', `${aside.map(exerciseName).join(', ')}. Tu les retrouveras à la prochaine séance.`);
+    if (aside.length) notice(tr('Mis de côté aujourd’hui'), tr('{0}. Tu les retrouveras à la prochaine séance.', aside.map(exerciseName).join(', ')));
   };
 
   return (
     <Page>
-      <Txt v="title">Comment tu te sens ?</Txt>
-      <Txt c="muted">Trois réponses et ta séance s’adapte.</Txt>
+      <Txt v="title">{tr('Comment tu te sens ?')}</Txt>
+      <Txt c="muted">{tr('Trois réponses et ta séance s’adapte.')}</Txt>
       <Card>
         <Choice
-          label="Ta nuit" value={sleep} onChange={setSleep}
-          options={[{ value: 1, label: 'Moins de 6 h' }, { value: 2, label: '6 à 7 h' }, { value: 3, label: '7 h ou plus' }]}
+          label={tr('Ta nuit')} value={sleep} onChange={setSleep}
+          options={[{ value: 1, label: tr('Moins de 6 h') }, { value: 2, label: tr('6 à 7 h') }, { value: 3, label: tr('7 h ou plus') }]}
         />
-        {first.night && !first.known ? <Txt v="small" c="muted">Rempli d’après ta montre.</Txt> : null}
+        {first.night && !first.known ? <Txt v="small" c="muted">{tr('Rempli d’après ta montre.')}</Txt> : null}
         <Choice
-          label="Ton énergie" value={energy} onChange={setEnergy}
-          options={[{ value: 1, label: 'Basse' }, { value: 2, label: 'Moyenne' }, { value: 3, label: 'Haute' }]}
+          label={tr('Ton énergie')} value={energy} onChange={setEnergy}
+          options={[{ value: 1, label: tr('Basse') }, { value: 2, label: tr('Moyenne') }, { value: 3, label: tr('Haute') }]}
         />
         <Choice
-          label="Tes courbatures" value={sore} onChange={setSore}
-          options={[{ value: 1, label: 'Aucune' }, { value: 2, label: 'Légères' }, { value: 3, label: 'Fortes' }]}
+          label={tr('Tes courbatures')} value={sore} onChange={setSore}
+          options={[{ value: 1, label: tr('Aucune') }, { value: 2, label: tr('Légères') }, { value: 3, label: tr('Fortes') }]}
         />
         {sore === 3 ? (
           <>
-            <Txt v="small" c="muted">Où ça tire ? Je mets ces exercices de côté aujourd’hui.</Txt>
+            <Txt v="small" c="muted">{tr('Où ça tire ? Je mets ces exercices de côté aujourd’hui.')}</Txt>
             <Row style={{ flexWrap: 'wrap' }}>
               {choices.map((z) => (
                 <Chip
@@ -84,15 +85,15 @@ function CheckScreen() {
       ) : null}
       {active && !started && changes ? (
         <>
-          <Button label="Adapter ma séance" disabled={!ready} onPress={() => save(true)} />
-          <Button kind="plain" label="Garder la séance prévue" onPress={() => save(false)} />
+          <Button label={tr('Adapter ma séance')} disabled={!ready} onPress={() => save(true)} />
+          <Button kind="plain" label={tr('Garder la séance prévue')} onPress={() => save(false)} />
         </>
       ) : (
-        <Button label="Enregistrer" disabled={!ready} onPress={() => save(false)} />
+        <Button label={tr('Enregistrer')} disabled={!ready} onPress={() => save(false)} />
       )}
       <Info
-        icon="shield" title="Écoute-toi d’abord"
-        text="Une douleur vive ou qui dure n’est pas une courbature. Dans ce cas, arrête et parles-en à un professionnel de santé. Tes réponses restent sur ce téléphone."
+        icon="shield" title={tr('Écoute-toi d’abord')}
+        text={tr('Une douleur vive ou qui dure n’est pas une courbature. Dans ce cas, arrête et parles-en à un professionnel de santé. Tes réponses restent sur ce téléphone.')}
       />
     </Page>
   );

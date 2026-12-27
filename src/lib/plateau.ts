@@ -1,4 +1,5 @@
 import { getExercise, searchExercises } from '@/data/catalog';
+import { localized } from '@/i18n';
 
 import type { Tweak, TweakKind, Workout } from './types';
 import { bestOf, exerciseHistory } from './workout';
@@ -28,11 +29,11 @@ export function findPlateaus(workouts: Workout[], now: number): Plateau[] {
   }).sort((a, b) => b.sessions - a.sessions);
 }
 
-export const FIXES: Record<TweakKind, { title: string; text: string; days: number }> = {
+export const FIXES: Record<TweakKind, { title: string; text: string; days: number }> = localized({
   leger: { title: 'Plus léger, plus long', text: 'Deux semaines à 80 % en séries de 12, puis on remonte.', days: 14 },
   variante: { title: 'Changer d’exercice', text: 'Un mouvement voisin pendant trois semaines, pour surprendre le muscle.', days: 21 },
   souffle: { title: 'Souffler une semaine', text: 'Moitié moins de séries, puis on reprend normalement.', days: 7 },
-};
+}, ['title', 'text']);
 
 /** Mouvement voisin : même muscle, autre matériel, le plus courant d'abord. */
 export function variantOf(exerciseId: string): string | null {

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import { FONT } from './theme';
 
 /** `Alert` ne fait rien sur le web : on utilise l'élément <dialog> du navigateur. */
@@ -40,8 +42,8 @@ function open(title: string, message: string | undefined, buttons: { label: stri
 }
 
 export function notice(title: string, message?: string) {
-  void open(title, message, [{ label: 'OK', value: true, main: true }]);
+  void open(title, message, [{ label: tr('OK'), value: true, main: true }]);
 }
 
 export const confirm = (title: string, message: string, action: string) =>
-  open(title, message, [{ label: 'Annuler', value: false }, { label: action, value: true, main: true }]);
+  open(title, message, [{ label: tr('Annuler'), value: false }, { label: action, value: true, main: true }]);

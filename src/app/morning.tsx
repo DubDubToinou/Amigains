@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 import { PROGRAMS } from '@/data/programs';
+import { savedName, tr } from '@/i18n';
 import { dateLabel, dayKey } from '@/lib/format';
 import { morningFor, type DayKind, type MorningAction } from '@/lib/morning';
 import { PROFILES } from '@/lib/profile';
@@ -38,48 +39,48 @@ function MorningScreen() {
 
   return (
     <Page>
-      <Txt v="title">Ton bilan du jour</Txt>
+      <Txt v="title">{tr('Ton bilan du jour')}</Txt>
       <Txt c="muted">{dateLabel(now)}</Txt>
       {ask ? (
         <Card>
-          <Txt v="heading">Quelle est ta météo du jour ?</Txt>
-          <Txt c="muted">Ta nuit, ton énergie, tes courbatures. Ton objectif et tes défis s’adaptent à ta réponse.</Txt>
-          <Button label="Donner ma météo" icon="heart" onPress={() => router.push('/check')} />
+          <Txt v="heading">{tr('Quelle est ta météo du jour ?')}</Txt>
+          <Txt c="muted">{tr('Ta nuit, ton énergie, tes courbatures. Ton objectif et tes défis s’adaptent à ta réponse.')}</Txt>
+          <Button label={tr('Donner ma météo')} icon="heart" onPress={() => router.push('/check')} />
         </Card>
       ) : null}
       <GlossCard>
-        <Txt v="small" c="onGlossMuted">Objectif du jour, {PROFILES[m.profile].toLowerCase()}</Txt>
+        <Txt v="small" c="onGlossMuted">{tr('Objectif du jour, {0}', PROFILES[m.profile].toLowerCase())}</Txt>
         <Txt v="title" c="onGloss">{m.goal}</Txt>
         <Txt c="onGlossMuted">{m.advice}</Txt>
       </GlossCard>
       {active ? (
-        <Button label={`Reprendre : ${active.title}`} icon="play" onPress={() => router.push('/session')} />
+        <Button label={tr('Reprendre : {0}', savedName(active.title))} icon="play" onPress={() => router.push('/session')} />
       ) : (
         <Button
-          kind={ask ? 'plain' : 'primary'} label={m.action.type === 'open' ? m.action.label : 'Commencer la séance'} icon={m.action.type === 'open' ? undefined : 'play'}
+          kind={ask ? 'plain' : 'primary'} label={m.action.type === 'open' ? m.action.label : tr('Commencer la séance')} icon={m.action.type === 'open' ? undefined : 'play'}
           onPress={() => run(m.action)}
         />
       )}
       <WhenCard kind={m.kind} time={m.time} now={now} />
       <Card>
-        <Txt v="heading">Où tu en es</Txt>
+        <Txt v="heading">{tr('Où tu en es')}</Txt>
         <WeekBar done={p.week.done} target={p.week.target} />
         <Txt>{m.state}</Txt>
-        {m.body ? <ListRow title="Ta météo du jour" subtitle={m.body} left={<Disc icon="heart" />} onPress={() => router.push('/check')} /> : null}
+        {m.body ? <ListRow title={tr('Ta météo du jour')} subtitle={m.body} left={<Disc icon="heart" />} onPress={() => router.push('/check')} /> : null}
       </Card>
-      {m.kind === 'pause' ? null : <QuestList title="Défis du jour" quests={p.quests.filter((q) => q.period === 'day')} />}
+      {m.kind === 'pause' ? null : <QuestList title={tr('Défis du jour')} quests={p.quests.filter((q) => q.period === 'day')} />}
       {m.habits.length ? (
         <Card>
-          <Txt v="heading">Tes habitudes</Txt>
+          <Txt v="heading">{tr('Tes habitudes')}</Txt>
           {m.habits.map((h) => <Txt key={h}>{h}</Txt>)}
         </Card>
       ) : null}
       {Platform.OS === 'web' ? null : (
-        <Button kind="plain" label={morning ? 'Régler mes notifications' : 'Recevoir ce bilan chaque matin'} onPress={() => router.push('/notifications')} />
+        <Button kind="plain" label={morning ? tr('Régler mes notifications') : tr('Recevoir ce bilan chaque matin')} onPress={() => router.push('/notifications')} />
       )}
       <Info
-        icon="shield" title="Un repère, pas une obligation"
-        text="Si tu as mal ou si tu te sens malade, repose-toi et demande un avis médical. Ton sommeil et ta forme restent dans l’app, jamais dans une notification."
+        icon="shield" title={tr('Un repère, pas une obligation')}
+        text={tr('Si tu as mal ou si tu te sens malade, repose-toi et demande un avis médical. Ton sommeil et ta forme restent dans l’app, jamais dans une notification.')}
       />
     </Page>
   );
@@ -94,19 +95,19 @@ function WhenCard({ kind, time, now }: { kind: DayKind; time: TimeOfDay | null; 
   const left = time ? timeAt(dayKey(now), time) - now : 0;
   return (
     <Card>
-      <Txt v="heading">{time ? 'À quelle heure aujourd’hui ?' : kind === 'repos' ? 'Envie de t’entraîner quand même ?' : 'Tu y vas à quelle heure ?'}</Txt>
+      <Txt v="heading">{time ? tr('À quelle heure aujourd’hui ?') : kind === 'repos' ? tr('Envie de t’entraîner quand même ?') : tr('Tu y vas à quelle heure ?')}</Txt>
       {time ? (
         <>
           <TimePicker value={time} onChange={setSlot} />
           <Txt v="small" c="muted" style={{ textAlign: 'center' }}>
-            {!reminders ? 'Rappels de séance coupés dans tes réglages.'
-              : left > 3_600_000 ? `Je te préviens à ${timeLabel({ ...time, hour: time.hour - 1 })}.`
-                : left > 0 ? 'C’est dans moins d’une heure : pas de rappel, à toi de jouer.' : 'L’heure est passée. Tu peux la repousser.'}
+            {!reminders ? tr('Rappels de séance coupés dans tes réglages.')
+              : left > 3_600_000 ? tr('Je te préviens à {0}.', timeLabel({ ...time, hour: time.hour - 1 }))
+                : left > 0 ? tr('C’est dans moins d’une heure : pas de rappel, à toi de jouer.') : tr('L’heure est passée. Tu peux la repousser.')}
           </Txt>
-          <Button kind="plain" label="Pas aujourd’hui" onPress={() => setSlot(null)} />
+          <Button kind="plain" label={tr('Pas aujourd’hui')} onPress={() => setSlot(null)} />
         </>
-      ) : <Button kind="plain" label="Choisir une heure" icon="timer" onPress={plan} />}
-      <Button kind="plain" label={scheduled ? 'Modifier mes jours' : 'Choisir mes jours d’entraînement'} icon="calendar" onPress={() => router.push('/training')} />
+      ) : <Button kind="plain" label={tr('Choisir une heure')} icon="timer" onPress={plan} />}
+      <Button kind="plain" label={scheduled ? tr('Modifier mes jours') : tr('Choisir mes jours d’entraînement')} icon="calendar" onPress={() => router.push('/training')} />
     </Card>
   );
 }

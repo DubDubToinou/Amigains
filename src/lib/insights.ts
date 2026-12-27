@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import { dayKey, daysBetween } from './format';
 import type { Check, Workout } from './types';
 import { bestOf } from './workout';
@@ -58,13 +60,13 @@ export function insights(workouts: Workout[], checks: Check[]): { ready: number;
     }];
   };
   const list = [
-    ...split('sommeil', 'Le sommeil', 'Après 7 h de sommeil ou plus', (p) => p.check?.sleep === 3,
-      'Après moins de 7 h', (p) => !!p.check && p.check.sleep < 3),
-    ...split('energie', 'Ton énergie', 'Quand elle est haute', (p) => p.check?.energy === 3,
-      'Quand elle est moyenne ou basse', (p) => !!p.check && p.check.energy < 3),
-    ...split('heure', 'L’heure de ta séance', 'Avant 15 h', (p) => hour(p) < 15, 'Après 15 h', (p) => hour(p) >= 15),
-    ...split('repos', 'Le repos avant', 'Après un jour de repos ou plus', (p) => (p.rest ?? 0) >= 2,
-      'Deux jours de suite', (p) => p.rest === 1),
+    ...split('sommeil', tr('Le sommeil'), tr('Après 7 h de sommeil ou plus'), (p) => p.check?.sleep === 3,
+      tr('Après moins de 7 h'), (p) => !!p.check && p.check.sleep < 3),
+    ...split('energie', tr('Ton énergie'), tr('Quand elle est haute'), (p) => p.check?.energy === 3,
+      tr('Quand elle est moyenne ou basse'), (p) => !!p.check && p.check.energy < 3),
+    ...split('heure', tr('L’heure de ta séance'), tr('Avant 15 h'), (p) => hour(p) < 15, tr('Après 15 h'), (p) => hour(p) >= 15),
+    ...split('repos', tr('Le repos avant'), tr('Après un jour de repos ou plus'), (p) => (p.rest ?? 0) >= 2,
+      tr('Deux jours de suite'), (p) => p.rest === 1),
   ];
   const gap = (i: Insight) => Math.abs(i.a.score - i.b.score);
   return { ready: points.length, list: list.sort((x, y) => gap(y) - gap(x)) };

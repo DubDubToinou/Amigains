@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { MODE_NOTE } from '@/lib/daily';
 import { INVITE_COINS } from '@/lib/economy';
 import { num, plural } from '@/lib/format';
@@ -26,45 +27,44 @@ export default function Rewards() {
         <Card style={{ flex: 1, gap: 2 }}>
           <Icon name="flame" size={28} color={p.streak ? c.streak : c.bar} />
           <Txt v="hero">{num(p.streak)}</Txt>
-          <Txt v="small" c="muted">{p.streak >= 2 ? 'semaines' : 'semaine'} de streak. Record : {num(p.bestStreak)}</Txt>
+          <Txt v="small" c="muted">{tr('{0} de streak. Record : {1}', p.streak >= 2 ? tr('semaines') : tr('semaine'), num(p.bestStreak))}</Txt>
         </Card>
         <Card style={{ flex: 1, gap: 2 }}>
           <Icon name="coin" size={28} color={c.gold} />
           <Txt v="hero">{num(p.coins)}</Txt>
-          <Txt v="small" c="muted">jetons, gagnés à l’entraînement</Txt>
+          <Txt v="small" c="muted">{tr('jetons, gagnés à l’entraînement')}</Txt>
         </Card>
       </Row>
       <Card style={{ paddingVertical: 8 }}>
-        <ListRow title="La boutique" subtitle={p.shields ? `${plural(p.shields, 'bouclier')} en réserve` : 'Bouclier de streak, disques à collectionner'} left={<Disc icon="bag" />} onPress={() => router.push('/shop')} />
-        <ListRow title="Mise sur toi" subtitle="Tes jetons, pas ton argent" left={<Disc icon="flag" />} onPress={() => router.push('/bet')} />
+        <ListRow title={tr('La boutique')} subtitle={p.shields ? tr('{0} en réserve', plural(p.shields, 'bouclier')) : tr('Bouclier de streak, disques à collectionner')} left={<Disc icon="bag" />} onPress={() => router.push('/shop')} />
+        <ListRow title={tr('Mise sur toi')} subtitle={tr('Tes jetons, pas ton argent')} left={<Disc icon="flag" />} onPress={() => router.push('/bet')} />
       </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Txt v="heading">Niveau {num(p.level)}</Txt>
-          <Txt c="muted">{num(p.levelXp)} / {num(p.levelSpan)} XP</Txt>
+          <Txt v="heading">{tr('Niveau {0}', num(p.level))}</Txt>
+          <Txt c="muted">{tr('{0} / {1} XP', num(p.levelXp), num(p.levelSpan))}</Txt>
         </Row>
-        <Meter ratio={p.levelXp / p.levelSpan} label={`Niveau ${p.level}`} />
+        <Meter ratio={p.levelXp / p.levelSpan} label={tr('Niveau {0}', p.level)} />
       </Card>
-      <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={of('day')} />
-      <QuestList title="Quêtes de la semaine" quests={of('week')} />
-      <QuestList title="Défi du mois" quests={of('month')} />
+      <QuestList title={tr('Défis du jour')} note={MODE_NOTE[plan.mode]} quests={of('day')} />
+      <QuestList title={tr('Quêtes de la semaine')} quests={of('week')} />
+      <QuestList title={tr('Défi du mois')} quests={of('month')} />
       <Card>
-        <Txt v="heading">Badges : {num(p.badges.filter((b) => b.done).length)} sur {num(p.badges.length)}</Txt>
+        <Txt v="heading">{tr('Badges : {0} sur {1}', num(p.badges.filter((b) => b.done).length), num(p.badges.length))}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: '3%', rowGap: 8 }}>
           {p.badges.map((b) => <BadgeTile key={b.id} badge={b} />)}
         </View>
       </Card>
       <Card>
-        <Txt v="heading">Comment gagner</Txt>
-        <Txt>Séance d’au moins {r.minSets} séries, ou de {r.minEnduranceSec / 60} minutes de cardio : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
-        <Txt>Chaque exercice : {r.xp.exercise} XP et {r.coins.exercise} jetons. Chaque série : {r.xp.set} XP.</Txt>
-        <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
-        <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons.</Txt>
-        <Txt>Jour de repos actif{onSale ? ', avec Premium' : ''} : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
-        <Txt>Nouvel ami invité, à sa première séance : {INVITE_COINS.host} jetons pour toi, {INVITE_COINS.guest} pour ton ami. {INVITE_COINS.max} amis au plus.</Txt>
+        <Txt v="heading">{tr('Comment gagner')}</Txt>
+        <Txt>{tr('Séance d’au moins {0} séries, ou de {1} minutes de cardio : {2} XP et {3} jetons.', r.minSets, r.minEnduranceSec / 60, r.xp.session, r.coins.session)}</Txt>
+        <Txt>{tr('Chaque exercice : {0} XP et {1} jetons. Chaque série : {2} XP.', r.xp.exercise, r.coins.exercise, r.xp.set)}</Txt>
+        <Txt>{tr('Record battu : {0} XP et {1} jetons.', r.xp.record, r.coins.record)}</Txt>
+        <Txt>{tr('Retour après {0} jours sans séance : {1} jetons.', r.comebackDays, r.coins.comeback)}</Txt>
+        <Txt>{tr('Jour de repos actif{0} : {1} jetons, {2} fois par semaine au plus.', onSale ? tr(', avec Premium') : '', r.coins.rest, r.maxRests)}</Txt>
+        <Txt>{tr('Nouvel ami invité, à sa première séance : {0} jetons pour toi, {1} pour ton ami. {2} amis au plus.', INVITE_COINS.host, INVITE_COINS.guest, INVITE_COINS.max)}</Txt>
         <Txt c="muted">
-          Le streak compte les semaines où tu atteins ton objectif ({plural(p.week.target, 'séance')}). Au-delà de{' '}
-          {r.maxExercises} exercices et {r.maxSets} séries, une séance ne rapporte pas plus : inutile de forcer.
+          {tr('Le streak compte les semaines où tu atteins ton objectif ({0}). Au-delà de {1} exercices et {2} séries, une séance ne rapporte pas plus : inutile de forcer.', plural(p.week.target, 'séance'), r.maxExercises, r.maxSets)}
         </Txt>
       </Card>
     </Page>

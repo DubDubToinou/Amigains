@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import { INVITE_COINS } from './economy';
 import { addDays, dayKey, daysBetween, dayTime, plural } from './format';
 import { computeProgress } from './game';
@@ -33,9 +35,9 @@ export function morningReminders(d: MorningData, now: number, locked = false): P
     if (m.kind === 'pause' || m.kind === 'fait') return [];
     return [{
       id: `matin:${day}`, at: time, url: locked ? '/' : '/morning',
-      title: m.time ? `Aujourd’hui : ${m.goal} à ${timeLabel(m.time)}` : `Objectif du jour : ${m.goal}`,
+      title: m.time ? tr('Aujourd’hui : {0} à {1}', m.goal, timeLabel(m.time)) : tr('Objectif du jour : {0}', m.goal),
       // La question d'abord : c'est elle qui invite à ouvrir le bilan.
-      body: [...(locked || d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.time && !locked ? 'Touche pour changer l’heure.' : m.advice].join(' '),
+      body: [...(locked || d.checks.some((c) => c.date === day) ? [] : [tr('Quelle est ta météo du jour ?')]), m.state, ...m.habits.slice(0, 1), m.time && !locked ? tr('Touche pour changer l’heure.') : m.advice].join(' '),
     }];
   });
 }
@@ -51,13 +53,13 @@ export function trainingReminders(d: MorningData, now: number, locked = false): 
     const m = morningFor(d, timeAt(day, p.time));
     // Séance déjà faite, pause, ou forme trop basse sans décision de la personne : pas de rappel.
     if (!m.time) return [];
-    return [{ id: `rappel:${day}`, at: timeAt(day, p.time) - HOUR, url: locked ? '/' : '/morning', title: `${m.goal} dans une heure`, body: `C’est prévu à ${timeLabel(p.time)}. Prépare ton sac et ta gourde.` }];
+    return [{ id: `rappel:${day}`, at: timeAt(day, p.time) - HOUR, url: locked ? '/' : '/morning', title: tr('{0} dans une heure', m.goal), body: tr('C’est prévu à {0}. Prépare ton sac et ta gourde.', timeLabel(p.time)) }];
   });
   if (planned.length || d.schedule.length) return planned;
   const day = addDays(dayKey(d.workouts[0]?.startedAt ?? now), 2);
   const time = at(day, 18);
   if (time <= now || isPaused(d.pauses, dayKey(now)) || isPaused(d.pauses, day)) return [];
-  return [{ id: 'rappel', at: time, url: '/', title: 'Ta séance t’attend', body: 'Une séance de plus et ta barre de la semaine se charge.' }];
+  return [{ id: 'rappel', at: time, url: '/', title: tr('Ta séance t’attend'), body: tr('Une séance de plus et ta barre de la semaine se charge.') }];
 }
 
 export function eveningReminders(d: MorningData, evenings: Evening[], now: number): Planned[] {
@@ -65,7 +67,7 @@ export function eveningReminders(d: MorningData, evenings: Evening[], now: numbe
   return nextDays(now, EVENINGS)
     .filter((day) => at(day, 21, 30) > now && !evenings.some((e) => e.date === day))
     .map((day) => ({
-      id: `soiree:${day}`, at: at(day, 21, 30), url: '/evening', title: 'Ta soirée', body: 'Sept minutes pour souffler avant de dormir.',
+      id: `soiree:${day}`, at: at(day, 21, 30), url: '/evening', title: tr('Ta soirée'), body: tr('Sept minutes pour souffler avant de dormir.'),
     }));
 }
 
@@ -76,10 +78,10 @@ export function weeklyReminder(d: MorningData, now: number): Planned[] {
   const day = at(sunday, 19) > now ? sunday : addDays(sunday, 7);
   if (isPaused(d.pauses, day)) return [];
   const { week, streak } = computeProgress(d.workouts, d.settings, at(day, 19), d);
-  const body = !week.done ? 'Une semaine calme. Demain, on repart à zéro.'
-    : week.done >= week.target ? `Objectif atteint : ${plural(week.done, 'séance')}. Streak de ${plural(streak, 'semaine')}.`
-      : `${plural(week.done, 'séance')} sur ${week.target}. Chacune compte, la prochaine semaine commence demain.`;
-  return [{ id: `semaine:${day}`, at: at(day, 19), url: '/stats', title: 'Ta semaine', body }];
+  const body = !week.done ? tr('Une semaine calme. Demain, on repart à zéro.')
+    : week.done >= week.target ? tr('Objectif atteint : {0}. Streak de {1}.', plural(week.done, 'séance'), plural(streak, 'semaine'))
+      : tr('{0} sur {1}. Chacune compte, la prochaine semaine commence demain.', plural(week.done, 'séance'), week.target);
+  return [{ id: `semaine:${day}`, at: at(day, 19), url: '/stats', title: tr('Ta semaine'), body }];
 }
 
 /** Premier samedi du mois qui contient `day`. */
@@ -100,7 +102,7 @@ export function inviteReminder(d: MorningData, invitedAt: number | null, now: nu
   if (!last || daysBetween(dayKey(last), day) > 14 || isPaused(d.pauses, day)) return [];
   if (invitedAt && daysBetween(dayKey(invitedAt), day) < 30) return [];
   return [{
-    id: `amis:${day}`, at: at(day, 11), url: '/invite', title: 'Et si tu t’entraînais avec un ami ?',
-    body: `Invite-le : ${INVITE_COINS.host} jetons pour toi, ${INVITE_COINS.guest} pour ton ami, dès sa première séance.`,
+    id: `amis:${day}`, at: at(day, 11), url: '/invite', title: tr('Et si tu t’entraînais avec un ami ?'),
+    body: tr('Invite-le : {0} jetons pour toi, {1} pour ton ami, dès sa première séance.', INVITE_COINS.host, INVITE_COINS.guest),
   }];
 }

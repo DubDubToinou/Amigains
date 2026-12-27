@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import { addDays, dayKey, dayTime } from './format';
 import type { Planned } from './reminders';
 import type { Intake, Supplement, Workout } from './types';
@@ -25,7 +27,7 @@ export function supplementReminders(list: Supplement[], intakes: Intake[], worko
   const last = workouts.find((w) => dayKey(w.startedAt) === today);
   return list.flatMap((s) => {
     const title = s.dose ? `${s.name}, ${s.dose}` : s.name;
-    const body = s.stock !== null && s.stock <= LOW_STOCK ? `C’est le moment. Il te reste ${s.stock} doses.` : 'C’est le moment.';
+    const body = s.stock !== null && s.stock <= LOW_STOCK ? tr('C’est le moment. Il te reste {0} doses.', s.stock) : tr('C’est le moment.');
     const { when } = s;
     const times = when.type === 'apres-seance'
       ? last ? [last.endedAt + 10 * 60000] : []

@@ -3,6 +3,7 @@ import type { ComponentRef, RefObject } from 'react';
 import { Platform, type View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
+import { tr } from '@/i18n';
 import { notice } from '@/ui/dialogs';
 
 import { openStory, type StoryApp } from './story';
@@ -18,16 +19,16 @@ export async function shareStory(app: StoryApp, view: ViewRef) {
   try {
     await openStory(app, await captureRef(view, { format: 'png', result: 'tmpfile' }));
   } catch {
-    notice('Story impossible', 'L’application ne s’est pas ouverte. Passe par le menu de partage juste en dessous.');
+    notice(tr('Story impossible'), tr('L’application ne s’est pas ouverte. Passe par le menu de partage juste en dessous.'));
   }
 }
 
 /** Ouvre le menu de partage du téléphone avec l'image d'une vue. */
 export async function shareView(view: ViewRef) {
   try {
-    if (!(await Sharing.isAvailableAsync())) return notice('Partage impossible', 'Cet appareil ne permet pas de partager une image.');
-    await Sharing.shareAsync(await capture(view), { mimeType: 'image/jpeg', dialogTitle: 'Partager' });
+    if (!(await Sharing.isAvailableAsync())) return notice(tr('Partage impossible'), tr('Cet appareil ne permet pas de partager une image.'));
+    await Sharing.shareAsync(await capture(view), { mimeType: 'image/jpeg', dialogTitle: tr('Partager') });
   } catch {
-    notice('Partage impossible', 'L’image n’a pas pu être préparée. Réessaie.');
+    notice(tr('Partage impossible'), tr('L’image n’a pas pu être préparée. Réessaie.'));
   }
 }

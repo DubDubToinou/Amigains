@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { localized, tr } from '@/i18n';
+
 import { plural } from './format';
 import type { Period } from './stats';
 import type { DayPlan, QuestKind } from './types';
@@ -24,7 +26,7 @@ export type Membership = {
 };
 
 const none: Membership = { access: 'off', trial: false, until: null, renews: false, manageUrl: null };
-let current = none;
+let current: Membership & { /** Fin de la semaine achetée en jetons, `null` sans semaine en cours. */ weekUntil: number | null } = { ...none, weekUntil: null };
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -33,14 +35,19 @@ const subscribe = (l: () => void) => {
   };
 };
 export function setMembership(next: Partial<Membership> & { access: Access }) {
-  current = { ...none, ...next };
+  current = { ...none, ...next, weekUntil: current.weekUntil };
+  listeners.forEach((l) => l());
+}
+export function setPremiumWeek(weekUntil: number | null) {
+  if (current.weekUntil === weekUntil) return;
+  current = { ...current, weekUntil };
   listeners.forEach((l) => l());
 }
 const getMembership = () => current;
 
 export function usePremium() {
   const m = useSyncExternalStore(subscribe, getMembership, getMembership);
-  return { ...m, locked: m.access === 'free', onSale: m.access !== 'off' };
+  return { ...m, locked: m.access === 'free' && !m.weekUntil, onSale: m.access !== 'off' };
 }
 
 /** Partie des réponses de RevenueCat utilisée ici. */
@@ -120,16 +127,16 @@ export function offersOf(packages: StorePackage[], noTrial: string[] = []): Offe
   });
 }
 
-const EVERY: Record<OfferKind, string> = { ANNUAL: ' par an', MONTHLY: ' par mois', LIFETIME: '' };
+const EVERY: Record<OfferKind, string> = localized({ ANNUAL: ' par an', MONTHLY: ' par mois', LIFETIME: '' });
 
 export function buttonLabel(o: Offer): string {
-  if (o.kind === 'LIFETIME') return `Acheter pour ${o.price}`;
-  return o.trial ? `Essayer ${o.trial} gratuitement` : `M’abonner pour ${o.price}${EVERY[o.kind]}`;
+  if (o.kind === 'LIFETIME') return tr('Acheter pour {0}', o.price);
+  return o.trial ? tr('Essayer {0} gratuitement', o.trial) : tr('M’abonner pour {0}{1}', o.price, EVERY[o.kind]);
 }
 
 export function termsOf(o: Offer): string {
-  if (o.kind === 'LIFETIME') return `${o.price}, une seule fois. Pas d’abonnement.`;
+  if (o.kind === 'LIFETIME') return tr('{0}, une seule fois. Pas d’abonnement.', o.price);
   const price = `${o.price}${EVERY[o.kind]}`;
-  return `${o.trial ? `Gratuit pendant ${o.trial}, puis ${price}` : price}. L’abonnement se renouvelle tout seul. `
-    + 'Tu peux l’arrêter quand tu veux dans les réglages de ton magasin d’applications, au moins 24 heures avant le renouvellement.';
+  return tr('{0}. L’abonnement se renouvelle tout seul. ', o.trial ? tr('Gratuit pendant {0}, puis {1}', o.trial, price) : price)
+    + tr('Tu peux l’arrêter quand tu veux dans les réglages de ton magasin d’applications, au moins 24 heures avant le renouvellement.');
 }

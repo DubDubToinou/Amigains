@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
 import type { Food } from '@/data/foods';
+import { savedName, tr } from '@/i18n';
 import { forGrams, mealsOf, proteinToday, searchFoods, slotOf, suggestions } from '@/lib/food';
 import { dayKey, num, parseNum, plural } from '@/lib/format';
 import { addMeal, deleteMeal, toggleFavoriteMeal, updateFood, useStore } from '@/store/store';
@@ -50,37 +51,37 @@ function Meals() {
 
   return (
     <Page>
-      <Txt v="title">Tes repas</Txt>
+      <Txt v="title">{tr('Tes repas')}</Txt>
       <GlossCard>
         <Row style={{ alignItems: 'flex-start' }}>
-          <Figure gloss value={`${num(eaten)} g`} label="de protéines aujourd’hui" />
-          {proteinGoal ? <Figure gloss value={eaten >= proteinGoal ? 'Atteint' : `${num(proteinGoal - eaten)} g`} label={eaten >= proteinGoal ? 'ton repère' : 'pour ton repère'} /> : null}
-          {showKcal ? <Figure gloss value={num(kcal)} label="kcal notées" /> : null}
+          <Figure gloss value={`${num(eaten)} g`} label={tr('de protéines aujourd’hui')} />
+          {proteinGoal ? <Figure gloss value={eaten >= proteinGoal ? tr('Atteint') : `${num(proteinGoal - eaten)} g`} label={eaten >= proteinGoal ? tr('ton repère') : tr('pour ton repère')} /> : null}
+          {showKcal ? <Figure gloss value={num(kcal)} label={tr('kcal notées')} /> : null}
         </Row>
-        {proteinGoal ? <Meter ratio={eaten / proteinGoal} color={c.goldFill} label="Protéines du jour" /> : null}
+        {proteinGoal ? <Meter ratio={eaten / proteinGoal} color={c.goldFill} label={tr('Protéines du jour')} /> : null}
       </GlossCard>
 
       {ideas.length ? (
         <Card>
-          <Txt v="heading">En un geste</Txt>
+          <Txt v="heading">{tr('En un geste')}</Txt>
           {ideas.map((x) => (
             <ListRow
-              key={x.name} title={x.name} subtitle={`${x.why}, ${num(x.protein)} g`}
-              right={<Button kind="plain" label="Ajouter" style={{ minHeight: 40, paddingVertical: 6 }} onPress={() => addMeal(x)} />}
+              key={x.name} title={savedName(x.name)} subtitle={`${x.why}, ${num(x.protein)} g`}
+              right={<Button kind="plain" label={tr('Ajouter')} style={{ minHeight: 40, paddingVertical: 6 }} onPress={() => addMeal(x)} />}
             />
           ))}
         </Card>
       ) : null}
 
       <Card>
-        <Txt v="heading">Ajouter : {slot.name.toLowerCase()}</Txt>
+        <Txt v="heading">{tr('Ajouter : {0}', slot.name.toLowerCase())}</Txt>
         {food ? (
           <>
-            <ListRow title={food.name} subtitle="Toucher pour changer" onPress={() => setFood(null)} />
-            <Field label="Quantité (g)" keyboardType="number-pad" value={grams} onChangeText={setGrams} maxLength={4} />
-            {part ? <Txt v="strong">{num(part.protein)} g de protéines{showKcal && part.kcal !== null ? `, ${num(part.kcal)} kcal` : ''}</Txt> : null}
+            <ListRow title={savedName(food.name)} subtitle={tr('Toucher pour changer')} onPress={() => setFood(null)} />
+            <Field label={tr('Quantité (g)')} keyboardType="number-pad" value={grams} onChangeText={setGrams} maxLength={4} />
+            {part ? <Txt v="strong">{tr('{0} g de protéines{1}', num(part.protein), showKcal && part.kcal !== null ? tr(', {0} kcal', num(part.kcal)) : '')}</Txt> : null}
             <Button
-              label="Ajouter" disabled={!part}
+              label={tr('Ajouter')} disabled={!part}
               onPress={() => {
                 if (!part) return;
                 addMeal({ name: `${food.name}, ${num(n!)} g`, ...part });
@@ -90,27 +91,27 @@ function Meals() {
           </>
         ) : (
           <>
-            <Field label="Chercher un aliment" placeholder="Poulet, lentilles, yaourt" value={query} onChangeText={setQuery} autoCorrect={false} />
+            <Field label={tr('Chercher un aliment')} placeholder={tr('Poulet, lentilles, yaourt')} value={query} onChangeText={setQuery} autoCorrect={false} />
             {found.map((x) => (
-              <ListRow key={x.name} title={x.name} subtitle={`${num(x.portion)} g, ${x.unit} : ${num(Math.round(forGrams(x, x.portion).protein))} g de protéines`} onPress={() => pick(x)} />
+              <ListRow key={x.name} title={savedName(x.name)} subtitle={tr('{0} g, {1} : {2} g de protéines', num(x.portion), x.unit, num(Math.round(forGrams(x, x.portion).protein)))} onPress={() => pick(x)} />
             ))}
-            {query.trim() && !found.length ? <Txt c="muted">Pas dans la liste. Scanne le produit ou note-le à la main.</Txt> : null}
+            {query.trim() && !found.length ? <Txt c="muted">{tr('Pas dans la liste. Scanne le produit ou note-le à la main.')}</Txt> : null}
             <Row>
-              <Button kind="plain" icon="barcode" label="Scanner" style={{ flex: 1 }} onPress={() => router.push('/scan')} />
-              <Button kind="plain" icon="plus" label="À la main" style={{ flex: 1 }} onPress={() => setFree({ ...free, open: !free.open })} />
+              <Button kind="plain" icon="barcode" label={tr('Scanner')} style={{ flex: 1 }} onPress={() => router.push('/scan')} />
+              <Button kind="plain" icon="plus" label={tr('À la main')} style={{ flex: 1 }} onPress={() => setFree({ ...free, open: !free.open })} />
             </Row>
           </>
         )}
         {free.open && !food ? (
           <View style={{ gap: 12 }}>
-            <Field label="Mon plat" placeholder="Bowl saumon et avocat" value={free.name} onChangeText={(name) => setFree({ ...free, name })} maxLength={60} />
-            <Field label="Protéines (g)" keyboardType="decimal-pad" value={free.protein} onChangeText={(protein) => setFree({ ...free, protein })} maxLength={5} />
-            {showKcal ? <Field label="Calories (facultatif)" keyboardType="number-pad" value={free.kcal} onChangeText={(k) => setFree({ ...free, kcal: k })} maxLength={5} /> : null}
+            <Field label={tr('Mon plat')} placeholder={tr('Bowl saumon et avocat')} value={free.name} onChangeText={(name) => setFree({ ...free, name })} maxLength={60} />
+            <Field label={tr('Protéines (g)')} keyboardType="decimal-pad" value={free.protein} onChangeText={(protein) => setFree({ ...free, protein })} maxLength={5} />
+            {showKcal ? <Field label={tr('Calories (facultatif)')} keyboardType="number-pad" value={free.kcal} onChangeText={(k) => setFree({ ...free, kcal: k })} maxLength={5} /> : null}
             <Button
-              label="Ajouter ce plat"
+              label={tr('Ajouter ce plat')}
               onPress={() => {
                 const protein = parseNum(free.protein);
-                if (!free.name.trim() || protein === null || protein > 300) return notice('Il manque une information', 'Donne un nom et une quantité de protéines entre 0 et 300 g.');
+                if (!free.name.trim() || protein === null || protein > 300) return notice(tr('Il manque une information'), tr('Donne un nom et une quantité de protéines entre 0 et 300 g.'));
                 addMeal({ name: free.name.trim(), protein, kcal: parseNum(free.kcal) });
                 setFree({ open: false, name: '', protein: '', kcal: '' });
               }}
@@ -120,33 +121,33 @@ function Meals() {
       </Card>
 
       <Card>
-        <Txt v="heading">Aujourd’hui</Txt>
+        <Txt v="heading">{tr('Aujourd’hui')}</Txt>
         {list.map((m) => (
           <ListRow
-            key={m.id} title={m.name} left={<Disc icon="meal" />}
-            subtitle={`${slotOf(m.at).name}, ${num(m.protein)} g${showKcal && m.kcal !== null ? `, ${num(m.kcal)} kcal` : ''}`}
+            key={m.id} title={savedName(m.name)} left={<Disc icon="meal" />}
+            subtitle={`${slotOf(m.at).name}, ${num(m.protein)} g${showKcal && m.kcal !== null ? tr(', {0} kcal', num(m.kcal)) : ''}`}
             right={
               <Row style={{ gap: 0 }}>
                 <IconButton
                   icon={favorites.includes(m.name) ? 'starOn' : 'star'} color={favorites.includes(m.name) ? c.gold : undefined}
-                  label={favorites.includes(m.name) ? 'Retirer des favoris' : 'Ajouter aux favoris'} onPress={() => toggleFavoriteMeal(m.name)}
+                  label={favorites.includes(m.name) ? tr('Retirer des favoris') : tr('Ajouter aux favoris')} onPress={() => toggleFavoriteMeal(m.name)}
                 />
-                <IconButton icon="trash" label={`Supprimer ${m.name}`} onPress={() => deleteMeal(m.id)} />
+                <IconButton icon="trash" label={tr('Supprimer {0}', savedName(m.name))} onPress={() => deleteMeal(m.id)} />
               </Row>
             }
           />
         ))}
-        {list.length ? null : <Txt c="muted">Rien de noté. Pas besoin de tout compter : quelques repas suffisent pour voir où tu en es.</Txt>}
+        {list.length ? null : <Txt c="muted">{tr('Rien de noté. Pas besoin de tout compter : quelques repas suffisent pour voir où tu en es.')}</Txt>}
       </Card>
 
       <Card>
-        <ListRow title="Mon repère de protéines" subtitle={proteinGoal ? `${plural(proteinGoal, 'gramme')} par jour` : 'Pas encore choisi'} onPress={() => router.push('/protein')} />
+        <ListRow title={tr('Mon repère de protéines')} subtitle={proteinGoal ? tr('{0} par jour', plural(proteinGoal, 'gramme')) : tr('Pas encore choisi')} onPress={() => router.push('/protein')} />
         <Row>
-          <Txt style={{ flex: 1 }}>Afficher les calories</Txt>
-          <Switch accessibilityLabel="Afficher les calories" value={showKcal} onValueChange={(v) => updateFood({ showKcal: v })} trackColor={{ true: c.accent }} />
+          <Txt style={{ flex: 1 }}>{tr('Afficher les calories')}</Txt>
+          <Switch accessibilityLabel={tr('Afficher les calories')} value={showKcal} onValueChange={(v) => updateFood({ showKcal: v })} trackColor={{ true: c.accent }} />
         </Row>
         <Txt v="small" c="muted">
-          Tes repas restent sur ce téléphone. Aliments : USDA FoodData Central. Produits scannés : Open Food Facts, une base remplie par ses membres.
+          {tr('Tes repas restent sur ce téléphone. Aliments : USDA FoodData Central. Produits scannés : Open Food Facts, une base remplie par ses membres.')}
         </Txt>
       </Card>
     </Page>

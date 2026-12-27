@@ -1,3 +1,5 @@
+import { localized } from '@/i18n';
+
 import type { Objective } from './types';
 
 export type Profile = 'musculation' | 'fitness' | 'bienetre';
@@ -6,4 +8,4 @@ export type Profile = 'musculation' | 'fitness' | 'bienetre';
 export const profileOf = (o: Objective): Profile =>
   o === 'muscle' || o === 'force' ? 'musculation' : o === 'bienetre' ? 'bienetre' : 'fitness';
 
-export const PROFILES: Record<Profile, string> = { musculation: 'Musculation', fitness: 'Fitness', bienetre: 'Bien-être' };
+export const PROFILES: Record<Profile, string> = localized({ musculation: 'Musculation', fitness: 'Fitness', bienetre: 'Bien-être' });

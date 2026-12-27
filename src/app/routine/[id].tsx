@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
 import { exerciseName, getExercise } from '@/data/catalog';
+import { savedName, tr } from '@/i18n';
 import { clock, num } from '@/lib/format';
 import { routinesFull, usePremium } from '@/lib/premium';
 import type { Routine } from '@/lib/types';
@@ -51,7 +52,7 @@ export default function RoutineScreen() {
   return (
     <Page>
       <Field
-        label="Nom du programme" placeholder="Haut du corps" maxLength={60} value={draft.name}
+        label={tr('Nom du programme')} placeholder={tr('Haut du corps')} maxLength={60} value={savedName(draft.name)}
         onChangeText={(name) => setDraft({ ...draft, name })}
       />
       {draft.exercises.map((e, i) => (
@@ -59,26 +60,26 @@ export default function RoutineScreen() {
           <Row>
             <ExerciseThumb exercise={getExercise(e.exerciseId)} size={44} />
             <Txt v="heading" style={{ flex: 1 }}>{exerciseName(e.exerciseId)}</Txt>
-            {i > 0 ? <IconButton icon="up" label="Monter" onPress={() => move(i, -1)} /> : null}
-            {i < draft.exercises.length - 1 ? <IconButton icon="down" label="Descendre" onPress={() => move(i, 1)} /> : null}
+            {i > 0 ? <IconButton icon="up" label={tr('Monter')} onPress={() => move(i, -1)} /> : null}
+            {i < draft.exercises.length - 1 ? <IconButton icon="down" label={tr('Descendre')} onPress={() => move(i, 1)} /> : null}
             <IconButton
-              icon="trash" label="Retirer"
+              icon="trash" label={tr('Retirer')}
               onPress={() => setDraft({ ...draft, exercises: draft.exercises.filter((_, j) => j !== i) })}
             />
           </Row>
-          <Stepper label="Séries" value={num(e.sets)} onStep={(d) => patch(i, { sets: clamp(e.sets + d, 1, 12) })} />
+          <Stepper label={tr('Séries')} value={num(e.sets)} onStep={(d) => patch(i, { sets: clamp(e.sets + d, 1, 12) })} />
           {getExercise(e.exerciseId)?.mode === 'time' ? null : (
-            <Stepper label="Répétitions" value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
+            <Stepper label={tr('Répétitions')} value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
           )}
-          <Stepper label="Repos" value={clock(e.restSec)} onStep={(d) => patch(i, { restSec: clamp(e.restSec + d * 15, 0, 600) })} />
+          <Stepper label={tr('Repos')} value={clock(e.restSec)} onStep={(d) => patch(i, { restSec: clamp(e.restSec + d * 15, 0, 600) })} />
         </Card>
       ))}
       <Button
-        kind="plain" icon="plus" label="Ajouter des exercices"
+        kind="plain" icon="plus" label={tr('Ajouter des exercices')}
         onPress={() => router.push({ pathname: '/pick', params: { to: 'routine' } })}
       />
       <Button
-        label="Enregistrer" disabled={!draft.exercises.length}
+        label={tr('Enregistrer')} disabled={!draft.exercises.length}
         onPress={() => {
           if (!exists && routinesFull(getState().routines.length, locked)) return openPremium();
           saveRoutine({ ...draft, name: draft.name.trim() || 'Mon programme' });
@@ -87,9 +88,9 @@ export default function RoutineScreen() {
       />
       {exists ? (
         <Button
-          kind="danger" icon="trash" label="Supprimer le programme"
+          kind="danger" icon="trash" label={tr('Supprimer le programme')}
           onPress={async () => {
-            if (!(await confirm('Supprimer ce programme ?', 'Tes séances passées sont conservées.', 'Supprimer'))) return;
+            if (!(await confirm(tr('Supprimer ce programme ?'), tr('Tes séances passées sont conservées.'), tr('Supprimer')))) return;
             deleteRoutine(id);
             router.back();
           }}

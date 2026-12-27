@@ -1,3 +1,5 @@
+import { localized } from '@/i18n';
+
 import type { GhostPick, SetEntry, Workout } from './types';
 import { setsOf } from './workout';
 
@@ -5,11 +7,11 @@ const DAY = 86400000;
 export type Unit = 'kg' | 'reps' | 'seconds';
 export type Ghost = { at: number; sets: SetEntry[] };
 
-export const GHOSTS: { value: GhostPick; label: string }[] = [
+export const GHOSTS: { value: GhostPick; label: string }[] = localized([
   { value: 'avant', label: 'Il y a 2 mois' },
   { value: 'derniere', label: 'Dernière fois' },
   { value: 'record', label: 'Meilleure séance' },
-];
+], ['label']);
 
 const unitOf = (sets: SetEntry[], mode: 'reps' | 'time'): Unit =>
   mode === 'time' ? 'seconds' : sets.some((s) => (s.kg ?? 0) > 0) ? 'kg' : 'reps';

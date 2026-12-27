@@ -1,4 +1,5 @@
 import { getExercise, searchExercises } from '@/data/catalog';
+import { localized } from '@/i18n';
 
 import type { Season, Settings, Workout } from './types';
 import { newRecords, nextWeek, roundKg, weekStart, workSets, workoutVolume, bestOf } from './workout';
@@ -6,12 +7,12 @@ import { targetFor } from './targets';
 
 export const SEASON_WEEKS = 12;
 
-export const BLOCKS = [
+export const BLOCKS = localized([
   { from: 1, to: 4, name: 'Poser le geste', hint: 'Séries de 10, charges modérées' },
   { from: 5, to: 8, name: 'Monter les charges', hint: 'Séries de 6, plus lourd chaque semaine' },
   { from: 9, to: 11, name: 'Aller chercher le record', hint: 'Séries de 3, lourd' },
   { from: 12, to: 12, name: 'Test final', hint: 'Une tentative de record, puis repos' },
-];
+], ['name', 'hint']);
 export const blockAt = (week: number) => BLOCKS.find((b) => week >= b.from && week <= b.to)!;
 
 /** Séries conseillées la semaine `week` (1 à 12), selon la charge maximale estimée. */
