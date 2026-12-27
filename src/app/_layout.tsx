@@ -20,6 +20,7 @@ import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
 import { usePremiumWeek } from '@/ui/hooks';
 import { useReminders } from '@/ui/reminders';
+import { useReviewPrompt } from '@/ui/review';
 import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -58,6 +59,7 @@ export default function RootLayout() {
 
   useReminders();
   usePremiumWeek();
+  useReviewPrompt();
   useEffect(() => {
     if (!shown || !onboarded) return;
     return onNotificationTap((url) => {
