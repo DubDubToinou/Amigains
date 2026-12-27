@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { EQUIPMENTS, getExercise, ZONES } from '@/data/catalog';
 import { tr } from '@/i18n';
 import { clock, dateLabel, kg, plural } from '@/lib/format';
+import { barMode } from '@/lib/plates';
 import { bestOf, exerciseHistory } from '@/lib/workout';
 import { toggleFavorite, useStore } from '@/store/store';
 import { Bars } from '@/ui/charts';
@@ -25,6 +26,7 @@ export default function ExerciseScreen() {
   const e = getExercise(id);
   const workouts = useStore((s) => s.workouts);
   const fav = useStore((s) => s.favorites.includes(id));
+  const platesOnly = useStore((s) => barMode(e?.equipment, s.settings.barKg)) === 'disques';
   if (!e) return <Page><Empty title={tr('Exercice introuvable')} text={tr('Il n’existe pas dans le catalogue.')} /></Page>;
 
   const best = bestOf(workouts, id);
@@ -77,6 +79,7 @@ export default function ExerciseScreen() {
             <Fact label={tr('Ton record')} value={show(best[measure])} />
             {best.e1rm ? <Fact label={tr('1RM estimé')} value={kg(best.e1rm)} /> : null}
           </Row>
+          {platesOnly && measure === 'kg' ? <Txt v="small" c="muted">{tr('Poids des disques, sans la barre.')}</Txt> : null}
           <Bars
             title={tr('Meilleure série par séance')}
             data={history.map((h) => ({

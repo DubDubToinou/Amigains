@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
@@ -157,7 +157,7 @@ export function Segmented<T extends string>({
   );
 }
 
-export function Field({ label, hint, style, ...rest }: TextInputProps & { label: string; hint?: string }) {
+export function Field({ label, hint, style, ...rest }: TextInputProps & { label: string; hint?: string; ref?: Ref<ComponentRef<typeof TextInput>> }) {
   const c = useColors();
   return (
     <View style={{ gap: 6 }}>

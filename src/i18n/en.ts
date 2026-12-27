@@ -2,6 +2,22 @@ import type { Plurals } from '.';
 
 /** Traductions anglaises, rangées sous le texte français du code. */
 export const EN: Record<string, string> = {
+  // Publications : photos, réponses, j’aime
+  'Photo {0} sur {1} publiée par {2}': 'Photo {0} of {1} posted by {2}',
+  'Retirer la photo {0}': 'Remove photo {0}',
+  'Ajouter des photos': 'Add photos',
+  'Fermer': 'Close',
+  'Jusqu’à {0} photos, envoyées sans le lieu ni la date de prise de vue.': 'Up to {0} photos, sent without the place or date they were taken.',
+  ' Tes photos sont envoyées en ligne quand tu publies, et effacées si tu supprimes la publication.': ' Your photos are uploaded when you post, and erased if you delete the post.',
+  'En publiant, tu t’engages à rester respectueux : ni insulte, ni nudité, ni photo de quelqu’un sans son accord. Une publication signalée peut être retirée.': 'By posting, you agree to stay respectful: no insults, no nudity, no photos of someone without their consent. A reported post can be removed.',
+  'Nudité ou contenu sexuel': 'Nudity or sexual content',
+  'Aimé par {0}': 'Liked by {0}',
+  'Commenter': 'Comment',
+  'Personne n’aime encore cette publication.': 'Nobody likes this post yet.',
+  'Tu réponds à {0}': 'Replying to {0}',
+  'Annuler la réponse': 'Cancel the reply',
+  'Supprimer ce commentaire ?': 'Delete this comment?',
+  'Ses réponses seront supprimées aussi.': 'Its replies will be deleted too.',
   // Fin de séance : durée, programme
   'Cette durée est-elle juste ?': 'Is this length right?',
   'Le chrono indique {0}, avec un long moment sans série. Tu as peut-être oublié de terminer ta séance.': 'The timer says {0}, with a long stretch without a set. You may have forgotten to finish your workout.',
@@ -490,8 +506,8 @@ export const EN: Record<string, string> = {
   'Ton cercle': 'Your circle',
   'Même objectif': 'Same goal',
   'La question de la semaine': 'Question of the week',
-  'Ta réponse': 'Your answer',
-  'Répondre': 'Answer',
+  'Ta réponse': 'Your reply',
+  'Répondre': 'Reply',
   'Les réponses': 'The answers',
   'Personne n’a encore répondu cette semaine. Ouvre le bal.': 'Nobody has answered yet this week. Get things started.',
   'Les victoires': 'Wins',
@@ -1064,14 +1080,12 @@ export const EN: Record<string, string> = {
   'Ton message': 'Your message',
   'Comment s’est passée ta séance ?': 'How did your workout go?',
   'Photo à publier': 'Photo to post',
-  'Retirer la photo': 'Remove the photo',
   'Retirer la séance': 'Remove the workout',
   'Joindre une séance': 'Attach a workout',
   'Qui peut la voir ?': 'Who can see it?',
   'Mes amis': 'My friends',
   'Seulement les personnes que tu suis et qui te suivent.': 'Only people you follow who follow you back.',
   'Toutes les personnes connectées, sauf celles que tu as bloquées.': 'Everyone signed in, except the people you blocked.',
-  ' La photo est envoyée en ligne quand tu publies, et effacée si tu supprimes la publication.': ' The photo goes online when you post, and is erased if you delete the post.',
 
   // app/post/[id].tsx
   'Publication indisponible': 'Post unavailable',
@@ -1129,14 +1143,23 @@ export const EN: Record<string, string> = {
   'Confidentialité': 'Privacy',
 
   // app/profile-edit.tsx
-  'Identifiant non valide': 'Invalid username',
+  'Nom d’utilisateur non valide': 'Invalid username',
   'Utilise 3 à 24 lettres sans accent, chiffres ou tirets bas.': 'Use 3 to 24 lowercase letters without accents, digits or underscores.',
   'Indique le nom à afficher.': 'Enter the name to display.',
   'Compte Instagram non valide': 'Invalid Instagram account',
   'Indique seulement ton nom d’utilisateur, sans le lien.': 'Enter only your username, without the link.',
   'Nom affiché': 'Display name',
-  'Identifiant': 'Username',
-  'Tes amis te retrouvent avec cet identifiant.': 'Your friends find you with this username.',
+  'Nom d’utilisateur': 'Username',
+  'Tes amis te voient et te retrouvent avec @{0}.': 'Your friends see and find you as @{0}.',
+
+  // ui/my-name.tsx
+  'Choisis ton nom d’utilisateur': 'Choose your username',
+  'Pour l’instant, les autres te voient sous le nom @{0}.': 'For now, others see you as @{0}.',
+  'Choisir mon nom': 'Choose my name',
+  'Modifier mon nom': 'Change my name',
+
+  // lib/community.ts, nom déjà pris
+  'Ce nom d’utilisateur est déjà pris. Choisis-en un autre.': 'That username is already taken. Choose another one.',
   'Présentation': 'About you',
   'Compte Instagram (facultatif)': 'Instagram account (optional)',
 
@@ -1147,6 +1170,9 @@ export const EN: Record<string, string> = {
   'Récompenses et badges ({0})': 'Rewards and badges ({0})',
   'Dernières séances': 'Latest workouts',
   'Voir {0}': 'See {0}',
+  'Thème': 'Theme',
+  'Celui du téléphone': 'Same as phone',
+  'Sombre': 'Dark',
   'Langue': 'Language',
   'Celle du téléphone': 'Same as phone',
 
@@ -1450,7 +1476,14 @@ export const EN: Record<string, string> = {
   'Jours, séances et heures habituelles': 'Usual days, workouts and times',
   'Mon objectif': 'My goal',
   'Poids de ma barre': 'Weight of my bar',
-  'Sert à calculer les disques à charger de chaque côté.': 'Used to work out the plates to load on each side.',
+  'Ne pas compter la barre': 'Don’t count the bar',
+  'Note le poids total, barre comprise. L’app calcule les disques à charger de chaque côté.': 'Log the total weight, bar included. The app works out the plates to load on each side.',
+  'Note seulement les disques, des deux côtés. Tes records et tes statistiques ne comptent pas la barre.': 'Log only the plates, both sides together. Your records and stats don’t count the bar.',
+  'Les séances déjà enregistrées gardent leurs poids.': 'Workouts already saved keep their weights.',
+  'Note seulement les disques, des deux côtés, sans la barre.': 'Log only the plates, both sides together, without the bar.',
+  'Disques (kg)': 'Plates (kg)',
+  'Poids des disques, sans la barre.': 'Weight of the plates, without the bar.',
+  'Compte seulement les disques, des deux côtés, sans la barre.': 'Count only the plates, both sides together, without the bar.',
   'Bilan du matin, séances, soirée, semaine': 'Morning review, workouts, evening, week',
   'Mes données': 'My data',
   'Exporter mes données': 'Export my data',

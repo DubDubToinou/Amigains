@@ -104,7 +104,11 @@ export type Purchase = { id: string; item: string; price: number; at: number };
 export type Bonus = { id: string; coins: number; at: number };
 export type Bet = { id: string; amount: number; target: number; at: number; deadline: string };
 
+/** `auto` suit le réglage du téléphone. */
+export type ThemeChoice = 'auto' | 'light' | 'dark';
+
 export type Settings = {
+  theme: ThemeChoice;
   /** Langue de l'application, `auto` pour suivre celle du téléphone. */
   language: LanguageChoice;
   onboarded: boolean;
@@ -126,6 +130,7 @@ export type Settings = {
   reviewPrompt: boolean;
   /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
   notificationsAsked?: boolean;
+  /** Poids de la barre, compris dans les charges notées. 0 : la barre n'est pas comptée. */
   barKg: number;
   /** Couleur des disques gagnés, achetée dans la boutique. */
   plates: string;

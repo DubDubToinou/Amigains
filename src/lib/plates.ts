@@ -1,3 +1,5 @@
+import type { Equipment } from '@/data/catalog';
+
 /** Disques olympiques, du plus lourd au plus léger, avec leurs couleurs habituelles. */
 export const PLATES = [
   { kg: 25, color: '#C8202F' },
@@ -21,4 +23,16 @@ export function platesPerSide(totalKg: number, barKg: number): { plates: number[
     }
   }
   return { plates, missing: Math.round(side * 2 * 100) / 100 };
+}
+
+/** Poids de barre proposés dans les réglages. 0 : la barre n'est pas comptée, on ne note que les disques. */
+export const BAR_CHOICES = [0, 20, 15, 10, 7];
+
+/**
+ * Comment noter la charge d'un exercice. `total` : barre comprise. `disques` : disques seuls, des deux côtés.
+ * `null` : pas de disques à calculer. Sans la barre, le calcul vaut aussi pour la barre EZ et la Smith, dont le poids varie.
+ */
+export function barMode(equipment: Equipment | undefined, barKg: number): 'total' | 'disques' | null {
+  if (barKg > 0) return equipment === 'barre' ? 'total' : null;
+  return equipment === 'barre' || equipment === 'barre-ez' || equipment === 'smith' ? 'disques' : null;
 }

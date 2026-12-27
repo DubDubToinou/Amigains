@@ -78,7 +78,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Amigains utilise la caméra pour ta photo du mois et pour lire les codes-barres.",
+          "cameraPermission": "Amigains utilise la caméra pour tes photos et pour lire les codes-barres.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
@@ -88,7 +88,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Amigains ouvre ta galerie pour que tu choisisses une photo.",
-          "cameraPermission": "Amigains utilise la caméra pour ta photo du mois et pour lire les codes-barres.",
+          "cameraPermission": "Amigains utilise la caméra pour tes photos et pour lire les codes-barres.",
           "microphonePermission": false
         }
       ],
