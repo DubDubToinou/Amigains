@@ -1,18 +1,17 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Switch, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DEFAULT_LOOK, type AvatarItem, type AvatarSlot, type Look } from '@/data/avatar';
-import { useAuth } from '@/lib/auth';
 import { itemsOf, owns, shuffle, totalOf, unpaid } from '@/lib/avatar';
 import { num, plural } from '@/lib/format';
-import { saveLook, setLookPublic, useStore } from '@/store/store';
+import { saveLook, useStore } from '@/store/store';
 import { AvatarArt, AvatarStage, type Crop } from '@/ui/avatar';
 import { confirm } from '@/ui/dialogs';
 import { useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
-import { Button, Card, Chip, ListRow, Row, Txt } from '@/ui/kit';
+import { Button, Chip, Row, Txt } from '@/ui/kit';
 import { MAX_WIDTH, useColors } from '@/ui/theme';
 
 type Section = { slot: AvatarSlot; title: string; crop?: Crop };
@@ -31,11 +30,9 @@ export default function AvatarScreen() {
   const c = useColors();
   const inset = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const { session } = useAuth();
   const { coins } = useProgress();
   const saved = useStore((s) => s.look);
   const purchases = useStore((s) => s.purchases);
-  const isPublic = useStore((s) => s.lookPublic);
   const [draft, setDraft] = useState<Look | null>(null);
   const [tab, setTab] = useState(TABS[0].id);
   // Tant que rien n'est touché, on suit l'avatar enregistré : il peut arriver du compte après l'ouverture.
@@ -87,14 +84,6 @@ export default function AvatarScreen() {
             </Choices>
           </View>
         ))}
-        {session ? (
-          <Card style={{ paddingVertical: 8 }}>
-            <ListRow
-              title="Avatar visible par tous" subtitle={isPublic ? 'Toute la communauté peut le voir' : 'Seuls tes amis le voient, les autres voient ton initiale'}
-              right={<Switch accessibilityLabel="Avatar visible par tous" value={isPublic} onValueChange={setLookPublic} trackColor={{ true: c.accent }} />}
-            />
-          </Card>
-        ) : null}
         <Txt v="small" c="muted">Essaie tout ce que tu veux : tu ne paies qu’en enregistrant. Une couleur achetée sert pour tous tes vêtements. Ta carrure se choisit librement, elle ne suit ni ton poids ni tes mesures.</Txt>
       </ScrollView>
       <View style={{ borderTopWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 16, paddingTop: 12, paddingBottom: inset.bottom + 12 }}>

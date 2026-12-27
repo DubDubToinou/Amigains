@@ -12,7 +12,7 @@ import { AppState, useColorScheme } from 'react-native';
 import { onAuth } from '@/lib/auth';
 import { syncHealth } from '@/lib/health-sync';
 import { claimInvites } from '@/lib/invite';
-import { syncLook } from '@/lib/looks';
+import { syncFace } from '@/lib/looks';
 import { onNotificationTap } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
 import { startPurchases } from '@/lib/purchases';
@@ -24,7 +24,7 @@ import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).then(syncLook).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 /** Seuls écrans qu'une notification peut ouvrir. */
 const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
@@ -36,8 +36,7 @@ export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
-  const look = useStore((s) => s.look);
-  const lookPublic = useStore((s) => s.lookPublic);
+  const faceDirty = useStore((s) => s.faceDirty);
   const healthLinked = useStore((s) => s.healthLinked);
   const { locked } = usePremium();
   const shown = ready && (fonts || !!fontError);
@@ -52,11 +51,16 @@ export default function RootLayout() {
     if (shown) SplashScreen.hide();
   }, [shown]);
 
-  // Après chaque séance ajoutée ou supprimée, ou un avatar modifié : sauvegarde sur le compte.
+  // Avatar, photo de profil ou visibilité modifiés. Un changement pendant l'envoi relance un tour.
+  useEffect(() => {
+    if (ready && faceDirty) void syncFace().catch(() => {});
+  }, [ready, faceDirty]);
+
+  // Après chaque séance ajoutée ou supprimée : sauvegarde sur le compte.
   useEffect(() => {
     if (!ready) return;
     sync();
-  }, [ready, workouts, look, lookPublic]);
+  }, [ready, workouts]);
 
   useReminders();
   useEffect(() => {

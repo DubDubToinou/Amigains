@@ -76,11 +76,15 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
 
-## Avatar
+## Avatar et photo de profil
 
 Profil > Créer mon avatar. Musculature, silhouette, peau, yeux, coiffures et tenues simples sont gratuits ; le reste s'achète en
 jetons, après un essai libre. Il remplace l'initiale partout où une personne apparaît, et se voit en pied sur son profil.
 
+- L'avatar se désactive dans le profil. Une photo le remplace : prise dans la galerie, ou reprise de Facebook, Google, X ou LinkedIn
+  si le compte y est relié. Apple n'en donne pas, et Instagram n'ouvre plus cet accès aux comptes personnels.
+- La photo est recadrée, réduite à 512 px et débarrassée de son lieu et de sa date, puis envoyée dans l'espace privé `portraits` si
+  la personne a un compte. Elle est d'abord réservée aux amis. L'ancienne est effacée.
 - Le catalogue et les prix sont dans `src/data/avatar.ts`. Un identifiant déjà publié ne doit plus changer.
 - Le dessin est dans `src/ui/avatar.tsx`, en vectoriel et sans image. Un vêtement est calculé à partir du corps, donc il va à
   toutes les carrures.
@@ -156,7 +160,7 @@ ajoute les jetons.
 ## Ce qui reste sur le téléphone
 
 Repas, compléments, météo du corps, tour de taille, photos du mois et mesures de la montre ne sont jamais envoyés, même
-avec un compte. Une photo ne part en ligne que si la personne la publie, une par une. La cordée ne reçoit qu'une phrase et
+avec un compte. Une photo ne part en ligne que si la personne la publie, une par une, ou la choisit comme photo de profil. La cordée ne reçoit qu'une phrase et
 un pourcentage, un duel seulement un pourcentage de progrès.
 
 L'application ne recommande aucun complément, rappelle la limite française de 3 g de créatine par jour, et ne récompense
