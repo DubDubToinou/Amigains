@@ -96,7 +96,8 @@ psql -d sc_test -f supabase/tests/stub_supabase.sql \
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
 - Politique de confidentialité et adresse de contact publiques. Elle doit couvrir les données de santé lues sur la
   montre ; Google demande en plus une déclaration pour Health Connect.
-- Open Food Facts demande que chaque application s'identifie : voir l'en-tête envoyé par `src/lib/food.ts`.
+- Open Food Facts demande que chaque application s'identifie (nom et adresse de contact) : à ajouter à l'appel de
+  `src/lib/food.ts` une fois l'adresse publique choisie.
 - Modération : les signalements arrivent dans la table `reports`, les mots refusés sont dans `banned_words`.
   Les cercles réunissent des inconnus : il faut quelqu'un pour lire les signalements avant de les ouvrir à tous.
 - L'identifiant `com.dubdubtoinou.amigains` (`app.json`) ne peut plus changer après la première publication.

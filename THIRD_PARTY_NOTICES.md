@@ -32,3 +32,10 @@ SOFTWARE.
 
 Police de l’application, distribuée par `@expo-google-fonts/gabarito`.
 Licence SIL Open Font License 1.1 : Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+
+## Aliments
+
+Les valeurs de `src/data/foods.ts` viennent de USDA FoodData Central (SR Legacy), dans le domaine public.
+
+Les produits scannés viennent d'[Open Food Facts](https://world.openfoodfacts.org), sous licence ODbL. Ils sont lus à la
+demande et la source est citée dans l'écran des repas.
