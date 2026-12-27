@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { MODE_NOTE } from '@/lib/daily';
+import { INVITE_COINS } from '@/lib/economy';
 import { num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
 import { usePremium } from '@/lib/premium';
@@ -60,6 +61,7 @@ export default function Rewards() {
         <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
         <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons.</Txt>
         <Txt>Jour de repos actif{onSale ? ', avec Premium' : ''} : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
+        <Txt>Nouvel ami invité, à sa première séance : {INVITE_COINS.host} jetons pour toi, {INVITE_COINS.guest} pour ton ami. {INVITE_COINS.max} amis au plus.</Txt>
         <Txt c="muted">
           Le streak compte les semaines où tu atteins ton objectif ({plural(p.week.target, 'séance')}). Au-delà de{' '}
           {r.maxExercises} exercices et {r.maxSets} séries, une séance ne rapporte pas plus : inutile de forcer.

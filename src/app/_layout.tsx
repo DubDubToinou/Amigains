@@ -2,7 +2,7 @@ import { Gabarito_400Regular } from '@expo-google-fonts/gabarito/400Regular';
 import { Gabarito_600SemiBold } from '@expo-google-fonts/gabarito/600SemiBold';
 import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
 import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type Href } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -10,20 +10,23 @@ import { useEffect } from 'react';
 import { AppState, useColorScheme } from 'react-native';
 
 import { onAuth } from '@/lib/auth';
-import { dayKey } from '@/lib/format';
 import { syncHealth } from '@/lib/health-sync';
-import { syncReminder, syncSupplements } from '@/lib/notify';
-import { isPaused } from '@/lib/pause';
+import { claimInvites } from '@/lib/invite';
+import { onNotificationTap } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
 import { startPurchases } from '@/lib/purchases';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
+import { useReminders } from '@/ui/reminders';
 import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const sync = () => void syncWorkouts().then(pushRopeProgress).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+
+/** Seuls écrans qu'une notification peut ouvrir. */
+const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
 
 export default function RootLayout() {
   const dark = useColorScheme() === 'dark';
@@ -32,10 +35,6 @@ export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
-  const reminders = useStore((s) => s.settings.reminders);
-  const pauses = useStore((s) => s.pauses);
-  const supplements = useStore((s) => s.supplements);
-  const intakes = useStore((s) => s.intakes);
   const healthLinked = useStore((s) => s.healthLinked);
   const { locked } = usePremium();
   const shown = ready && (fonts || !!fontError);
@@ -50,19 +49,19 @@ export default function RootLayout() {
     if (shown) SplashScreen.hide();
   }, [shown]);
 
-  // Après chaque séance ajoutée ou supprimée : sauvegarde sur le compte et rappel reprogrammé.
+  // Après chaque séance ajoutée ou supprimée : sauvegarde sur le compte.
   useEffect(() => {
     if (!ready) return;
     sync();
-    if (!reminders || isPaused(pauses, dayKey(Date.now()))) return syncReminder(null, '');
-    const from = new Date(workouts[0]?.startedAt ?? Date.now());
-    const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 2, 18);
-    syncReminder(at.getTime(), 'Une séance de plus et ta barre de la semaine se charge.');
-  }, [ready, reminders, workouts, pauses]);
+  }, [ready, workouts]);
 
+  useReminders();
   useEffect(() => {
-    if (ready) syncSupplements(locked ? [] : supplements, intakes, workouts);
-  }, [ready, locked, supplements, intakes, workouts]);
+    if (!shown || !onboarded) return;
+    return onNotificationTap((url) => {
+      if ((TAPPED as string[]).includes(url)) router.navigate(url as Href);
+    });
+  }, [shown, onboarded]);
 
   // À chaque retour dans l'app, on relit les mesures de la montre.
   useEffect(() => {
@@ -118,6 +117,9 @@ export default function RootLayout() {
           <Stack.Screen name="supplement/[id]" options={{ title: 'Complément', presentation: 'modal' }} />
           <Stack.Screen name="slim" options={{ title: 'Finesse' }} />
           <Stack.Screen name="evening" options={{ title: 'Ma soirée' }} />
+          <Stack.Screen name="morning" options={{ title: 'Mon matin' }} />
+          <Stack.Screen name="training" options={{ title: 'Mes jours' }} />
+          <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           <Stack.Screen name="photos/index" options={{ title: 'Mes photos' }} />
           <Stack.Screen name="photos/new" options={{ title: 'Photo du mois' }} />
           <Stack.Screen name="photos/compare" options={{ title: 'Avant et après' }} />

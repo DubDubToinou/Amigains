@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Platform, Pressable, Share, Switch } from 'react-native';
+import { Platform, Pressable, Share } from 'react-native';
 
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
 import { dropAllPhotos } from '@/lib/photo-files';
-import { askPermission } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
 import { eraseAll, getState, forgetAccount, setWeeklyTarget, updateSettings, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
@@ -28,12 +27,6 @@ export default function Settings() {
   const premium = usePremium();
   const [busy, setBusy] = useState(false);
 
-  const setReminders = async (on: boolean) => {
-    if (on && !(await askPermission()))
-      return notice('Notifications désactivées', 'Autorise-les pour Amigains dans les réglages du téléphone.');
-    updateSettings({ reminders: on });
-  };
-
   return (
     <Page>
       {premium.onSale ? (
@@ -50,6 +43,9 @@ export default function Settings() {
         <WeekBar done={p.week.done} target={p.week.target} />
         <Txt v="small" c="muted">Le changement vaut dès cette semaine. Les semaines passées ne bougent pas.</Txt>
       </Card>
+      <Card>
+        <ListRow title="Mes jours d’entraînement" subtitle="Jours, séances et heures habituelles" onPress={() => router.push('/training')} />
+      </Card>
       <Txt v="heading">Mon objectif</Txt>
       <ObjectivePicker value={s.objective} onChange={(objective) => updateSettings({ objective })} />
       <Card>
@@ -61,10 +57,7 @@ export default function Settings() {
       </Card>
       {Platform.OS === 'web' ? null : (
         <Card>
-          <Row>
-            <Txt style={{ flex: 1 }}>Me rappeler de m’entraîner après deux jours sans séance</Txt>
-            <Switch accessibilityLabel="Rappels d’entraînement" value={s.reminders} onValueChange={setReminders} trackColor={{ true: c.accent }} />
-          </Row>
+          <ListRow title="Notifications" subtitle="Bilan du matin, séances, soirée, semaine" onPress={() => router.push('/notifications')} />
         </Card>
       )}
       <Card>

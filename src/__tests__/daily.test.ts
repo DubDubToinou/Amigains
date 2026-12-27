@@ -16,7 +16,7 @@ const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décemb
 const TODAY = '2026-12-24';
 const base = (p: Partial<DayInput> = {}, objective: Objective = 'muscle'): DayInput => ({
   workouts: [], settings: { objective, weeklyTarget: 3, weeklyTargets: [] }, goals: [], weights: [], checks: [], pauses: [],
-  rests: [], evenings: [], plans: [], ...p,
+  rests: [], evenings: [], plans: [], schedule: [], slots: [], ...p,
 });
 const life = (x: DayInput): Life => ({ ...x, purchases: [], bets: [], bonuses: [], steps: [] });
 const check = (p: Partial<Check> = {}): Check => ({ date: TODAY, sleep: 3, energy: 3, sore: 1, zones: [], ...p });

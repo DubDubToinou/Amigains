@@ -12,6 +12,7 @@ import { hash, isSession, measure, REWARDS, ZONE_QUEST } from './game';
 import { goalProgress } from './goals';
 import { planFor } from './mood';
 import { isPaused } from './pause';
+import { isDayOff, plannedOn, type Habits } from './schedule';
 import { targetFor } from './targets';
 import type {
   BodyWeight, Check, DailyQuest, DayMode, DayPlan, Evening, Goal, Objective, Pause, QuestKind, RestDay, Settings, Workout,
@@ -23,7 +24,7 @@ export type DayInput = {
   settings: Pick<Settings, 'objective' | 'weeklyTarget' | 'weeklyTargets'>;
   goals: Goal[]; weights: BodyWeight[]; checks: Check[]; pauses: Pause[]; rests: RestDay[]; evenings: Evening[];
   plans: DayPlan[];
-};
+} & Habits;
 
 export const MODE_NOTE: Record<DayMode, string> = {
   seance: 'Réglés sur ton objectif et tes dernières séances.',
@@ -33,10 +34,11 @@ export const MODE_NOTE: Record<DayMode, string> = {
   semaine: 'Objectif de la semaine atteint : place à la récupération.',
   enchaine: 'Tu as enchaîné les jours de séance : place à la récupération.',
   fatigue: 'Ta météo du corps est basse : place à la récupération.',
+  prevu: 'Jour de repos prévu : récupère bien.',
   pause: 'Pause protégée : aucun défi, ton streak t’attend.',
 };
 /** Journées où aucun défi ne demande de s'entraîner. */
-export const isRecovery = (mode: DayMode) => ['semaine', 'enchaine', 'fatigue', 'pause'].includes(mode);
+export const isRecovery = (mode: DayMode) => ['semaine', 'enchaine', 'fatigue', 'prevu', 'pause'].includes(mode);
 
 const POOLS: Record<Objective | 'bienetre', QuestKind[]> = {
   muscle: ['series', 'exercices', 'volume', 'libre'],
@@ -58,14 +60,17 @@ function modeOf(x: DayInput, date: string, sessions: Workout[], check?: Check): 
   if (isPaused(x.pauses, date)) return 'pause';
   const level = check && planFor(check).level;
   if (level === 'court') return 'fatigue';
+  if (isDayOff(x, date)) return 'prevu';
   const last = sessions.at(-1);
   if (last && daysBetween(dayKey(last.startedAt), date) >= REWARDS.comebackDays) return 'reprise';
+  // Une séance que la personne a prévue passe avant nos propres jours de repos.
+  const planned = plannedOn(x, date);
   const week = weekStart(dayTime(date));
   const target = targetFor(x.settings, week);
-  if (sessions.filter((w) => w.startedAt >= week).length >= target) return 'semaine';
+  if (!planned && sessions.filter((w) => w.startedAt >= week).length >= target) return 'semaine';
   const days = new Set(sessions.map((w) => dayKey(w.startedAt)));
   const row = target >= 5 ? 3 : 2;
-  if (Array.from({ length: row }, (_, i) => addDays(date, -1 - i)).every((d) => days.has(d))) return 'enchaine';
+  if (!planned && Array.from({ length: row }, (_, i) => addDays(date, -1 - i)).every((d) => days.has(d))) return 'enchaine';
   if (level === 'leger') return 'leger';
   return sessions.length < ENOUGH ? 'debut' : 'seance';
 }

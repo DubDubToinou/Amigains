@@ -15,7 +15,7 @@ const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 
 const PERKS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'heart', title: 'Mon quotidien', text: 'Repas, compléments, météo du corps, repos, soirée et montre, au même endroit.' },
+  { icon: 'heart', title: 'Mon quotidien', text: 'Bilan du matin, repas, compléments, météo du corps, repos, soirée et montre.' },
   { icon: 'plus', title: 'Programmes illimités', text: 'Crée tous ceux que tu veux, au lieu de trois.' },
   { icon: 'bulb', title: 'Ce qui te réussit', text: 'Sommeil, horaires, repos : les liens avec ta force, dès 15 séances.' },
   { icon: 'stats', title: 'Tes stats sur un an et plus', text: 'Tes totaux, tes zones et tes exercices depuis le premier jour.' },

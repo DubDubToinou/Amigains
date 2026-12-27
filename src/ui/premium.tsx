@@ -34,7 +34,7 @@ export function dailyScreen(Screen: ComponentType) {
       <Page>
         <PremiumCard
           title="Mon quotidien"
-          text="Repas, compléments, météo du corps, jours de repos, soirée et montre : tout ce qui compte entre deux séances, au même endroit."
+          text="Bilan du matin, repas, compléments, météo du corps, jours de repos, soirée et montre : tout ce qui compte entre deux séances, au même endroit."
         />
       </Page>
     );

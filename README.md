@@ -21,7 +21,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
-   `0002_ensemble.sql` puis `0003_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
+   `0002_ensemble.sql`, `0003_invitations.sql` puis `0004_recompenses_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -73,14 +73,15 @@ navigateur.
 | --- | --- |
 | Résultats de « Ce qui te réussit » | Suivi des séances, exercices, objectifs, programmes proposés |
 | Programmes personnels au-delà de 3 | 3 programmes personnels |
-| « Mon quotidien » : repas, compléments, météo du corps, repos, soirée, montre | Pause protégée, finesse |
+| « Mon quotidien » : bilan du matin, repas, compléments, météo du corps, repos, soirée, montre | Pause protégée, finesse |
 | Statistiques sur 1 an et depuis le début | Statistiques jusqu'à 3 mois, historique complet, export |
 | Saisons, à partir de la deuxième | Première saison |
 | Disques émeraude et aurore | Amis, défis, classement, photos |
 
 Premium ne donne ni XP, ni avantage au classement. Les jetons du jour de repos et des défis de récupération passent par « Mon
 quotidien » : ils sont donc réservés aussi, et ces défis ne sont pas proposés en gratuit. Si l'abonnement s'arrête, rien n'est
-effacé : les programmes en trop restent utilisables, les rappels de compléments et la lecture de la montre s'arrêtent.
+effacé : les programmes en trop restent utilisables, les rappels de compléments et de soirée et la lecture
+de la montre s'arrêtent. En gratuit, la notification du matin arrive toujours, mais elle ouvre l'accueil.
 Les règles sont dans `src/lib/premium.ts`.
 
 Pour ouvrir la vente :
@@ -97,11 +98,34 @@ Pour ouvrir la vente :
 RevenueCat reçoit les achats et l'identifiant du compte Amigains, jamais l'e-mail ni les séances. La politique de
 confidentialité et les fiches des magasins doivent le mentionner.
 
+## Notifications
+
+Elles sont programmées par le téléphone, sans serveur, et actives au départ (bilan à 8 h) une fois l'accord du téléphone
+donné. `src/lib/reminders.ts` décide quoi envoyer et quand, `src/lib/notify.ts` les programme, un sujet à la fois (matin,
+séance, soirée, semaine, compléments, amis).
+
+- Le **bilan du matin** (`src/lib/morning.ts`) demande la météo du corps, dit où en est la semaine, une habitude et
+  l'objectif du jour, en musculation, fitness ou bien-être selon l'objectif choisi. Le type de journée vient des défis du
+  jour (`src/lib/daily.ts`).
+- Les **jours d'entraînement** (`src/lib/schedule.ts`) donnent à chaque jour une séance et une heure, modifiables le matin
+  même. Un rappel part une heure avant. Un jour hors de ces habitudes est un jour de repos, pour les défis aussi.
+- Sept matins sont calculés d'avance, puis recalculés à chaque séance et à chaque ouverture. Sans ouverture, ils s'arrêtent.
+- Un texte de notification se lit écran verrouillé : ni poids, ni sommeil, ni météo du corps.
+- L'idée d'**inviter un ami** arrive le premier samedi du mois à 11 h, seulement avec un compte, sans pause, avec une séance
+  récente et sans invitation partagée depuis 30 jours.
+- iOS garde 64 notifications au plus et le total possible est de 62 : vérifier le total avant d'ajouter un sujet.
+
+Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
+
 ## Inviter des amis
 
 Chaque compte a un code personnel (Communauté > Inviter), à partager par n'importe quelle messagerie. La personne qui
 l'entre devient amie dans les deux sens. Un code changé ne marche plus. `amigains://invite?code=ABCDEFGH` ouvre l'écran
 avec le code rempli, pour une future page web d'invitation.
+
+Quand un nouvel inscrit (compte de moins de 14 jours) entre un code puis termine sa première séance, la personne qui
+l'a invité gagne 100 jetons et lui 50, pour dix invités au plus (`INVITE_COINS`). Le serveur dit qui a gagné, le téléphone
+ajoute les jetons.
 
 ## Ce qui reste sur le téléphone
 
@@ -139,8 +163,9 @@ Les droits d'accès de la base se testent sur un Postgres vide :
 createdb sc_test
 psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
-  -f supabase/migrations/0003_invitations.sql \
-  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql
+  -f supabase/migrations/0003_invitations.sql -f supabase/migrations/0004_recompenses_invitations.sql \
+  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql \
+  -f supabase/tests/recompenses_invitations.sql
 ```
 
 ## Avant une publication sur les magasins

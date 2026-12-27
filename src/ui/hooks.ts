@@ -30,10 +30,12 @@ export function useDayPlan(): DayPlan {
   const rests = useStore((s) => s.rests);
   const evenings = useStore((s) => s.evenings);
   const plans = useStore((s) => s.plans);
+  const schedule = useStore((s) => s.schedule);
+  const slots = useStore((s) => s.slots);
   const { locked } = usePremium();
   return useMemo(
-    () => openQuests(currentPlan({ workouts, settings, goals, weights, checks, pauses, rests, evenings, plans }, today), locked),
-    [workouts, settings, goals, weights, checks, pauses, rests, evenings, plans, today, locked],
+    () => openQuests(currentPlan({ workouts, settings, goals, weights, checks, pauses, rests, evenings, plans, schedule, slots }, today), locked),
+    [workouts, settings, goals, weights, checks, pauses, rests, evenings, plans, schedule, slots, today, locked],
   );
 }
 

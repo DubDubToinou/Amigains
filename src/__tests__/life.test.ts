@@ -8,7 +8,7 @@ import type { Settings } from '@/lib/types';
 import { ex, three, workout } from './helpers';
 
 const settings: Settings = {
-  onboarded: true, objective: 'muscle', weeklyTarget: 1, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or',
+  onboarded: true, objective: 'muscle', weeklyTarget: 1, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, inviteReminder: false, barKg: 20, plates: 'or',
 };
 const life = (p: Partial<Life>): Life => ({ pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [], checks: [], evenings: [], plans: [], ...p });
 const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décembre 2026

@@ -1,13 +1,22 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
-import { supplementReminders } from './supplements';
-import type { Intake, Supplement, Workout } from './types';
+import type { Planned } from './reminders';
 
 const REST = 'repos';
-const REMINDER = 'rappel';
-const SUPPLEMENT = 'complement';
 const supported = Platform.OS !== 'web';
+
+/** Un canal Android par sujet : la personne peut aussi les couper un par un dans son téléphone. */
+const CHANNELS = {
+  [REST]: 'Fin du repos',
+  rappel: "Rappels d'entraînement",
+  complement: 'Rappels de compléments',
+  matin: 'Bilan du matin',
+  soiree: 'Ma soirée',
+  semaine: 'Bilan de la semaine',
+  amis: 'Inviter un ami',
+} as const;
+export type Topic = Exclude<keyof typeof CHANNELS, typeof REST>;
 
 if (supported) {
   Notifications.setNotificationHandler({
@@ -23,52 +32,69 @@ export async function askPermission(): Promise<boolean> {
   if (!supported) return false;
   if (Platform.OS === 'android') {
     // Android n'affiche la demande qu'une fois un canal créé.
-    await Notifications.setNotificationChannelAsync(REST, {
-      name: 'Fin du repos',
-      importance: Notifications.AndroidImportance.HIGH,
-    });
-    await Notifications.setNotificationChannelAsync(REMINDER, {
-      name: "Rappels d'entraînement",
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
-    await Notifications.setNotificationChannelAsync(SUPPLEMENT, {
-      name: 'Rappels de compléments',
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
+    for (const [id, name] of Object.entries(CHANNELS))
+      await Notifications.setNotificationChannelAsync(id, {
+        name, importance: id === REST ? Notifications.AndroidImportance.HIGH : Notifications.AndroidImportance.DEFAULT,
+      });
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   return current.canAskAgain ? (await Notifications.requestPermissionsAsync()).granted : false;
 }
 
-async function schedule(identifier: string, at: number, title: string, body: string, channelId = identifier) {
-  if (!supported) return;
-  await Notifications.cancelScheduledNotificationAsync(identifier);
-  if (at <= Date.now() || !(await Notifications.getPermissionsAsync()).granted) return;
+/** Vrai si le téléphone laisse passer les notifications d'Amigains. */
+export const isAllowed = async () => supported && (await Notifications.getPermissionsAsync()).granted;
+export const openPhoneSettings = () => void Linking.openSettings().catch(() => {});
+
+async function schedule({ id, at, title, body, url }: Planned, channelId: string) {
   await Notifications.scheduleNotificationAsync({
-    identifier,
-    content: { title, body, sound: true },
+    identifier: id,
+    content: { title, body, sound: true, ...(url ? { data: { url } } : null) },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId },
   });
 }
 
-const quiet = (p: Promise<unknown>) => void p.catch((e) => console.warn('Notification impossible', e));
+const failed = (e: unknown) => console.warn('Notification impossible', e);
 
 /** Prévient à la fin du repos même téléphone verrouillé. `null` annule. */
-export const syncRestAlert = (endsAt: number | null) =>
-  quiet(schedule(REST, endsAt ?? 0, 'Repos terminé', "C'est reparti pour la série suivante."));
-
-export const syncReminder = (at: number | null, body: string) =>
-  quiet(schedule(REMINDER, at ?? 0, 'Ta séance t’attend', body));
+export function syncRestAlert(endsAt: number | null) {
+  if (!supported) return;
+  void (async () => {
+    await Notifications.cancelScheduledNotificationAsync(REST);
+    if (endsAt && endsAt > Date.now() && (await isAllowed()))
+      await schedule({ id: REST, at: endsAt, title: 'Repos terminé', body: "C'est reparti pour la série suivante." }, REST);
+  })().catch(failed);
+}
 
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Reprogramme tous les rappels de compléments. Les appels passent l'un après l'autre. */
-export function syncSupplements(list: Supplement[], intakes: Intake[], workouts: Workout[]) {
+/** Remplace toutes les notifications prévues d'un sujet. Les appels passent l'un après l'autre. */
+export function syncTopic(topic: Topic, list: Planned[]) {
   if (!supported) return;
   queue = queue.then(async () => {
-    const old = (await Notifications.getAllScheduledNotificationsAsync()).filter((n) => n.identifier.startsWith(`${SUPPLEMENT}:`));
+    const old = (await Notifications.getAllScheduledNotificationsAsync())
+      .filter((n) => n.identifier === topic || n.identifier.startsWith(`${topic}:`));
     await Promise.all(old.map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
-    for (const r of supplementReminders(list, intakes, workouts, Date.now())) await schedule(r.id, r.at, r.title, r.body, SUPPLEMENT);
-  }).catch((e) => console.warn('Notification impossible', e));
+    if (!(await isAllowed())) return;
+    for (const n of list) if (n.at > Date.now()) await schedule(n, topic);
+  }).catch(failed);
+}
+
+/** Appelle `open` avec l'écran à montrer quand la personne touche une notification, même si elle a lancé l'app. */
+export function onNotificationTap(open: (url: string) => void): () => void {
+  if (!supported) return () => {};
+  let last = '';
+  const handle = (r: Notifications.NotificationResponse | null) => {
+    if (!r) return;
+    const { date, request } = r.notification;
+    const key = `${request.identifier}:${date}`;
+    if (key === last) return; // Au lancement, la même réponse peut arriver deux fois.
+    last = key;
+    Notifications.clearLastNotificationResponse();
+    const url = request.content.data?.url;
+    if (typeof url === 'string') open(url);
+  };
+  const sub = Notifications.addNotificationResponseReceivedListener(handle);
+  handle(Notifications.getLastNotificationResponse());
+  return () => sub.remove();
 }
