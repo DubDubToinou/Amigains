@@ -164,7 +164,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
           </Card>
         ))}
       </Row>
-      {fresh ? <Info icon="heart" title={`${name} : ${cheerText(fresh)}`} /> : null}
+      {fresh ? <Info icon="heart" title={tr('{0} : {1}', name, cheerText(fresh))} /> : null}
       {ended ? (
         <Button label={tr('Retrouver ma séance')} onPress={() => router.replace(active ? '/session' : '/')} />
       ) : (

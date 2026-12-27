@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseInline } from '@/data/catalog';
 import { tr } from '@/i18n';
 import { MAX_LOSS, proteinToday, weeklyChange, weightTrend } from '@/lib/food';
 import { addDays, dayKey, dayLabel, dayTime, kg, num, parseNum, plural, shortDate } from '@/lib/format';
@@ -85,7 +85,7 @@ export default function Slim() {
           </Row>
           <Txt c="onGlossMuted">
             {tooFast ? tr('Ça descend vite. On ralentit un peu ?')
-              : strength && strength >= 0.98 ? tr('Ta force tient bon au {0}. C’est le signe que tu gardes ton muscle.', exerciseName(main!).toLowerCase())
+              : strength && strength >= 0.98 ? tr('Ta force tient bon au {0}. C’est le signe que tu gardes ton muscle.', exerciseInline(main!))
               : tr('Une seule pesée ne veut rien dire. La courbe, si.')}
           </Txt>
         </GlossCard>

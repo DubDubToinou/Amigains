@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join, relative } from 'path';
 import ts from 'typescript';
 
+import { AVATAR, SLOTS } from '@/data/avatar';
 import { EXERCISES, EQUIPMENTS, exerciseName, getExercise, searchExercises, ZONES } from '@/data/catalog';
 import english from '@/data/exercises.en.json';
 import { FOODS } from '@/data/foods';
@@ -33,7 +34,8 @@ function scan() {
     const strings = (node: ts.Node, keys: string[] | null, name: string | null) => {
       if (ts.isStringLiteralLike(node)) {
         if (node.text && (!keys || (name && keys.includes(name)))) texts.set(node.text, where);
-      } else if (ts.isPropertyAssignment(node)) strings(node.initializer, keys, node.name.getText().replace(/['"]/g, ''));
+      } else if (ts.isSatisfiesExpression(node)) strings(node.expression, keys, name);
+      else if (ts.isPropertyAssignment(node)) strings(node.initializer, keys, node.name.getText().replace(/['"]/g, ''));
       else if (ts.isObjectLiteralExpression(node) || ts.isArrayLiteralExpression(node)) ts.forEachChild(node, (x) => strings(x, keys, null));
       // Petites fonctions de `localized` : zone(id, label, …), auto(id, label, …), f(name, …, unit).
       else if (ts.isCallExpression(node)) {
@@ -60,6 +62,36 @@ function scan() {
   return { texts, words, forgotten };
 }
 
+/** Français enregistré tel quel et traduit à l'affichage, ou réservé aux messages techniques. */
+const KEPT = [
+  'Séance libre', 'Séance de retour', 'Vers mon objectif', 'Mon programme', 'Apple Santé', 'étirement', 'Maison sans matériel',
+  'Harcèlement ou haine', 'Contenu choquant', 'Conseil dangereux',
+  'Notification impossible', 'Enregistrement local impossible', 'Identifiant Meta absent', 'Story impossible sur le web', 'Supabase non configuré',
+];
+const TRANSLATING = /^(tr|plural|localized|savedName)$/;
+
+/** Morceaux de français écrits en dehors de `tr`, même au milieu d'une expression. */
+function leftovers() {
+  const found: string[] = [];
+  const names = new Set([...FOODS, ...PROGRAMS].map((x) => x.name));
+  for (const file of files(SRC)) {
+    const where = relative(SRC, file);
+    if (/^data.(foods|programs|avatar|visuals|anatomy)/.test(where)) continue;
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const visit = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && TRANSLATING.test(node.expression.getText())) {
+        if (node.expression.getText() !== 'localized') node.arguments.forEach((x) => { if (!ts.isStringLiteralLike(x)) visit(x); });
+        return;
+      }
+      if ((ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) && /[à-ÿÀ-Ö’«»]/.test(node.text)
+        && !KEPT.includes(node.text) && !names.has(node.text)) found.push(`${where} : ${node.text}`);
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  return found;
+}
+
 const holes = (s: string) => [...new Set(s.match(/\{\d\}/g))].sort().join();
 
 describe('traductions', () => {
@@ -67,6 +99,7 @@ describe('traductions', () => {
   for (const e of EXERCISES) for (const m of [e.muscle, ...e.secondary]) texts.set(m, 'data/exercises.json');
   for (const w of ['jour', 'semaine', 'mois', 'an']) words.set(w, 'lib/premium.ts');
   for (const x of [...PROGRAMS, ...FOODS]) texts.set(x.name, 'data');
+  for (const slot of SLOTS) for (const x of AVATAR[slot]) texts.set(x.name, 'data/avatar.ts');
   for (const p of PROGRAMS) texts.set(p.description, 'data');
   // Enregistrés tels quels puis traduits à l'affichage.
   for (const x of ['Saison, semaine {0}', 'Séance libre', 'Séance de retour', 'Vers mon objectif', 'Mon programme', 'Apple Santé', 'rép.']) texts.set(x, 'enregistré');
@@ -77,6 +110,7 @@ describe('traductions', () => {
   });
   test('aucun texte d’écran n’est écrit sans passer par tr', () => {
     expect(forgotten).toEqual([]);
+    expect(leftovers()).toEqual([]);
   });
   test('la traduction ne garde que des valeurs qui existent', () => {
     expect(Object.entries(EN).filter(([fr, en]) => holes(en).split(',').some((h) => h && !fr.includes(h))).map(([fr]) => fr)).toEqual([]);

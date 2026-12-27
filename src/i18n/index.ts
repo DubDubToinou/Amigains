@@ -80,7 +80,7 @@ export const inEveryLanguage = (text: string) => [text, ...Object.values(DICTION
  * `keys` limite aux propriétés nommées ainsi ; sans `keys`, tous les textes sont concernés.
  */
 export function localized<T extends object>(data: T, keys?: string[]): T {
-  for (const [key, value] of Object.entries(data)) {
+  for (const [key, { value }] of Object.entries(Object.getOwnPropertyDescriptors(data))) {
     if (typeof value === 'string') {
       if (!keys || keys.includes(key)) Object.defineProperty(data, key, { enumerable: true, get: () => tr(value) });
     } else if (value && typeof value === 'object') localized(value, keys);

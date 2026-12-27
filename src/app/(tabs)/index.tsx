@@ -20,8 +20,9 @@ import { begin } from '@/ui/begin';
 import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
 import { useDayPlan, useNow, useProgress } from '@/ui/hooks';
-import { Button, Card, GlossCard, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { openPremium } from '@/ui/premium';
+import { ProfileButton } from '@/ui/social';
 import { useColors } from '@/ui/theme';
 
 const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
@@ -58,7 +59,7 @@ export default function Home() {
     <Page top>
       <Row style={{ justifyContent: 'space-between' }}>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
-        <IconButton icon="profile" size={28} label={tr('Mon profil')} onPress={() => router.push('/profile')} />
+        <ProfileButton />
       </Row>
 
       <GlossCard>
@@ -164,7 +165,7 @@ export default function Home() {
         {PROGRAMS.map((prog) => (
           <ListRow
             key={prog.id} title={savedName(prog.name)}
-            subtitle={`${prog.description} ${plural(prog.exerciseIds.length, 'exercice')}.`}
+            subtitle={`${tr(prog.description)} ${plural(prog.exerciseIds.length, 'exercice')}.`}
             onPress={() => begin(() => startProgram(prog))}
           />
         ))}

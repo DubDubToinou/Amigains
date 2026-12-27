@@ -205,6 +205,8 @@ export function ListRow({
   const c = useColors();
   return (
     <Pressable
+      // Sans action propre, la ligne laisse le lecteur d'écran atteindre l'interrupteur ou le bouton de droite.
+      accessible={!!onPress || !right}
       accessibilityRole={onPress ? 'button' : undefined} disabled={!onPress} onPress={onPress}
       style={({ pressed }) => [s.listRow, { opacity: pressed ? 0.6 : 1 }]}>
       {left}

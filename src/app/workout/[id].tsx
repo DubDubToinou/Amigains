@@ -79,9 +79,7 @@ export default function WorkoutScreen() {
           {records.map((r) => (
             <Line
               key={r.exerciseId + r.label} icon="trophy" color={c.gold}
-              text={`${exerciseName(r.exerciseId)} : ${
-                r.label === 'kg' ? kg(r.value) : r.label === 'seconds' ? clock(r.value) : plural(r.value, 'répétition')
-              }`}
+              text={tr('{0} : {1}', exerciseName(r.exerciseId), r.label === 'kg' ? kg(r.value) : r.label === 'seconds' ? clock(r.value) : plural(r.value, 'répétition'))}
             />
           ))}
         </Card>
@@ -104,8 +102,7 @@ export default function WorkoutScreen() {
           </Row>
           {e.sets.map((s, i) => (
             <Txt key={s.id}>
-              {s.kind === 'warmup' ? tr('Échauffement') : tr('Série {0}', e.sets.slice(0, i + 1).filter((x) => x.kind === 'work').length)} :{' '}
-              {setText(e.exerciseId, e.mode, s)}
+              {tr('{0} : {1}', s.kind === 'warmup' ? tr('Échauffement') : tr('Série {0}', e.sets.slice(0, i + 1).filter((x) => x.kind === 'work').length), setText(e.exerciseId, e.mode, s))}
             </Txt>
           ))}
         </Card>

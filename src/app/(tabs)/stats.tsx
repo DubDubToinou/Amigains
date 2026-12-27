@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { exerciseName, ZONES, type Zone } from '@/data/catalog';
+import { exerciseInline, exerciseName, ZONES, type Zone } from '@/data/catalog';
 import { tr } from '@/i18n';
 import { ago, duration, num, percent, plural, shortDate, volumeLabel } from '@/lib/format';
 import { findPlateaus } from '@/lib/plateau';
@@ -159,7 +159,7 @@ export default function Stats() {
       <Card>
         {plateaus.map((x) => (
           <ListRow
-            key={x.exerciseId} title={tr('Tu cales au {0}', exerciseName(x.exerciseId).toLowerCase())} subtitle={tr('Trois façons d’en sortir')} left={<Disc icon="trend" />}
+            key={x.exerciseId} title={tr('Tu cales au {0}', exerciseInline(x.exerciseId))} subtitle={tr('Trois façons d’en sortir')} left={<Disc icon="trend" />}
             onPress={() => router.push({ pathname: '/plateau/[id]', params: { id: x.exerciseId } })}
           />
         ))}

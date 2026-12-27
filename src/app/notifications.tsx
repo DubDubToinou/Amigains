@@ -1,21 +1,19 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Platform, Switch } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { tr } from '@/i18n';
 import { askPermission, isAllowed, openPhoneSettings } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
+import { timeLabel } from '@/lib/schedule';
 import { supabase } from '@/lib/supabase';
 import type { Settings } from '@/lib/types';
 import { updateSettings, useStore } from '@/store/store';
-import { Disc, Info } from '@/ui/blocks';
+import { Disc, Info, Toggle } from '@/ui/blocks';
 import { confirm } from '@/ui/dialogs';
-import type { IconName } from '@/ui/icons';
 import { Button, Card, Chip, Empty, ListRow, Page, Row, Txt } from '@/ui/kit';
-import { useColors } from '@/ui/theme';
 
 const TIMES = [[6, 30], [7, 0], [7, 30], [8, 0], [9, 0], [10, 0]].map(([hour, minute]) => ({ hour, minute }));
-const label = (t: { hour: number; minute: number }) => `${t.hour} h${t.minute ? ` ${t.minute}` : ''}`;
 
 export default function NotificationsScreen() {
   const { locked } = usePremium();
@@ -63,7 +61,7 @@ export default function NotificationsScreen() {
           <Row style={{ flexWrap: 'wrap' }}>
             {TIMES.map((t) => (
               <Chip
-                key={label(t)} label={label(t)} on={s.morning?.hour === t.hour && s.morning.minute === t.minute}
+                key={timeLabel(t)} label={timeLabel(t)} on={s.morning?.hour === t.hour && s.morning.minute === t.minute}
                 onPress={() => updateSettings({ morning: t })}
               />
             ))}
@@ -90,15 +88,5 @@ export default function NotificationsScreen() {
         text={tr('Pendant une pause, les rappels de séance et les bilans s’arrêtent. Si tu n’ouvres plus l’app, ils s’arrêtent aussi au bout de quelques jours. Ton poids, ton sommeil et ta forme n’apparaissent jamais dans une notification.')}
       />
     </Page>
-  );
-}
-
-function Toggle({ icon, title, text, on, onChange }: { icon: IconName; title: string; text: string; on: boolean; onChange: (on: boolean) => void }) {
-  const c = useColors();
-  return (
-    <ListRow
-      title={title} subtitle={text} left={<Disc icon={icon} />}
-      right={<Switch accessibilityLabel={title} value={on} onValueChange={onChange} trackColor={{ true: c.accent }} />}
-    />
   );
 }

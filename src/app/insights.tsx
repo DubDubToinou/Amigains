@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { tr } from '@/i18n';
-import { num, percent, plural } from '@/lib/format';
+import { percent, plural } from '@/lib/format';
 import { insights, MIN_SESSIONS, type Insight } from '@/lib/insights';
 import { usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';

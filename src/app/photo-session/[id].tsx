@@ -59,7 +59,8 @@ export default function PhotoSession() {
     if (z) sets[z] = (sets[z] ?? 0) + workSets(e).length;
   }
   const max = Math.max(1, ...Object.values(sets));
-  const color = (z: Zone) => heatColor(dark, (sets[z] ?? 0) / max);
+  // Sur la photo, une zone au repos reste visible quel que soit le fond.
+  const color = (z: Zone) => (sets[z] ? heatColor(dark, sets[z] / max) : 'rgba(255,255,255,0.24)');
   const styles: { value: Style; label: string }[] = [
     ...(record ? [{ value: 'record' as const, label: tr('Record') }] : []),
     { value: 'seance', label: tr('Séance') }, { value: 'zones', label: tr('Zones') }, { value: 'rien', label: tr('Rien') },

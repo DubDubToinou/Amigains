@@ -99,16 +99,16 @@ export default function Goals() {
             title={tr('Poids de corps')}
             dots
             data={recent.map((w) => ({
-              key: w.date, value: w.kg - low, label: dayLabel(w.date), detail: `${dayLabel(w.date)} : ${kg(w.kg)}`,
+              key: w.date, value: w.kg - low, label: dayLabel(w.date), detail: tr('{0} : {1}', dayLabel(w.date), kg(w.kg)),
             }))}
           />
         ) : (
           <>
             <Txt v="heading">{tr('Poids de corps')}</Txt>
-            {recent[0] ? <Txt c="muted">{dayLabel(recent[0].date)} : {kg(recent[0].kg)}</Txt> : null}
+            {recent[0] ? <Txt c="muted">{tr('{0} : {1}', dayLabel(recent[0].date), kg(recent[0].kg))}</Txt> : null}
           </>
         )}
-        <Field label={tr('Ma pesée du jour (kg)')} keyboardType="decimal-pad" placeholder="72,5" value={text} onChangeText={setText} maxLength={6} />
+        <Field label={tr('Ma pesée du jour (kg)')} keyboardType="decimal-pad" placeholder={num(72.5)} value={text} onChangeText={setText} maxLength={6} />
         <Button
           kind="plain" label={tr('Enregistrer la pesée')}
           onPress={() => {

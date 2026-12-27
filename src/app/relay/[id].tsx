@@ -98,7 +98,7 @@ function Tip({ a, me, onReport }: { a: Advice; me: string; onReport: () => void 
   const c = useColors();
   return (
     <ListRow
-      title={a.body ? `« ${a.body} »` : tr('Un conseil t’attend')} subtitle={tr('Semaine {0}, {1}', a.week, a.author_id === me ? tr('toi') : a.author)}
+      title={a.body ? tr('« {0} »', a.body) : tr('Un conseil t’attend')} subtitle={tr('Semaine {0}, {1}', a.week, a.author_id === me ? tr('toi') : a.author)}
       onPress={a.body && a.author_id !== me ? onReport : undefined}
       right={<Icon name={a.body ? 'check' : 'lock'} size={20} color={a.body ? c.accent : c.muted} />}
     />

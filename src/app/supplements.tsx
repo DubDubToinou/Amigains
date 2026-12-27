@@ -15,9 +15,8 @@ import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Txt } from '@/ui/
 import { dailyScreen } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const hourText = (at: number) => timeLabel({ hour: new Date(at).getHours(), minute: new Date(at).getMinutes() });
-const whenText = (s: Supplement) => (s.when.type === 'heure' ? `À ${s.when.hour} h ${pad(s.when.minute)}` : tr('Juste après ta séance'));
+const whenText = (s: Supplement) => (s.when.type === 'heure' ? tr('À {0}', timeLabel(s.when)) : tr('Juste après ta séance'));
 
 export default dailyScreen(Supplements);
 

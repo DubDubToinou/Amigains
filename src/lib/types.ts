@@ -118,6 +118,8 @@ export type Settings = {
   weeklyReview: boolean;
   /** Idée d'inviter un ami, une fois par mois. */
   inviteReminder: boolean;
+  /** Propose de temps en temps de noter l'app dans le magasin. */
+  reviewPrompt: boolean;
   /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
   notificationsAsked?: boolean;
   barKg: number;
@@ -146,3 +148,6 @@ export type Photo = { id: string; date: string; pose: Pose; file: string };
 
 /** Mesures du jour lues sur la montre ou le téléphone, jamais envoyées. */
 export type HealthDay = { date: string; steps: number | null; sleepMin: number | null; restingHr: number | null };
+
+/** Photo de profil : `file` sur ce téléphone, `path` en ligne. L'un des deux peut manquer. */
+export type Portrait = { file: string | null; path: string | null };

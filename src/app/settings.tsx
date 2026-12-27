@@ -9,8 +9,10 @@ import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
 import { dropAllPhotos } from '@/lib/photo-files';
 import { usePremium } from '@/lib/premium';
+import { openReviewPage, reviewUrl } from '@/lib/review';
 import { eraseAll, getState, forgetAccount, setWeeklyTarget, updateSettings, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
+import { Disc, Toggle } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
@@ -26,6 +28,7 @@ export default function Settings() {
   const p = useProgress();
   const { session } = useAuth();
   const premium = usePremium();
+  const rateUrl = reviewUrl();
   const [busy, setBusy] = useState(false);
 
   return (
@@ -33,7 +36,7 @@ export default function Settings() {
       {premium.onSale ? (
         <Card style={{ paddingVertical: 8 }}>
           <ListRow
-            title={tr('Amigains Premium')} subtitle={premium.access === 'premium' ? tr('Actif. Merci !') : tr('Mon quotidien, programmes illimités, analyses')}
+            title={tr('Amigains Premium')} subtitle={premium.access === 'premium' ? tr('Actif. Merci !') : premium.weekUntil ? tr('Ta semaine en jetons est en cours') : tr('Mon quotidien, programmes illimités, analyses')}
             left={<Icon name="star" color={c.gold} />} onPress={openPremium}
           />
         </Card>
@@ -59,6 +62,23 @@ export default function Settings() {
       {Platform.OS === 'web' ? null : (
         <Card>
           <ListRow title={tr('Notifications')} subtitle={tr('Bilan du matin, séances, soirée, semaine')} onPress={() => router.push('/notifications')} />
+        </Card>
+      )}
+      {Platform.OS === 'web' ? null : (
+        <Card>
+          {rateUrl ? (
+            <ListRow
+              title={tr('Noter Amigains')} subtitle={tr('Ouvre la page de l’app dans le magasin')} left={<Disc icon="starOn" />}
+              onPress={() => openReviewPage(rateUrl)
+                // La personne est allée noter : on ne le lui propose plus.
+                .then(() => updateSettings({ reviewPrompt: false }))
+                .catch(() => notice(tr('Page introuvable'), tr('Le magasin d’applications ne s’ouvre pas sur cet appareil.')))}
+            />
+          ) : null}
+          <Toggle
+            icon="star" title={tr('Me proposer de noter l’app')} text={tr('Une fois par mois au plus. Coupe-le pour ne plus voir la demande.')}
+            on={s.reviewPrompt} onChange={(reviewPrompt) => updateSettings({ reviewPrompt })}
+          />
         </Card>
       )}
       <Card>

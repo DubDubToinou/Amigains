@@ -79,6 +79,11 @@ const commonRank = new Map(COMMON.map((id, i) => [id, i]));
 
 export const getExercise = (id: string): Exercise | undefined => byId.get(id);
 export const exerciseName = (id: string) => byId.get(id)?.name ?? tr('Exercice inconnu');
+/** Nom au milieu d'une phrase. L'anglais garde ses noms propres : « barbell Romanian deadlift ». */
+export function exerciseInline(id: string): string {
+  const name = exerciseName(id);
+  return getLanguage() === 'fr' ? name.toLowerCase() : name.charAt(0).toLowerCase() + name.slice(1);
+}
 
 const byFrench = new Map(EXERCISES.map((e) => [e.fr, e]));
 /** Traduit un nom d'exercice reçu en toutes lettres, tel qu'il est écrit dans une publication. */

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { PanResponder, Switch, View } from 'react-native';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseInline } from '@/data/catalog';
 import { tr } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayLabel, dayTime, kg, num, plural } from '@/lib/format';
@@ -130,7 +130,7 @@ export default function Compare() {
           <Card>
             <Row style={{ alignItems: 'flex-start' }}>
               <Figure value={num(between.length)} label={between.length > 1 ? tr('séances') : tr('séance')} />
-              {gain > 0 && main ? <Figure value={`+${kg(gain)}`} label={exerciseName(main).toLowerCase()} /> : null}
+              {gain > 0 && main ? <Figure value={`+${kg(gain)}`} label={exerciseInline(main)} /> : null}
             </Row>
           </Card>
           <Button kind="plain" icon="share" label={tr('Partager')} onPress={() => setSharing(true)} />

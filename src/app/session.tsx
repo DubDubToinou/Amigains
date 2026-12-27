@@ -159,7 +159,7 @@ function GhostPanel({ ex, ghost }: { ex: WorkoutExercise; ghost: Ghost }) {
       </Row>
       <Txt v="small" c="muted">
         {theirs ? tr('Sa série {0} : {1}. ', done.length + 1, show(theirs)) : done.length ? tr('Il a fini à {0}. ', amount(r.ghostTotal, r.unit)) : ''}
-        {next && r.need ? tr('Il te faut {0}{1} pour passer devant.', r.unit === 'seconds' ? clock(r.need) : plural(r.need, 'répétition'), r.unit === 'kg' && next.kg ? ` à ${kg(next.kg)}` : '') : ''}
+        {next && r.need ? tr('Il te faut {0}{1} pour passer devant.', r.unit === 'seconds' ? clock(r.need) : plural(r.need, 'répétition'), r.unit === 'kg' && next.kg ? tr(' à {0}', kg(next.kg)) : '') : ''}
       </Txt>
     </View>
   );
@@ -244,7 +244,7 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
       {barbell ? <BarLoad totalKg={barbell} barKg={barKg} /> : null}
 
       <Row style={{ gap: 6 }}>
-        <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>N°</Txt>
+        <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>{tr('N°')}</Txt>
         {side ? <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{side === 'kg' ? 'kg' : side.label}</Txt> : null}
         <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'reps' ? tr('Répétitions') : long ? tr('Minutes') : tr('Secondes')}</Txt>
         <View style={{ width: ex.mode === 'time' ? 140 : 94 }} />

@@ -26,7 +26,7 @@ export type Membership = {
 };
 
 const none: Membership = { access: 'off', trial: false, until: null, renews: false, manageUrl: null };
-let current = none;
+let current: Membership & { /** Fin de la semaine achetée en jetons, `null` sans semaine en cours. */ weekUntil: number | null } = { ...none, weekUntil: null };
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -35,14 +35,19 @@ const subscribe = (l: () => void) => {
   };
 };
 export function setMembership(next: Partial<Membership> & { access: Access }) {
-  current = { ...none, ...next };
+  current = { ...none, ...next, weekUntil: current.weekUntil };
+  listeners.forEach((l) => l());
+}
+export function setPremiumWeek(weekUntil: number | null) {
+  if (current.weekUntil === weekUntil) return;
+  current = { ...current, weekUntil };
   listeners.forEach((l) => l());
 }
 const getMembership = () => current;
 
 export function usePremium() {
   const m = useSyncExternalStore(subscribe, getMembership, getMembership);
-  return { ...m, locked: m.access === 'free', onSale: m.access !== 'off' };
+  return { ...m, locked: m.access === 'free' && !m.weekUntil, onSale: m.access !== 'off' };
 }
 
 /** Partie des réponses de RevenueCat utilisée ici. */

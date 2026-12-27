@@ -6,6 +6,8 @@ import { View } from 'react-native';
 import { tr } from '@/i18n';
 import { fetchFeed, fetchProfile, setFollow } from '@/lib/community';
 import { plural } from '@/lib/format';
+import { refreshFace, useFace } from '@/lib/looks';
+import { AvatarStage } from '@/ui/avatar';
 import { useLoad } from '@/ui/hooks';
 import { Button, Card, Empty, IconButton, Loading, Page, Row, Txt } from '@/ui/kit';
 import { attempt, Avatar, PostCard, SafetyMenu, WithAccount } from '@/ui/social';
@@ -17,7 +19,9 @@ export default function UserScreen() {
 
 function User({ id, me }: { id: string; me: string }) {
   const [menu, setMenu] = useState(false);
+  const face = useFace(id);
   const { data, setData, error, reload } = useLoad(async () => {
+    refreshFace(id);
     const [who, posts] = await Promise.all([fetchProfile(id, me), fetchFeed(me, { author: id })]);
     return { who, posts };
   }, `${id} ${me}`);
@@ -28,9 +32,10 @@ function User({ id, me }: { id: string; me: string }) {
   const mine = id === me;
   return (
     <>
+      {face?.kind === 'avatar' ? <AvatarStage look={face.look} height={360} label={tr('Avatar de {0}', p.display_name)} /> : null}
       <Card>
         <Row>
-          <Avatar person={p} size={60} />
+          {face?.kind === 'avatar' ? null : <Avatar person={p} size={face ? 96 : 60} />}
           <View style={{ flex: 1 }}>
             <Txt v="title">{p.display_name}</Txt>
             <Txt c="muted">@{p.username}</Txt>
@@ -50,7 +55,10 @@ function User({ id, me }: { id: string; me: string }) {
           />
         ) : null}
         {mine ? (
-          <Button kind="plain" label={tr('Modifier mon profil')} onPress={() => router.push('/profile-edit')} />
+          <>
+            <Button kind="plain" label={tr('Avatar ou photo de profil')} onPress={() => router.push('/profile')} />
+            <Button kind="plain" label={tr('Modifier mon profil')} onPress={() => router.push('/profile-edit')} />
+          </>
         ) : (
           <Button
             kind={who.followed ? 'plain' : 'primary'} label={who.followed ? tr('Se désabonner') : tr('S’abonner')}

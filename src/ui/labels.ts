@@ -9,7 +9,7 @@ export const bestLabel = (b: Best) =>
 
 export function goalText(g: Goal) {
   switch (g.type) {
-    case 'lift': return { title: `${exerciseName(g.exerciseId)} à ${kg(g.target)}`, value: kg };
+    case 'lift': return { title: tr('{0} à {1}', exerciseName(g.exerciseId), kg(g.target)), value: kg };
     case 'bodyweight': return { title: tr('Peser {0}', kg(g.target)), value: kg };
     case 'sessions': return { title: tr('Faire {0}', plural(g.target, 'séance')), value: (n: number) => plural(n, 'séance') };
     case 'volume': return { title: tr('Soulever {0}', volumeLabel(g.target)), value: volumeLabel };

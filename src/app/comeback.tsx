@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { exerciseName } from '@/data/catalog';
 import { tr } from '@/i18n';
-import { dayKey, dayLabel, daysBetween, kg, plural } from '@/lib/format';
+import { percent, dayKey, dayLabel, daysBetween, kg, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
 import { goalPath } from '@/lib/path';
 import { bestOf, roundKg } from '@/lib/workout';
@@ -39,7 +39,7 @@ export default function Comeback() {
         <Row>
           <Figure gloss value={String(ids.length)} label={ids.length > 1 ? tr('exercices') : tr('exercice')} />
           <Figure gloss value="3" label={tr('séries chacun')} />
-          <Figure gloss value="90 %" label={tr('de tes charges')} />
+          <Figure gloss value={percent(90)} label={tr('de tes charges')} />
         </Row>
       </GlossCard>
       <Card>

@@ -7,6 +7,7 @@ import { updateSettings, useStore } from '@/store/store';
 import { Wallet } from '@/ui/game';
 import { useProgress } from '@/ui/hooks';
 import { Button, Card, Chip, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { MyFace } from '@/ui/my-face';
 
 export default function ProfileScreen() {
   const p = useProgress();
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
       <Stack.Screen
         options={{ headerRight: () => <IconButton icon="settings" label={tr('Réglages')} onPress={() => router.push('/settings')} /> }}
       />
+      <MyFace />
       <Card>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
         <Button

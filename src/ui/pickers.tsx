@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 
 import { OBJECTIVES } from '@/data/programs';
-import { tr } from '@/i18n';
+import { plural } from '@/lib/format';
 import type { Objective } from '@/lib/types';
 
 import { Chip, Row, Txt } from './kit';
@@ -30,7 +30,7 @@ export function TargetPicker({ value, onChange }: { value: number; onChange: (n:
   return (
     <Row style={{ flexWrap: 'wrap' }}>
       {[1, 2, 3, 4, 5, 6].map((n) => (
-        <Chip key={n} label={tr('{0} fois', n)} on={n === value} onPress={() => onChange(n)} />
+        <Chip key={n} label={plural(n, 'fois', 'fois')} on={n === value} onPress={() => onChange(n)} />
       ))}
     </Row>
   );

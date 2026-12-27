@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseInline } from '@/data/catalog';
 import { tr } from '@/i18n';
 import {
   fetchChallenges, fetchFeed, fetchFriends, PAGE, type Challenge, type Post,
@@ -14,8 +14,8 @@ import {
 } from '@/lib/together';
 import { Disc } from '@/ui/blocks';
 import { useLoad, useNow } from '@/ui/hooks';
-import { Button, Card, Chip, Empty, IconButton, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
-import { attempt, Avatar, metricText, PostCard, RankRow, WithAccount } from '@/ui/social';
+import { Button, Card, Chip, Empty, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
+import { attempt, Avatar, metricText, PostCard, ProfileButton, RankRow, WithAccount } from '@/ui/social';
 import { Failed } from '@/ui/together';
 
 type Tab = 'feed' | 'together' | 'friends' | 'challenges';
@@ -28,7 +28,7 @@ export default function Community() {
         <Txt v="title">{tr('Communauté')}</Txt>
         <Row>
           <Button kind="plain" icon="invite" label={tr('Inviter')} style={{ minHeight: 44, paddingVertical: 6 }} onPress={() => router.push('/invite')} />
-          <IconButton icon="profile" size={28} label={tr('Mon profil')} onPress={() => router.push('/profile')} />
+            <ProfileButton />
         </Row>
       </Row>
       <WithAccount>
@@ -152,7 +152,7 @@ function Together({ me }: { me: string }) {
           const left = duelLeft(d, today);
           return (
             <ListRow
-              key={d.id} title={`${other.display_name}, ${exerciseName(d.exercise_id).toLowerCase()}`} left={<Avatar person={other} size={38} />}
+              key={d.id} title={`${other.display_name}, ${exerciseInline(d.exercise_id)}`} left={<Avatar person={other} size={38} />}
               subtitle={d.status === 'pending' ? (d.opponent.id === me ? tr('Te défie : à toi de répondre') : tr('En attente de sa réponse')) : left < 0 ? tr('Terminé, vois le résultat') : left ? tr('Encore {0}', plural(left, 'jour')) : tr('Dernier jour')}
               onPress={() => router.push({ pathname: '/duel/[id]', params: { id: d.id } })}
             />

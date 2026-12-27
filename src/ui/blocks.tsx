@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { tr } from '@/i18n';
 
 import { Icon, type IconName } from './icons';
-import { Card, Row, Txt } from './kit';
+import { Card, ListRow, Row, Txt } from './kit';
 import { useColors, type Colors } from './theme';
 
 /** Pastille ronde avec une icône ou une initiale. */
@@ -38,6 +38,17 @@ export function Info({ icon, title, text, color, children }: {
       {text ? <Txt c="muted">{text}</Txt> : null}
       {children}
     </Card>
+  );
+}
+
+/** Réglage à activer ou couper. */
+export function Toggle({ icon, title, text, on, onChange }: { icon: IconName; title: string; text: string; on: boolean; onChange: (on: boolean) => void }) {
+  const c = useColors();
+  return (
+    <ListRow
+      title={title} subtitle={text} left={<Disc icon={icon} />}
+      right={<Switch accessibilityLabel={title} value={on} onValueChange={onChange} trackColor={{ true: c.accent }} />}
+    />
   );
 }
 
@@ -131,7 +142,7 @@ export function Choice<T extends string | number>({ label, options, value, onCha
           const on = o.value === value;
           return (
             <Pressable
-              key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${label} : ${o.label}`}
+              key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={tr('{0} : {1}', label, o.label)}
               onPress={() => onChange(o.value)}
               style={{
                 flex: 1, minHeight: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,

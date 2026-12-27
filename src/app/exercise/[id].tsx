@@ -81,7 +81,7 @@ export default function ExerciseScreen() {
             title={tr('Meilleure série par séance')}
             data={history.map((h) => ({
               key: h.workoutId, value: h.best[measure], label: dateLabel(h.at),
-              detail: `${dateLabel(h.at)} : ${show(h.best[measure])}`,
+              detail: tr('{0} : {1}', dateLabel(h.at), show(h.best[measure])),
             }))}
           />
         </Card>
