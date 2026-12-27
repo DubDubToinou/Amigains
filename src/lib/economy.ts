@@ -27,6 +27,9 @@ export const PLATES: Record<string, [string, string, string]> = {
 /** Fin d'un duel : le gagnant, et l'autre s'il a progressé. */
 export const DUEL_COINS = { win: 80, progress: 40 };
 
+/** Un nouvel inscrit entre un code et termine sa première séance : l'un et l'autre gagnent. Dix invités au plus. */
+export const INVITE_COINS = { host: 100, guest: 50, max: 10 };
+
 export const STAKES = [50, 100, 150, 300];
 
 export type BetState = { status: 'running' | 'won' | 'lost'; done: number; deadline: string };

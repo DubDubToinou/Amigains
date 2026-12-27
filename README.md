@@ -20,8 +20,8 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 ## Activer les comptes et la communauté
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
-2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql` puis
-   `0002_ensemble.sql`. Le second crée aussi l'espace de stockage privé `photos`.
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
+   `0002_ensemble.sql`, `0003_invitations.sql` puis `0004_recompenses_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -66,11 +66,44 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 - **XP et niveaux** : gagnés par séance, exercice, série et record, avec un plafond par séance.
 - **Jetons** : gagnés par séance, exercice, record, quête, badge, retour, jour de repos et duel. Ils servent dans la
   boutique, pour les mises sur soi et pour les encouragements en or. Ils ne s'achètent pas.
-- **Quêtes** : trois par jour, trois par semaine et un défi par mois, tirés de façon stable selon la date.
+- **Quêtes** : trois par semaine et un défi par mois, tirés de façon stable selon la date.
+- **Défis du jour** (`src/lib/daily.ts`) : trois défis réglés sur l'objectif, la médiane des six dernières séances, l'objectif
+  de charge en cours ou la zone délaissée, et la météo du corps. Ils ne demandent jamais plus qu'une séance habituelle, sauf un
+  petit minimum. Objectif de la semaine atteint, plusieurs jours enchaînés ou grande fatigue : ils passent à la récupération.
+  En pause : aucun défi. Ils sont figés dès la première séance du jour, pour que les jetons gagnés ne changent plus.
 - **Classement** : XP de la semaine, du mois ou de l'année entre amis, c'est-à-dire entre personnes abonnées l'une à l'autre.
 
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
+
+## Notifications
+
+Elles sont programmées par le téléphone, sans serveur, et actives au départ (bilan à 8 h) une fois l'accord du téléphone
+donné. `src/lib/reminders.ts` décide quoi envoyer et quand, `src/lib/notify.ts` les programme, un sujet à la fois (matin,
+séance, soirée, semaine, compléments, amis).
+
+- Le **bilan du matin** (`src/lib/morning.ts`) demande la météo du corps, dit où en est la semaine, une habitude et
+  l'objectif du jour, en musculation, fitness ou bien-être selon l'objectif choisi. Le type de journée vient des défis du
+  jour (`src/lib/daily.ts`).
+- Les **jours d'entraînement** (`src/lib/schedule.ts`) donnent à chaque jour une séance et une heure, modifiables le matin
+  même. Un rappel part une heure avant. Un jour hors de ces habitudes est un jour de repos, pour les défis aussi.
+- Sept matins sont calculés d'avance, puis recalculés à chaque séance et à chaque ouverture. Sans ouverture, ils s'arrêtent.
+- Un texte de notification se lit écran verrouillé : ni poids, ni sommeil, ni météo du corps.
+- L'idée d'**inviter un ami** arrive le premier samedi du mois à 11 h, seulement avec un compte, sans pause, avec une séance
+  récente et sans invitation partagée depuis 30 jours.
+- iOS garde 64 notifications au plus et le total possible est de 62 : vérifier le total avant d'ajouter un sujet.
+
+Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
+
+## Inviter des amis
+
+Chaque compte a un code personnel (Communauté > Inviter), à partager par n'importe quelle messagerie. La personne qui
+l'entre devient amie dans les deux sens. Un code changé ne marche plus. `amigains://invite?code=ABCDEFGH` ouvre l'écran
+avec le code rempli, pour une future page web d'invitation.
+
+Quand un nouvel inscrit (compte de moins de 14 jours) entre un code puis termine sa première séance, la personne qui
+l'a invité gagne 100 jetons et lui 50, pour dix invités au plus (`INVITE_COINS`). Le serveur dit qui a gagné, le téléphone
+ajoute les jetons.
 
 ## Ce qui reste sur le téléphone
 
@@ -108,12 +141,16 @@ Les droits d'accès de la base se testent sur un Postgres vide :
 createdb sc_test
 psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
-  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql
+  -f supabase/migrations/0003_invitations.sql -f supabase/migrations/0004_recompenses_invitations.sql \
+  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql \
+  -f supabase/tests/recompenses_invitations.sql
 ```
 
 ## Avant une publication sur les magasins
 
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
+- `EXPO_PUBLIC_DOWNLOAD_URL` : adresse de téléchargement ajoutée au message d'invitation. Sans elle, il ne contient que
+  le code.
 - Politique de confidentialité et adresse de contact publiques. Elle doit couvrir les données de santé lues sur la
   montre ; Google demande en plus une déclaration pour Health Connect.
 - Open Food Facts demande que chaque application s'identifie (nom et adresse de contact) : à ajouter à l'appel de

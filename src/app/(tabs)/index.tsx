@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { OBJECTIVES, PROGRAMS } from '@/data/programs';
+import { MODE_NOTE } from '@/lib/daily';
 import { dayKey, daysBetween, num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
 import { HEALTH_SOURCE } from '@/lib/health';
@@ -16,7 +17,7 @@ import { WeekBar } from '@/ui/barbell';
 import { begin } from '@/ui/begin';
 import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
-import { useNow, useProgress } from '@/ui/hooks';
+import { useDayPlan, useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
 
@@ -27,6 +28,7 @@ export default function Home() {
   const c = useColors();
   const now = useNow(60000);
   const p = useProgress();
+  const plan = useDayPlan();
   const active = useStore((s) => s.active);
   const workouts = useStore((s) => s.workouts);
   const routines = useStore((s) => s.routines);
@@ -98,6 +100,7 @@ export default function Home() {
 
       <Card>
         <Txt v="heading">Mon quotidien</Txt>
+        <ListRow title="Mon matin" subtitle="Où tu en es et l’objectif du jour" left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
         <ListRow
           title="Mes repas" left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
           subtitle={food.proteinGoal ? `${num(eaten)} g de protéines sur ${num(food.proteinGoal)}` : 'Tes protéines, sans prise de tête'}
@@ -115,7 +118,7 @@ export default function Home() {
         {HEALTH_SOURCE ? <ListRow title="Ma montre" subtitle="Sommeil, pas et cœur, sans rien noter" left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
       </Card>
 
-      <QuestList title="Quêtes du jour" quests={p.quests.filter((q) => q.period === 'day')} />
+      <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={p.quests.filter((q) => q.period === 'day')} />
 
       <Card>
         <Txt v="heading">Mes programmes</Txt>

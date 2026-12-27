@@ -25,7 +25,10 @@ export default function Community() {
     <Page top>
       <Row style={{ justifyContent: 'space-between' }}>
         <Txt v="title">Communauté</Txt>
-        <IconButton icon="profile" size={28} label="Mon profil" onPress={() => router.push('/profile')} />
+        <Row>
+          <Button kind="plain" icon="invite" label="Inviter" style={{ minHeight: 44, paddingVertical: 6 }} onPress={() => router.push('/invite')} />
+          <IconButton icon="profile" size={28} label="Mon profil" onPress={() => router.push('/profile')} />
+        </Row>
       </Row>
       <WithAccount>
         {(me) => (
@@ -188,7 +191,8 @@ function Friends({ me }: { me: string }) {
       </Row>
       {/* `key` : un changement de période ne montre jamais les chiffres de la précédente. */}
       <Ranking key={period} me={me} period={period} />
-      <Button icon="search" label="Trouver des amis" onPress={() => router.push('/people')} />
+      <Button icon="invite" label="Inviter des amis" onPress={() => router.push('/invite')} />
+      <Button kind="plain" icon="search" label="Trouver des amis" onPress={() => router.push('/people')} />
     </>
   );
 }

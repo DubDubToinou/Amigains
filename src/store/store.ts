@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { getExercise } from '@/data/catalog';
 import { OBJECTIVES, type Program } from '@/data/programs';
+import { currentPlan, withPlan } from '@/lib/daily';
 import { addDays, dayKey } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
 import { newId } from '@/lib/id';
@@ -11,8 +12,8 @@ import { adapt } from '@/lib/mood';
 import { activeTweak, FIXES, referenceWorkouts, variantOf } from '@/lib/plateau';
 import { accessories, prescription } from '@/lib/season';
 import type {
-  ActiveWorkout, Bet, BodyWeight, Bonus, Check, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
-  Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, Tweak, TweakKind, Waist, Workout,
+  ActiveWorkout, Bet, BodyWeight, Bonus, Check, DayPlan, DaySlot, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
+  Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, TimeOfDay, TrainingDay, Tweak, TweakKind, Waist, Workout,
   WorkoutExercise,
 } from '@/lib/types';
 import { bestOf, finishWorkout, isFilled, lastPerformance, roundKg, weekStart } from '@/lib/workout';
@@ -43,8 +44,15 @@ export type State = {
   purchases: Purchase[];
   bets: Bet[];
   bonuses: Bonus[];
+  /** Habitudes d'entraînement, et heures choisies pour un jour précis. */
+  schedule: TrainingDay[];
+  slots: DaySlot[];
+  /** Défis du jour adaptés, jour par jour. */
+  plans: DayPlan[];
   /** Objectif montré à la cordée : un objectif local, ou la régularité (`semaine`). */
   ropeGoal: string | null;
+  /** Dernière fois que le message d'invitation a été partagé. */
+  invitedAt: number | null;
   food: FoodSettings;
   meals: Meal[];
   favoriteMeals: string[];
@@ -59,9 +67,9 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or' },
+  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
-  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], ropeGoal: null,
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
@@ -112,6 +120,8 @@ export async function loadStore() {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(WORKOUT));
   const [core, rows] = await Promise.all([AsyncStorage.getItem(CORE), AsyncStorage.multiGet(keys)]);
   const saved = core ? (JSON.parse(core) as Partial<State>) : {};
+  // Avant le bilan du matin, le rappel de séance était coupé d'office : il suit maintenant le réglage par défaut.
+  if (saved.settings && !('morning' in saved.settings)) saved.settings = { ...(saved.settings as Settings), reminders: initial.settings.reminders };
   const workouts = newestFirst(rows.flatMap(([, v]) => (v ? [JSON.parse(v) as Workout] : [])));
   state = { ...initial, ...saved, settings: { ...initial.settings, ...saved.settings }, workouts, ready: true };
   listeners.forEach((l) => l());
@@ -131,6 +141,17 @@ export function setWeeklyTarget(target: number) {
   const { weeklyTargets, weeklyTarget } = state.settings;
   const past = weeklyTargets.length ? weeklyTargets.filter((t) => t.from < from) : [{ from: 0, target: weeklyTarget }];
   updateSettings({ weeklyTarget: target, weeklyTargets: [...past, { from, target }] });
+}
+
+/** Enregistre les jours d'entraînement. L'objectif de la semaine les suit. */
+export function saveSchedule(schedule: TrainingDay[]) {
+  set({ schedule });
+  if (schedule.length) setWeeklyTarget(Math.min(6, schedule.length));
+}
+/** Heure de la séance du jour, ou `null` pour la retirer aujourd'hui. */
+export function setSlot(time: TimeOfDay | null) {
+  const date = dayKey(Date.now());
+  set({ slots: [...state.slots.filter((s) => s.date > date), { date, time }] });
 }
 
 export const toggleFavorite = (id: string) =>
@@ -222,9 +243,14 @@ export function startSingle(title: string, exerciseId: string, sets: number, rep
 
 export const setGhost = (ghost: GhostPick | null) => patchActive(() => ({ ghost }));
 
+/** Garde les défis de `date` tels qu'ils sont avant ce qui va être enregistré. */
+const keepPlan = (date: string) => ({ plans: withPlan(state.plans, currentPlan(state, date)) });
+
 /** Enregistre la météo du corps et, si demandé, adapte la séance en cours. Renvoie les exercices mis de côté. */
 export function saveCheck(check: Check, apply: boolean): string[] {
-  set({ checks: [...state.checks.filter((c) => c.date !== check.date), check] });
+  const checks = [...state.checks.filter((c) => c.date !== check.date), check];
+  // La météo du jour change les défis, sauf si la journée est déjà entamée.
+  set({ checks, plans: withPlan(state.plans, currentPlan({ ...state, checks }, check.date)) });
   if (!apply || !state.active) return [];
   const { exercises, aside } = adapt(state.active, check);
   set({ active: { ...state.active, exercises, eased: true } });
@@ -319,7 +345,7 @@ export function toggleStopwatch(id: string, setId: string) {
 export function finishActive(): string | null {
   const done = state.active && finishWorkout(state.active, Date.now());
   if (!done) return null;
-  set({ active: null, workouts: newestFirst([done, ...state.workouts]) });
+  set({ ...keepPlan(dayKey(done.startedAt)), active: null, workouts: newestFirst([done, ...state.workouts]) });
   void saveWorkouts([done]);
   return done.id;
 }
@@ -445,7 +471,7 @@ export const toggleStep = (id: string) =>
 
 export function logRest(kind: RestKind) {
   const date = dayKey(Date.now());
-  set({ rests: [...state.rests.filter((r) => r.date !== date), { date, kind }] });
+  set({ ...keepPlan(date), rests: [...state.rests.filter((r) => r.date !== date), { date, kind }] });
 }
 
 // ---------------------------------------------------------------- Jetons
@@ -456,6 +482,7 @@ export const buy = (item: string, price: number) =>
 export function addBonus(id: string, coins: number) {
   if (!state.bonuses.some((b) => b.id === id)) set({ bonuses: [...state.bonuses, { id, coins, at: Date.now() }] });
 }
+export const markInvited = () => set({ invitedAt: Date.now() });
 export const setRopeGoal = (ropeGoal: string | null) => set({ ropeGoal });
 export const addBet = (amount: number, target: number, deadline: string) =>
   set({ bets: [...state.bets, { id: newId(), amount, target, at: Date.now(), deadline }] });
@@ -500,7 +527,7 @@ export function toggleIntake(id: string) {
 
 export function saveEvening(note: string) {
   const date = dayKey(Date.now());
-  set({ evenings: [...state.evenings.filter((e) => e.date !== date), { date, note: note.trim() }] });
+  set({ ...keepPlan(date), evenings: [...state.evenings.filter((e) => e.date !== date), { date, note: note.trim() }] });
 }
 
 // ---------------------------------------------------------------- Photos, santé

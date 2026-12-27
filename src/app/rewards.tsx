@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { MODE_NOTE } from '@/lib/daily';
+import { INVITE_COINS } from '@/lib/economy';
 import { num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
 import { Disc } from '@/ui/blocks';
 import { BadgeTile, QuestList } from '@/ui/game';
-import { useProgress } from '@/ui/hooks';
+import { useDayPlan, useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Card, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
@@ -13,6 +15,7 @@ import { useColors } from '@/ui/theme';
 export default function Rewards() {
   const c = useColors();
   const p = useProgress();
+  const plan = useDayPlan();
   const of = (period: string) => p.quests.filter((q) => q.period === period);
   const r = REWARDS;
   return (
@@ -40,7 +43,7 @@ export default function Rewards() {
         </Row>
         <Meter ratio={p.levelXp / p.levelSpan} label={`Niveau ${p.level}`} />
       </Card>
-      <QuestList title="Quêtes du jour" quests={of('day')} />
+      <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={of('day')} />
       <QuestList title="Quêtes de la semaine" quests={of('week')} />
       <QuestList title="Défi du mois" quests={of('month')} />
       <Card>
@@ -55,6 +58,7 @@ export default function Rewards() {
         <Txt>Chaque exercice : {r.xp.exercise} XP et {r.coins.exercise} jetons. Chaque série : {r.xp.set} XP.</Txt>
         <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
         <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons. Jour de repos actif : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
+        <Txt>Nouvel ami invité, à sa première séance : {INVITE_COINS.host} jetons pour toi, {INVITE_COINS.guest} pour ton ami. {INVITE_COINS.max} amis au plus.</Txt>
         <Txt c="muted">
           Le streak compte les semaines où tu atteins ton objectif ({plural(p.week.target, 'séance')}). Au-delà de{' '}
           {r.maxExercises} exercices et {r.maxSets} séries, une séance ne rapporte pas plus : inutile de forcer.

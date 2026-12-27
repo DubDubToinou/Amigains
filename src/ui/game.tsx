@@ -40,11 +40,12 @@ export function Coins({ n }: { n: number }) {
   );
 }
 
-export function QuestList({ title, quests }: { title: string; quests: Quest[] }) {
+export function QuestList({ title, quests, note }: { title: string; quests: Quest[]; note?: string }) {
   const c = useColors();
   return (
     <Card>
       <Txt v="heading">{title}</Txt>
+      {note ? <Txt v="small" c="muted">{note}</Txt> : null}
       {quests.map((q) => (
         <View key={q.id} style={{ gap: 6 }}>
           <Row style={{ justifyContent: 'space-between' }}>
