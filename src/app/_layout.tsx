@@ -12,6 +12,7 @@ import { AppState, useColorScheme } from 'react-native';
 import { onAuth } from '@/lib/auth';
 import { syncHealth } from '@/lib/health-sync';
 import { claimInvites } from '@/lib/invite';
+import { syncFace } from '@/lib/looks';
 import { onNotificationTap } from '@/lib/notify';
 import { usePremium } from '@/lib/premium';
 import { startPurchases } from '@/lib/purchases';
@@ -25,7 +26,7 @@ import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 /** Seuls écrans qu'une notification peut ouvrir. */
 const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
@@ -37,6 +38,7 @@ export default function RootLayout() {
   const ready = useStore((s) => s.ready);
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
+  const faceDirty = useStore((s) => s.faceDirty);
   const healthLinked = useStore((s) => s.healthLinked);
   const { locked } = usePremium();
   const shown = ready && (fonts || !!fontError);
@@ -50,6 +52,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (shown) SplashScreen.hide();
   }, [shown]);
+
+  // Avatar, photo de profil ou visibilité modifiés. Un changement pendant l'envoi relance un tour.
+  useEffect(() => {
+    if (ready && faceDirty) void syncFace().catch(() => {});
+  }, [ready, faceDirty]);
 
   // Après chaque séance ajoutée ou supprimée : sauvegarde sur le compte.
   useEffect(() => {
@@ -142,6 +149,7 @@ export default function RootLayout() {
           <Stack.Screen name="circle" options={{ title: 'Mon cercle' }} />
           <Stack.Screen name="health" options={{ title: 'Ma montre' }} />
           <Stack.Screen name="profile" options={{ title: 'Profil' }} />
+          <Stack.Screen name="avatar" options={{ title: 'Mon avatar' }} />
           <Stack.Screen name="zone/[id]" options={{ title: 'Zone' }} />
           <Stack.Screen name="settings" options={{ title: 'Réglages' }} />
           <Stack.Screen name="sign-in" options={{ title: 'Connexion', presentation: 'modal' }} />

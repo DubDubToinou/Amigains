@@ -115,11 +115,15 @@ export async function deletePost(p: Pick<Post, 'id' | 'photo'>) {
 }
 /** Efface toutes mes photos en ligne, avant la suppression du compte. */
 export async function deleteMyPhotos(me: string) {
+  await emptyFolder('photos', me);
+  await emptyFolder('portraits', me);
+}
+async function emptyFolder(bucket: string, me: string) {
   for (;;) {
-    const { data, error } = await db().storage.from('photos').list(me, { limit: 100 });
+    const { data, error } = await db().storage.from(bucket).list(me, { limit: 100 });
     if (error) throw error;
     if (!data.length) return;
-    const gone = await db().storage.from('photos').remove(data.map((f) => `${me}/${f.name}`));
+    const gone = await db().storage.from(bucket).remove(data.map((f) => `${me}/${f.name}`));
     if (gone.error) throw gone.error;
     if (!gone.data?.length) throw new Error('photos');
   }
