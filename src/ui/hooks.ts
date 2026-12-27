@@ -5,7 +5,8 @@ import { errorText } from '@/lib/community';
 import { currentPlan, withPlan } from '@/lib/daily';
 import { dayKey, dayTime } from '@/lib/format';
 import { computeProgress, type Life } from '@/lib/game';
-import { openQuests, usePremium } from '@/lib/premium';
+import { premiumWeekEnd } from '@/lib/economy';
+import { openQuests, setPremiumWeek, usePremium } from '@/lib/premium';
 import type { DayPlan } from '@/lib/types';
 import { useStore } from '@/store/store';
 
@@ -16,6 +17,16 @@ export function useNow(everyMs = 1000): number {
     return () => clearInterval(t);
   }, [everyMs]);
   return now;
+}
+
+/** Ouvre puis referme la semaine de Premium achetée en jetons. À appeler une seule fois, à la racine. */
+export function usePremiumWeek() {
+  const purchases = useStore((s) => s.purchases);
+  const now = useNow(60000);
+  useEffect(() => {
+    const end = premiumWeekEnd(purchases);
+    setPremiumWeek(end > now ? end : null);
+  }, [purchases, now]);
 }
 
 /** Défis adaptés du jour. */

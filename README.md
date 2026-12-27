@@ -97,6 +97,11 @@ effacé : les programmes en trop restent utilisables, les rappels de complément
 de la montre s'arrêtent. En gratuit, la notification du matin arrive toujours, mais elle ouvre l'accueil.
 Les règles sont dans `src/lib/premium.ts`.
 
+**Une semaine de Premium** s'achète aussi 1 500 jetons, dans la boutique et sur la page Premium, une fois la vente ouverte. À
+trois séances par semaine, on gagne environ 440 jetons par semaine, hors badges : il faut trois à quatre semaines régulières. Le
+prix est dans `src/lib/economy.ts`. Rien n'est débité et rien ne se renouvelle. Les jetons sont comptés sur le téléphone : une
+personne qui modifie ses données ou son horloge peut tricher. Si cela devient fréquent, ce calcul devra passer sur le serveur.
+
 Pour ouvrir la vente :
 
 1. Dans App Store Connect et Google Play Console, signe les contrats de vente, puis crée un abonnement annuel à 29,99 €

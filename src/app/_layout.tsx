@@ -18,6 +18,7 @@ import { startPurchases } from '@/lib/purchases';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
+import { usePremiumWeek } from '@/ui/hooks';
 import { useReminders } from '@/ui/reminders';
 import { FONT, useColors } from '@/ui/theme';
 
@@ -56,6 +57,7 @@ export default function RootLayout() {
   }, [ready, workouts]);
 
   useReminders();
+  usePremiumWeek();
   useEffect(() => {
     if (!shown || !onboarded) return;
     return onNotificationTap((url) => {

@@ -1,4 +1,4 @@
-import { PLATES, PREMIUM_PLATES, SHOP } from '@/lib/economy';
+import { PLATES, PREMIUM_PLATES, PREMIUM_WEEK, premiumWeekEnd, SHOP } from '@/lib/economy';
 import { allowedPeriod, buttonLabel, membershipOf, offersOf, openQuests, routinesFull, seasonLocked, termsOf, trialOf, type StorePackage } from '@/lib/premium';
 
 const pack = (packageType: string, priceString: string, days = 0): StorePackage => ({
@@ -62,4 +62,14 @@ test('les disques Premium ont leurs couleurs et ne s’achètent pas en jetons',
     expect(PLATES[id]).toHaveLength(3);
     expect(SHOP.some((x) => x.id === id)).toBe(false);
   }
+});
+
+test('semaines en jetons : sept jours, à la suite si la précédente court encore', () => {
+  const day = 86_400_000;
+  const week = (d: number) => ({ id: String(d), item: PREMIUM_WEEK.id, price: PREMIUM_WEEK.price, at: d * day });
+  expect(premiumWeekEnd([])).toBe(0);
+  expect(premiumWeekEnd([{ ...week(1), item: 'bouclier' }])).toBe(0);
+  expect(premiumWeekEnd([week(10)])).toBe(17 * day);
+  expect(premiumWeekEnd([week(12), week(10)])).toBe(24 * day);
+  expect(premiumWeekEnd([week(10), week(30)])).toBe(37 * day);
 });
