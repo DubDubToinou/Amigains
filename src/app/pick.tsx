@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tr } from '@/i18n';
 import { plural } from '@/lib/format';
 import { addExercises } from '@/store/store';
 import { addToDraft } from '@/store/draft';
@@ -24,7 +25,7 @@ export default function Pick() {
       />
       <View style={{ padding: 16, paddingBottom: bottom + 16, backgroundColor: c.surface }}>
         <Button
-          label={ids.length ? `Ajouter ${plural(ids.length, 'exercice')}` : 'Choisis au moins un exercice'}
+          label={ids.length ? tr('Ajouter {0}', plural(ids.length, 'exercice')) : tr('Choisis au moins un exercice')}
           disabled={!ids.length}
           onPress={() => {
             if (to === 'routine') addToDraft(ids);

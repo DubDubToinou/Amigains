@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { exerciseName } from '@/data/catalog';
+import { tr } from '@/i18n';
 import { duration, kg, plural, volumeLabel } from '@/lib/format';
 import { seasonRecap } from '@/lib/season';
 import { useStore } from '@/store/store';
@@ -28,14 +29,14 @@ export default function SeasonFilm() {
   const r = s && seasonRecap(s, workouts, settings);
 
   const slides: { icon: IconName; small: string; big: string; text: string }[] = !s || !r ? [] : [
-    { icon: 'film', small: `Saison ${seasons.indexOf(s) + 1}`, big: exerciseName(s.exerciseId), text: '12 semaines, une seule idée en tête.' },
-    { icon: 'calendar', small: 'Tu es venu', big: plural(r.sessions, 'fois', 'fois'), text: r.minutes ? `Soit ${duration(r.minutes * 60000)} d’entraînement.` : 'Chaque séance compte.' },
-    { icon: 'exercises', small: 'Tu as soulevé', big: volumeLabel(r.volume), text: r.bestWeek ? `Ta plus grosse semaine : la ${r.bestWeek.week === 1 ? '1re' : `${r.bestWeek.week}e`}, avec ${volumeLabel(r.bestWeek.volume)}.` : 'Et ce n’est qu’un début.' },
-    { icon: 'flame', small: 'Rythme tenu', big: `${r.weeks.filter(Boolean).length} semaines sur 12`, text: 'C’est la régularité qui fait tout le reste.' },
-    { icon: 'trophy', small: 'Records battus', big: String(r.records), text: r.records ? 'Tu t’es dépassé, noir sur blanc.' : 'Ils attendent la prochaine saison.' },
+    { icon: 'film', small: tr('Saison {0}', seasons.indexOf(s) + 1), big: exerciseName(s.exerciseId), text: tr('12 semaines, une seule idée en tête.') },
+    { icon: 'calendar', small: tr('Tu es venu'), big: plural(r.sessions, 'fois', 'fois'), text: r.minutes ? tr('Soit {0} d’entraînement.', duration(r.minutes * 60000)) : tr('Chaque séance compte.') },
+    { icon: 'exercises', small: tr('Tu as soulevé'), big: volumeLabel(r.volume), text: r.bestWeek ? tr('Ta plus grosse semaine : la {0}, avec {1}.', r.bestWeek.week === 1 ? tr('1re') : tr('{0}e', r.bestWeek.week), volumeLabel(r.bestWeek.volume)) : tr('Et ce n’est qu’un début.') },
+    { icon: 'flame', small: tr('Rythme tenu'), big: tr('{0} semaines sur 12', r.weeks.filter(Boolean).length), text: tr('C’est la régularité qui fait tout le reste.') },
+    { icon: 'trophy', small: tr('Records battus'), big: String(r.records), text: r.records ? tr('Tu t’es dépassé, noir sur blanc.') : tr('Ils attendent la prochaine saison.') },
     {
-      icon: 'flag', small: 'Charge maximale estimée', big: kg(Math.round(r.toKg * 2) / 2),
-      text: r.toKg > r.fromKg + 0.5 ? `Tu étais à ${kg(r.fromKg)}. Tu as gagné ${kg(Math.round((r.toKg - r.fromKg) * 2) / 2)}.` : `Tu étais à ${kg(r.fromKg)}. Tenir sa force, c’est déjà progresser.`,
+      icon: 'flag', small: tr('Charge maximale estimée'), big: kg(Math.round(r.toKg * 2) / 2),
+      text: r.toKg > r.fromKg + 0.5 ? tr('Tu étais à {0}. Tu as gagné {1}.', kg(r.fromKg), kg(Math.round((r.toKg - r.fromKg) * 2) / 2)) : tr('Tu étais à {0}. Tenir sa force, c’est déjà progresser.', kg(r.fromKg)),
     },
   ];
   const last = slides.length - 1;
@@ -46,7 +47,7 @@ export default function SeasonFilm() {
     return () => clearTimeout(t);
   }, [at, last, playing]);
 
-  if (!s || !r) return <Page><Empty title="Saison introuvable" text="Elle a peut-être été effacée." /></Page>;
+  if (!s || !r) return <Page><Empty title={tr('Saison introuvable')} text={tr('Elle a peut-être été effacée.')} /></Page>;
   const slide = slides[at];
   const go = (delta: number) => {
     setPlaying(false);
@@ -70,11 +71,11 @@ export default function SeasonFilm() {
           </View>
           <Txt v="strong" c="onGlossMuted">Amigains</Txt>
         </LinearGradient>
-        <Pressable accessibilityRole="button" accessibilityLabel="Écran précédent" onPress={() => go(-1)} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '35%' }} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Écran suivant" onPress={() => go(1)} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '65%' }} />
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Écran précédent')} onPress={() => go(-1)} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '35%' }} />
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Écran suivant')} onPress={() => go(1)} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '65%' }} />
       </View>
       <ShareButtons main view={view} onShare={() => setPlaying(false)} />
-      {at === last ? <Button kind="plain" label="Revoir le film" icon="play" onPress={() => { setAt(0); setPlaying(true); }} /> : null}
+      {at === last ? <Button kind="plain" label={tr('Revoir le film')} icon="play" onPress={() => { setAt(0); setPlaying(true); }} /> : null}
     </Page>
   );
 }

@@ -1,4 +1,5 @@
 import type { Zone } from '@/data/catalog';
+import type { LanguageChoice } from '@/i18n';
 
 export type Objective = 'muscle' | 'force' | 'poids' | 'forme' | 'bienetre';
 
@@ -100,6 +101,8 @@ export type Bonus = { id: string; coins: number; at: number };
 export type Bet = { id: string; amount: number; target: number; at: number; deadline: string };
 
 export type Settings = {
+  /** Langue de l'application, `auto` pour suivre celle du téléphone. */
+  language: LanguageChoice;
   onboarded: boolean;
   objective: Objective;
   weeklyTarget: number;
@@ -145,3 +148,6 @@ export type Photo = { id: string; date: string; pose: Pose; file: string };
 
 /** Mesures du jour lues sur la montre ou le téléphone, jamais envoyées. */
 export type HealthDay = { date: string; steps: number | null; sleepMin: number | null; restingHr: number | null };
+
+/** Photo de profil : `file` sur ce téléphone, `path` en ligne. L'un des deux peut manquer. */
+export type Portrait = { file: string | null; path: string | null };

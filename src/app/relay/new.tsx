@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { OBJECTIVES, PROGRAMS } from '@/data/programs';
+import { savedName, tr } from '@/i18n';
 import { plural } from '@/lib/format';
 import { newId } from '@/lib/id';
 import { createRelay, type RelayItem } from '@/lib/together';
@@ -32,23 +33,23 @@ export default function RelayNew() {
       <WithAccount>
         {() => (
           <>
-            <Info icon="swap" title="Un programme qui passe de main en main" text="Tu le fais, tu laisses un conseil, puis tu le transmets à un ami. Son conseil s’ajoute au tien, et ainsi de suite." />
-            <Field label="Son nom" placeholder="Force en 8 semaines" value={title} onChangeText={setTitle} maxLength={60} />
-            <Txt v="label">Durée</Txt>
-            <Row style={{ flexWrap: 'wrap' }}>{[4, 6, 8, 12].map((n) => <Chip key={n} label={`${n} semaines`} on={n === weeks} onPress={() => setWeeks(n)} />)}</Row>
+            <Info icon="swap" title={tr('Un programme qui passe de main en main')} text={tr('Tu le fais, tu laisses un conseil, puis tu le transmets à un ami. Son conseil s’ajoute au tien, et ainsi de suite.')} />
+            <Field label={tr('Son nom')} placeholder={tr('Force en 8 semaines')} value={title} onChangeText={setTitle} maxLength={60} />
+            <Txt v="label">{tr('Durée')}</Txt>
+            <Row style={{ flexWrap: 'wrap' }}>{[4, 6, 8, 12].map((n) => <Chip key={n} label={tr('{0} semaines', n)} on={n === weeks} onPress={() => setWeeks(n)} />)}</Row>
             <Card>
-              <Txt v="heading">Quel programme ?</Txt>
+              <Txt v="heading">{tr('Quel programme ?')}</Txt>
               {options.map((x) => (
                 <ListRow
-                  key={x.id} title={x.name} subtitle={plural(x.items.length, 'exercice')} onPress={() => setPicked(x.id)}
+                  key={x.id} title={savedName(x.name)} subtitle={plural(x.items.length, 'exercice')} onPress={() => setPicked(x.id)}
                   right={x.id === picked ? <Icon name="check" color={c.accent} /> : <Txt> </Txt>}
                 />
               ))}
             </Card>
             <Button
-              label="Lancer le relais" busy={busy}
+              label={tr('Lancer le relais')} busy={busy}
               onPress={async () => {
-                if (title.trim().length < 3) return notice('Nom trop court', 'Écris au moins 3 caractères.');
+                if (title.trim().length < 3) return notice(tr('Nom trop court'), tr('Écris au moins 3 caractères.'));
                 setBusy(true);
                 await attempt(async () => {
                   const id = await createRelay(title, weeks, options.find((x) => x.id === picked)!.items);

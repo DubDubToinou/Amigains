@@ -6,6 +6,7 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getExercise } from '@/data/catalog';
+import { savedName, tr } from '@/i18n';
 import { clock, dateLabel, dayKey, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
 import { askPermission, syncRestAlert } from '@/lib/notify';
 import { findGhost, GHOSTS, race, type Ghost, type Unit } from '@/lib/ghost';
@@ -69,29 +70,29 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
   const time = ex.mode === 'time';
   const long = time && isEndurance(ex.exerciseId);
   const side = sideMeasure(ex.exerciseId, ex.mode);
-  const name = set.kind === 'warmup' ? 'É' : String(index);
+  const name = set.kind === 'warmup' ? tr('É') : String(index);
 
   const toggle = () => {
     if (running) toggleStopwatch(ex.id, set.id);
     const r = toggleSet(ex.id, set.id);
     if (r.ok) return buzz('set');
     buzz('error');
-    notice(time ? 'Durée manquante' : 'Répétitions manquantes', 'Renseigne la série avant de la valider.');
+    notice(time ? tr('Durée manquante') : tr('Répétitions manquantes'), tr('Renseigne la série avant de la valider.'));
   };
 
   return (
     <Row style={{ gap: 6, borderRadius: 10, backgroundColor: set.done ? c.doneSoft : undefined }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${set.kind === 'warmup' ? 'Échauffement' : `Série ${index}`}. Toucher pour changer le type`}
+        accessibilityLabel={tr('{0}. Toucher pour changer le type', set.kind === 'warmup' ? tr('Échauffement') : tr('Série {0}', index))}
         onPress={() => updateSet(ex.id, set.id, { kind: set.kind === 'warmup' ? 'work' : 'warmup' })}
         style={{ width: 34, height: 46, alignItems: 'center', justifyContent: 'center' }}>
         <Txt v="heading" c={set.kind === 'warmup' ? 'muted' : 'text'}>{name}</Txt>
       </Pressable>
       {side === 'kg' ? (
-        <NumInput label={`Poids série ${index}`} value={set.kg} onChange={(v) => updateSet(ex.id, set.id, { kg: v })} />
+        <NumInput label={tr('Poids série {0}', index)} value={set.kg} onChange={(v) => updateSet(ex.id, set.id, { kg: v })} />
       ) : side ? (
-        <NumInput label={`${side.label} série ${index}`} value={set.setting ?? null} onChange={(v) => updateSet(ex.id, set.id, { setting: v })} />
+        <NumInput label={tr('{0} série {1}', side.label, index)} value={set.setting ?? null} onChange={(v) => updateSet(ex.id, set.id, { setting: v })} />
       ) : null}
       {time ? (
         running ? (
@@ -100,25 +101,25 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
           </View>
         ) : (
           <NumInput
-            integer={!long} minutes={long} label={`${long ? 'Minutes' : 'Secondes'} série ${index}`} value={set.seconds}
+            integer={!long} minutes={long} label={tr('{0} série {1}', long ? tr('Minutes') : tr('Secondes'), index)} value={set.seconds}
             onChange={(v) => updateSet(ex.id, set.id, { seconds: v })}
           />
         )
       ) : (
         <NumInput
-          integer label={`Répétitions série ${index}`} value={set.reps}
+          integer label={tr('Répétitions série {0}', index)} value={set.reps}
           onChange={(v) => updateSet(ex.id, set.id, { reps: v })}
         />
       )}
       {time ? (
         <IconButton
           icon={running ? 'stop' : 'play'} color={c.text}
-          label={running ? 'Arrêter le chronomètre' : 'Lancer le chronomètre'}
+          label={running ? tr('Arrêter le chronomètre') : tr('Lancer le chronomètre')}
           onPress={() => toggleStopwatch(ex.id, set.id)}
         />
       ) : null}
       <Pressable
-        accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel={`Valider la série ${index}`}
+        accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel={tr('Valider la série {0}', index)}
         onPress={toggle}
         style={{
           width: 48, height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
@@ -126,7 +127,7 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
         }}>
         <Icon name="check" size={22} color={set.done ? c.onAccent : c.muted} />
       </Pressable>
-      <IconButton icon="close" size={16} label={`Supprimer la série ${index}`} onPress={() => removeSet(ex.id, set.id)} />
+      <IconButton icon="close" size={16} label={tr('Supprimer la série {0}', index)} onPress={() => removeSet(ex.id, set.id)} />
     </Row>
   );
 }
@@ -146,19 +147,19 @@ function GhostPanel({ ex, ghost }: { ex: WorkoutExercise; ghost: Ghost }) {
   return (
     <View style={{ gap: 8, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
       <Txt v="strong">
-        {!done.length ? `Ton fantôme du ${dateLabel(ghost.at)}`
-          : r.lead > 0 ? `Tu as ${amount(r.lead, r.unit)} d’avance`
-          : r.lead < 0 ? `Il a ${amount(-r.lead, r.unit)} d’avance` : 'Vous êtes à égalité'}
+        {!done.length ? tr('Ton fantôme du {0}', dateLabel(ghost.at))
+          : r.lead > 0 ? tr('Tu as {0} d’avance', amount(r.lead, r.unit))
+          : r.lead < 0 ? tr('Il a {0} d’avance', amount(-r.lead, r.unit)) : tr('Vous êtes à égalité')}
       </Txt>
-      <Meter ratio={r.mine / top} color={c.goldFill} label="Toi aujourd’hui" />
-      <Meter ratio={r.ghost / top} color={c.bar} label="Ton fantôme" />
+      <Meter ratio={r.mine / top} color={c.goldFill} label={tr('Toi aujourd’hui')} />
+      <Meter ratio={r.ghost / top} color={c.bar} label={tr('Ton fantôme')} />
       <Row style={{ justifyContent: 'space-between' }}>
-        <Txt v="small">Toi : {amount(r.mine, r.unit)}</Txt>
-        <Txt v="small" c="muted">Fantôme : {amount(r.ghost, r.unit)}</Txt>
+        <Txt v="small">{tr('Toi : {0}', amount(r.mine, r.unit))}</Txt>
+        <Txt v="small" c="muted">{tr('Fantôme : {0}', amount(r.ghost, r.unit))}</Txt>
       </Row>
       <Txt v="small" c="muted">
-        {theirs ? `Sa série ${done.length + 1} : ${show(theirs)}. ` : done.length ? `Il a fini à ${amount(r.ghostTotal, r.unit)}. ` : ''}
-        {next && r.need ? `Il te faut ${r.unit === 'seconds' ? clock(r.need) : plural(r.need, 'répétition')}${r.unit === 'kg' && next.kg ? ` à ${kg(next.kg)}` : ''} pour passer devant.` : ''}
+        {theirs ? tr('Sa série {0} : {1}. ', done.length + 1, show(theirs)) : done.length ? tr('Il a fini à {0}. ', amount(r.ghostTotal, r.unit)) : ''}
+        {next && r.need ? tr('Il te faut {0}{1} pour passer devant.', r.unit === 'seconds' ? clock(r.need) : plural(r.need, 'répétition'), r.unit === 'kg' && next.kg ? tr(' à {0}', kg(next.kg)) : '') : ''}
       </Txt>
     </View>
   );
@@ -184,50 +185,50 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
     <Card>
       <Row>
         <Pressable
-          accessibilityRole="link" accessibilityHint="Ouvre les explications"
+          accessibilityRole="link" accessibilityHint={tr('Ouvre les explications')}
           style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
           onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: ex.exerciseId } })}>
           <ExerciseThumb exercise={info} />
           <View style={{ flex: 1 }}>
-            <Txt v="heading">{info?.name ?? 'Exercice'}</Txt>
+            <Txt v="heading">{info?.name ?? tr('Exercice')}</Txt>
             <Txt v="small" c="muted">
               {prev
-                ? `Dernière fois : ${prev
+                ? tr('Dernière fois : {0}', prev
                     .map((x) =>
                       x.seconds !== null && ex.mode === 'time'
                         ? setText(ex.exerciseId, 'time', x)
                         : x.kg ? `${num(x.kg)} × ${x.reps}` : String(x.reps ?? '–'))
-                    .join(long ? ' ; ' : ', ')}`
-                : 'Première fois'}
+                    .join(long ? ' ; ' : ', '))
+                : tr('Première fois')}
             </Txt>
           </View>
         </Pressable>
-        <IconButton icon="more" label="Options de l’exercice" onPress={() => setOpen(!open)} />
+        <IconButton icon="more" label={tr('Options de l’exercice')} onPress={() => setOpen(!open)} />
       </Row>
 
       {open ? (
         <View style={{ gap: 8, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
           <Row style={{ justifyContent: 'space-between' }}>
-            <Txt>Repos : {ex.restSec ? clock(ex.restSec) : 'aucun'}</Txt>
+            <Txt>{tr('Repos : {0}', ex.restSec ? clock(ex.restSec) : tr('aucun'))}</Txt>
             <Row style={{ gap: 6 }}>
-              <Button kind="plain" label="−15 s" style={{ minHeight: 42, paddingVertical: 6 }} onPress={() => setRestSec(ex.id, ex.restSec - 15)} />
-              <Button kind="plain" label="+15 s" style={{ minHeight: 42, paddingVertical: 6 }} onPress={() => setRestSec(ex.id, ex.restSec + 15)} />
+              <Button kind="plain" label={tr('−15 s')} style={{ minHeight: 42, paddingVertical: 6 }} onPress={() => setRestSec(ex.id, ex.restSec - 15)} />
+              <Button kind="plain" label={tr('+15 s')} style={{ minHeight: 42, paddingVertical: 6 }} onPress={() => setRestSec(ex.id, ex.restSec + 15)} />
             </Row>
           </Row>
           <Row style={{ flexWrap: 'wrap' }}>
-            {first ? null : <IconButton icon="up" label="Monter l’exercice" onPress={() => moveExercise(ex.id, -1)} />}
-            {last ? null : <IconButton icon="down" label="Descendre l’exercice" onPress={() => moveExercise(ex.id, 1)} />}
+            {first ? null : <IconButton icon="up" label={tr('Monter l’exercice')} onPress={() => moveExercise(ex.id, -1)} />}
+            {last ? null : <IconButton icon="down" label={tr('Descendre l’exercice')} onPress={() => moveExercise(ex.id, 1)} />}
             {long ? null : (
               <Button
                 kind="plain" style={{ minHeight: 42, paddingVertical: 6 }}
-                label={ex.mode === 'reps' ? 'Mesurer en temps' : 'Compter en répétitions'} onPress={() => toggleMode(ex.id)}
+                label={ex.mode === 'reps' ? tr('Mesurer en temps') : tr('Compter en répétitions')} onPress={() => toggleMode(ex.id)}
               />
             )}
             <Button
-              kind="danger" icon="trash" label="Retirer" style={{ minHeight: 42, paddingVertical: 6 }}
+              kind="danger" icon="trash" label={tr('Retirer')} style={{ minHeight: 42, paddingVertical: 6 }}
               onPress={async () => {
                 const done = ex.sets.some((x) => x.done);
-                if (!done || (await confirm('Retirer cet exercice ?', 'Ses séries validées seront perdues.', 'Retirer')))
+                if (!done || (await confirm(tr('Retirer cet exercice ?'), tr('Ses séries validées seront perdues.'), tr('Retirer'))))
                   removeExercise(ex.id);
               }}
             />
@@ -237,21 +238,21 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
 
       {ghost ? <GhostPanel ex={ex} ghost={ghost} /> : null}
       {pick && !ghost ? (
-        <Txt v="small" c="muted">{pick === 'avant' ? 'Pas encore de séance assez ancienne pour cet exercice.' : 'Pas encore de fantôme pour cet exercice.'}</Txt>
+        <Txt v="small" c="muted">{pick === 'avant' ? tr('Pas encore de séance assez ancienne pour cet exercice.') : tr('Pas encore de fantôme pour cet exercice.')}</Txt>
       ) : null}
 
       {barbell ? <BarLoad totalKg={barbell} barKg={barKg} /> : null}
 
       <Row style={{ gap: 6 }}>
-        <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>N°</Txt>
+        <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>{tr('N°')}</Txt>
         {side ? <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{side === 'kg' ? 'kg' : side.label}</Txt> : null}
-        <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'reps' ? 'Répétitions' : long ? 'Minutes' : 'Secondes'}</Txt>
+        <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'reps' ? tr('Répétitions') : long ? tr('Minutes') : tr('Secondes')}</Txt>
         <View style={{ width: ex.mode === 'time' ? 140 : 94 }} />
       </Row>
       {ex.sets.map((x) => (
         <SetRow key={x.id} ex={ex} set={x} index={x.kind === 'work' ? ++n : n} />
       ))}
-      <Button kind="plain" icon="plus" label="Ajouter une série" onPress={() => addSet(ex.id)} />
+      <Button kind="plain" icon="plus" label={tr('Ajouter une série')} onPress={() => addSet(ex.id)} />
     </Card>
   );
 }
@@ -274,16 +275,16 @@ function RestBar() {
   return (
     <View style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line, paddingBottom: bottom }}>
       <View style={{ padding: 14, gap: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
-        <Meter ratio={left / rest.totalSec} color={c.accent} label="Repos restant" />
+        <Meter ratio={left / rest.totalSec} color={c.accent} label={tr('Repos restant')} />
         <Row style={{ justifyContent: 'space-between' }}>
           <View>
-            <Txt v="small" c="muted">Repos</Txt>
+            <Txt v="small" c="muted">{tr('Repos')}</Txt>
             <Txt v="title">{clock(left)}</Txt>
           </View>
           <Row style={{ gap: 6 }}>
             <Button kind="plain" label="−15" onPress={() => adjustRest(-15)} />
             <Button kind="plain" label="+15" onPress={() => adjustRest(15)} />
-            <Button label="Passer" onPress={stopRest} />
+            <Button label={tr('Passer')} onPress={stopRest} />
           </Row>
         </Row>
       </View>
@@ -320,14 +321,14 @@ export default function Session() {
 
   const left = active.exercises.reduce((n, e) => n + e.sets.filter((s) => !s.done).length, 0);
   const finish = async () => {
-    if (!doneSetCount(active)) return notice('Aucune série validée', 'Coche au moins une série avant de terminer.');
-    if (left && !(await confirm('Terminer la séance ?', `${plural(left, 'série non validée', 'séries non validées')} ne seront pas gardées.`, 'Terminer')))
+    if (!doneSetCount(active)) return notice(tr('Aucune série validée'), tr('Coche au moins une série avant de terminer.'));
+    if (left && !(await confirm(tr('Terminer la séance ?'), tr('{0} ne seront pas gardées.', plural(left, 'série non validée', 'séries non validées')), tr('Terminer'))))
       return;
     const id = finishActive();
     if (id) router.replace({ pathname: '/workout/[id]', params: { id, fresh: '1' } });
   };
   const drop = async () => {
-    if (!(await confirm('Abandonner la séance ?', 'Rien ne sera enregistré.', 'Abandonner'))) return;
+    if (!(await confirm(tr('Abandonner la séance ?'), tr('Rien ne sera enregistré.'), tr('Abandonner')))) return;
     discardActive();
     router.dismissTo('/');
   };
@@ -336,7 +337,7 @@ export default function Session() {
     <Page footer={<RestBar />}>
       <Card>
         <TextInput
-          accessibilityLabel="Nom de la séance" value={active.title} onChangeText={renameActive} maxLength={60}
+          accessibilityLabel={tr('Nom de la séance')} value={savedName(active.title)} onChangeText={renameActive} maxLength={60}
           style={{ fontSize: 17, fontFamily: FONT.strong, color: c.text, padding: 0, minHeight: 30 }}
         />
         <Row style={{ justifyContent: 'space-between' }}>
@@ -349,11 +350,11 @@ export default function Session() {
       </Card>
 
       {active.exercises.length && !doneSetCount(active) && !checked && !locked ? (
-        <Button kind="plain" icon="heart" label="Comment tu te sens ? Adapter la séance" onPress={() => router.push('/check')} />
+        <Button kind="plain" icon="heart" label={tr('Comment tu te sens ? Adapter la séance')} onPress={() => router.push('/check')} />
       ) : null}
       {hasPast ? (
         <Card>
-          <Txt v="strong">Séance fantôme : contre toi-même</Txt>
+          <Txt v="strong">{tr('Séance fantôme : contre toi-même')}</Txt>
           <Row style={{ flexWrap: 'wrap' }}>
             {GHOSTS.map((g) => (
               <Chip key={g.value} label={g.label} on={active.ghost === g.value} onPress={() => setGhost(active.ghost === g.value ? null : g.value)} />
@@ -367,15 +368,15 @@ export default function Session() {
           <ExerciseCard key={e.id} ex={e} first={i === 0} last={i === active.exercises.length - 1} />
         ))
       ) : (
-        <Empty title="Par quoi commences-tu ?" text="Choisis un ou plusieurs exercices. Tu pourras en ajouter pendant la séance." />
+        <Empty title={tr('Par quoi commences-tu ?')} text={tr('Choisis un ou plusieurs exercices. Tu pourras en ajouter pendant la séance.')} />
       )}
 
       <Button
-        icon="plus" label="Ajouter des exercices" kind={active.exercises.length ? 'plain' : 'primary'}
+        icon="plus" label={tr('Ajouter des exercices')} kind={active.exercises.length ? 'plain' : 'primary'}
         onPress={() => router.push('/pick')}
       />
-      {active.exercises.length ? <Button label="Terminer la séance" icon="check" onPress={finish} /> : null}
-      <Button kind="danger" label="Abandonner" onPress={drop} />
+      {active.exercises.length ? <Button label={tr('Terminer la séance')} icon="check" onPress={finish} /> : null}
+      <Button kind="danger" label={tr('Abandonner')} onPress={drop} />
     </Page>
   );
 }

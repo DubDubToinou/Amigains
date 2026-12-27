@@ -2,7 +2,7 @@
 
 ## exercises-dataset
 
-Les explications des exercices et leurs métadonnées (`src/data/exercises.json`) viennent de
+Les explications des exercices et leurs métadonnées (`src/data/exercises.json`, `src/data/exercises.en.json`) viennent de
 <https://github.com/hasaneyldrm/exercises-dataset>. Les images et GIF de ce dépôt appartiennent à Gym visual,
 sont exclus de cette licence et **ne sont pas repris** ici.
 

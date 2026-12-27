@@ -2,6 +2,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, View } from 'react-native';
 
+import { localized, tr } from '@/i18n';
 import { dayKey, dayLabel } from '@/lib/format';
 import { buttonLabel, termsOf, usePremium, type Offer, type OfferKind } from '@/lib/premium';
 import { fetchOffers, purchase, restore } from '@/lib/purchases';
@@ -15,25 +16,25 @@ import { useColors } from '@/ui/theme';
 const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : undefined;
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 
-const PERKS: { icon: IconName; title: string; text: string }[] = [
+const PERKS: { icon: IconName; title: string; text: string }[] = localized([
   { icon: 'heart', title: 'Mon quotidien', text: 'Bilan du matin, repas, compléments, météo du corps, repos, soirée et montre.' },
   { icon: 'plus', title: 'Programmes illimités', text: 'Crée tous ceux que tu veux, au lieu de trois.' },
   { icon: 'bulb', title: 'Ce qui te réussit', text: 'Sommeil, horaires, repos : les liens avec ta force, dès 15 séances.' },
   { icon: 'stats', title: 'Tes stats sur un an et plus', text: 'Tes totaux, tes zones et tes exercices depuis le premier jour.' },
   { icon: 'flag', title: 'Des saisons sans limite', text: 'La première est offerte. Enchaîne les suivantes, 12 semaines à la fois.' },
   { icon: 'exercises', title: 'Deux jeux de disques exclusifs', text: 'Émeraude et aurore, pour ta barre de la semaine.' },
-];
-const NAMES: Record<OfferKind, string> = { ANNUAL: 'Un an', MONTHLY: 'Un mois', LIFETIME: 'À vie' };
+], ['title', 'text']);
+const NAMES: Record<OfferKind, string> = localized({ ANNUAL: 'Un an', MONTHLY: 'Un mois', LIFETIME: 'À vie' });
 
 export default function Premium() {
   const m = usePremium();
-  if (!m.onSale) return <Page><Empty title="Tout est ouvert" text="Amigains Premium n’est pas encore en vente. En attendant, tu profites de tout." /></Page>;
+  if (!m.onSale) return <Page><Empty title={tr('Tout est ouvert')} text={tr('Amigains Premium n’est pas encore en vente. En attendant, tu profites de tout.')} /></Page>;
   return (
     <Page>
       <GlossCard>
         <Icon name="star" size={40} color="#F2C230" />
-        <Txt v="title" c="onGloss">{m.access === 'premium' ? 'Tu es Premium' : 'Amigains Premium'}</Txt>
-        <Txt c="onGlossMuted">{m.access === 'premium' ? 'Merci, c’est toi qui fais vivre Amigains.' : 'Comprends ce qui te fait progresser.'}</Txt>
+        <Txt v="title" c="onGloss">{m.access === 'premium' ? tr('Tu es Premium') : tr('Amigains Premium')}</Txt>
+        <Txt c="onGlossMuted">{m.access === 'premium' ? tr('Merci, c’est toi qui fais vivre Amigains.') : tr('Comprends ce qui te fait progresser.')}</Txt>
       </GlossCard>
       <Perks />
       {m.access === 'premium' ? <Member /> : <><Offers /><PremiumWeek /></>}
@@ -63,14 +64,14 @@ function Member() {
   const end = until ? dayLabel(dayKey(until)) : null;
   return (
     <Card>
-      <Txt v="heading">{!end ? 'À vie' : trial ? 'Essai gratuit en cours' : 'Abonnement en cours'}</Txt>
+      <Txt v="heading">{!end ? tr('À vie') : trial ? tr('Essai gratuit en cours') : tr('Abonnement en cours')}</Txt>
       <Txt c="muted">
-        {!end ? 'Ton achat ne s’arrête jamais.' : renews ? `Prochain paiement : ${end}` : `Arrêté. Tu gardes tout jusqu’à cette date : ${end}`}
+        {!end ? tr('Ton achat ne s’arrête jamais.') : renews ? tr('Prochain paiement : {0}', end) : tr('Arrêté. Tu gardes tout jusqu’à cette date : {0}', end)}
       </Txt>
       {end && manageUrl ? (
         <Button
-          kind="plain" label="Gérer ou arrêter mon abonnement"
-          onPress={() => void Linking.openURL(manageUrl).catch(() => notice('Ouverture impossible', 'Passe par les réglages de ton magasin d’applications.'))}
+          kind="plain" label={tr('Gérer ou arrêter mon abonnement')}
+          onPress={() => void Linking.openURL(manageUrl).catch(() => notice(tr('Ouverture impossible'), tr('Passe par les réglages de ton magasin d’applications.')))}
         />
       ) : null}
     </Card>
@@ -93,18 +94,18 @@ function Offers() {
   const buy = async (o: Offer) => {
     setBusy('buy');
     try {
-      if ((await purchase(o)) === 'pending') notice('Paiement en attente', 'Premium s’ouvrira dès que ton magasin d’applications l’aura validé.');
+      if ((await purchase(o)) === 'pending') notice(tr('Paiement en attente'), tr('Premium s’ouvrira dès que ton magasin d’applications l’aura validé.'));
     } catch {
-      notice('Achat impossible', 'Rien n’est confirmé pour l’instant. Vérifie ta connexion puis réessaie.');
+      notice(tr('Achat impossible'), tr('Rien n’est confirmé pour l’instant. Vérifie ta connexion puis réessaie.'));
     }
     setBusy(null);
   };
   const recover = async () => {
     setBusy('restore');
     try {
-      if (!(await restore())) notice('Aucun achat trouvé', 'Vérifie que tu utilises le même compte de magasin que lors de l’achat.');
+      if (!(await restore())) notice(tr('Aucun achat trouvé'), tr('Vérifie que tu utilises le même compte de magasin que lors de l’achat.'));
     } catch {
-      notice('Vérification impossible', 'Vérifie ta connexion puis réessaie.');
+      notice(tr('Vérification impossible'), tr('Vérifie ta connexion puis réessaie.'));
     }
     setBusy(null);
   };
@@ -124,7 +125,7 @@ function Offers() {
                     <View style={{ flex: 1 }}>
                       <Txt v="strong">{NAMES[o.kind]}</Txt>
                       {o.trial || o.perMonth ? (
-                        <Txt v="small" c="muted">{[o.trial && `Essai gratuit de ${o.trial}`, o.perMonth && `${o.perMonth} par mois`].filter(Boolean).join(', ')}</Txt>
+                        <Txt v="small" c="muted">{[o.trial && tr('Essai gratuit de {0}', o.trial), o.perMonth && tr('{0} par mois', o.perMonth)].filter(Boolean).join(', ')}</Txt>
                       ) : null}
                     </View>
                     <Txt v="heading">{o.price}</Txt>
@@ -138,14 +139,14 @@ function Offers() {
           <Txt v="small" c="muted">{termsOf(offer)}</Txt>
         </>
       ) : failed ? (
-        <Empty title="Offres indisponibles" text="Le magasin d’applications ne répond pas. Vérifie ta connexion." action={<Button kind="plain" label="Réessayer" onPress={() => { setFailed(false); load(); }} />} />
+        <Empty title={tr('Offres indisponibles')} text={tr('Le magasin d’applications ne répond pas. Vérifie ta connexion.')} action={<Button kind="plain" label={tr('Réessayer')} onPress={() => { setFailed(false); load(); }} />} />
       ) : <Loading />}
-      <Button kind="plain" label="Retrouver mon achat" busy={busy === 'restore'} disabled={!!busy} onPress={recover} />
+      <Button kind="plain" label={tr('Retrouver mon achat')} busy={busy === 'restore'} disabled={!!busy} onPress={recover} />
       <Txt v="small" c="muted" style={{ textAlign: 'center' }}>
-        Le suivi des séances, les exercices, les amis, l’export et tout ton historique restent gratuits. Premium ne donne ni XP, ni avantage au classement.
+        {tr('Le suivi des séances, les exercices, les amis, l’export et tout ton historique restent gratuits. Premium ne donne ni XP, ni avantage au classement.')}
       </Txt>
       <Row style={{ justifyContent: 'center', gap: 24 }}>
-        {[['Conditions', TERMS_URL], ['Confidentialité', PRIVACY_URL]].map(([label, url]) => (url ? (
+        {[[tr('Conditions'), TERMS_URL], [tr('Confidentialité'), PRIVACY_URL]].map(([label, url]) => (url ? (
           <Pressable key={label} accessibilityRole="link" hitSlop={12} onPress={() => void WebBrowser.openBrowserAsync(url)}>
             <Txt v="small" c="accent">{label}</Txt>
           </Pressable>

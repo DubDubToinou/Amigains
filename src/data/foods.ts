@@ -1,3 +1,5 @@
+import { localized } from '@/i18n';
+
 /**
  * Aliments courants, pour 100 g : protéines (g) et énergie (kcal).
  * Source : USDA FoodData Central, SR Legacy (domaine public). `portion` est une part habituelle en grammes.
@@ -6,7 +8,7 @@ export type Food = { name: string; protein: number; kcal: number; portion: numbe
 
 const f = (name: string, protein: number, kcal: number, portion: number, unit: string): Food => ({ name, protein, kcal, portion, unit });
 
-export const FOODS: Food[] = [
+export const FOODS: Food[] = localized([
   f('Blanc de poulet cuit', 31, 165, 120, 'un blanc'),
   f('Rôti de dinde', 22.2, 126, 100, 'trois tranches'),
   f('Steak haché 5 %', 25.8, 164, 125, 'un steak'),
@@ -70,4 +72,4 @@ export const FOODS: Food[] = [
   f('Chocolat noir 70 %', 7.8, 598, 20, 'deux carrés'),
   f('Pizza au fromage', 11.7, 280, 300, 'une pizza'),
   f('Whey en poudre', 78.1, 352, 30, 'une dose'),
-];
+], ['unit']);

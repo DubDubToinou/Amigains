@@ -1,43 +1,55 @@
 import { router, Stack } from 'expo-router';
 
+import { LANGUAGES, savedName, tr, type LanguageChoice } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dateLabel, duration, plural } from '@/lib/format';
-import { useStore } from '@/store/store';
+import { updateSettings, useStore } from '@/store/store';
 import { Wallet } from '@/ui/game';
 import { useProgress } from '@/ui/hooks';
-import { Button, Card, IconButton, ListRow, Page, Txt } from '@/ui/kit';
+import { Button, Card, Chip, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { MyFace } from '@/ui/my-face';
 
 export default function ProfileScreen() {
   const p = useProgress();
   const workouts = useStore((s) => s.workouts);
   const { session } = useAuth();
+  const language = useStore((s) => s.settings.language);
   return (
     <Page>
       <Stack.Screen
-        options={{ headerRight: () => <IconButton icon="settings" label="Réglages" onPress={() => router.push('/settings')} /> }}
+        options={{ headerRight: () => <IconButton icon="settings" label={tr('Réglages')} onPress={() => router.push('/settings')} /> }}
       />
+      <MyFace />
       <Card>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
         <Button
-          kind="plain" icon="medal" label={`Récompenses et badges (${p.badges.filter((b) => b.done).length})`}
+          kind="plain" icon="medal" label={tr('Récompenses et badges ({0})', p.badges.filter((b) => b.done).length)}
           onPress={() => router.push('/rewards')}
         />
       </Card>
       <Card>
-        <Txt v="heading">Dernières séances</Txt>
+        <Txt v="heading">{tr('Dernières séances')}</Txt>
         {workouts.slice(0, 3).map((w) => (
           <ListRow
-            key={w.id} title={w.title} subtitle={`${dateLabel(w.startedAt)}, ${duration(w.endedAt - w.startedAt)}`}
+            key={w.id} title={savedName(w.title)} subtitle={`${dateLabel(w.startedAt)}, ${duration(w.endedAt - w.startedAt)}`}
             onPress={() => router.push({ pathname: '/workout/[id]', params: { id: w.id } })}
           />
         ))}
-        {workouts.length ? null : <Txt c="muted">Tes séances terminées apparaîtront ici.</Txt>}
+        {workouts.length ? null : <Txt c="muted">{tr('Tes séances terminées apparaîtront ici.')}</Txt>}
         {workouts.length > 3 ? (
-          <Button kind="plain" label={`Voir ${plural(workouts.length, 'séance')}`} onPress={() => router.push('/history')} />
+          <Button kind="plain" label={tr('Voir {0}', plural(workouts.length, 'séance'))} onPress={() => router.push('/history')} />
         ) : null}
       </Card>
+      <Card>
+        <Txt v="heading">{tr('Langue')}</Txt>
+        <Row style={{ flexWrap: 'wrap' }}>
+          {(['auto', ...Object.keys(LANGUAGES)] as LanguageChoice[]).map((x) => (
+            <Chip key={x} label={x === 'auto' ? tr('Celle du téléphone') : LANGUAGES[x]} on={x === language} onPress={() => updateSettings({ language: x })} />
+          ))}
+        </Row>
+      </Card>
       <Button
-        kind="plain" icon="profile" label={session ? 'Mon profil public' : 'Se connecter'}
+        kind="plain" icon="profile" label={session ? tr('Mon profil public') : tr('Se connecter')}
         onPress={() => (session ? router.push({ pathname: '/user/[id]', params: { id: session.user.id } }) : router.push('/sign-in'))}
       />
     </Page>

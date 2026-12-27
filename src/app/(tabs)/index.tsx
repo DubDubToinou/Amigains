@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { OBJECTIVES, PROGRAMS } from '@/data/programs';
+import { savedName, tr } from '@/i18n';
 import { MODE_NOTE } from '@/lib/daily';
 import { dayKey, daysBetween, num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
@@ -19,11 +20,11 @@ import { begin } from '@/ui/begin';
 import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
 import { useDayPlan, useNow, useProgress } from '@/ui/hooks';
-import { Button, Card, GlossCard, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { openPremium } from '@/ui/premium';
+import { ProfileButton } from '@/ui/social';
 import { useColors } from '@/ui/theme';
 
-const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 
 export default function Home() {
@@ -58,21 +59,21 @@ export default function Home() {
     <Page top>
       <Row style={{ justifyContent: 'space-between' }}>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
-        <IconButton icon="profile" size={28} label="Mon profil" onPress={() => router.push('/profile')} />
+        <ProfileButton />
       </Row>
 
       <GlossCard>
-        <Txt v="title" c="onGloss">Ta semaine</Txt>
+        <Txt v="title" c="onGloss">{tr('Ta semaine')}</Txt>
         <WeekBar onGloss done={p.week.done} target={p.week.target} />
         <Txt v="heading" c="onGloss">
-          {paused ? `En pause, ton streak de ${plural(p.streak, 'semaine')} t’attend` : left > 0
-            ? `Encore ${plural(left, 'séance')} pour ${p.streak ? 'garder ton streak' : 'lancer ton streak'}`
-            : `Semaine chargée, streak de ${plural(p.streak, 'semaine')}`}
+          {paused ? tr('En pause, ton streak de {0} t’attend', plural(p.streak, 'semaine')) : left > 0
+            ? tr('Encore {0} pour {1}', plural(left, 'séance'), p.streak ? tr('garder ton streak') : tr('lancer ton streak'))
+            : tr('Semaine chargée, streak de {0}', plural(p.streak, 'semaine'))}
         </Txt>
         <Row style={{ justifyContent: 'space-between' }}>
-          {DAYS.map((d, i) => (
+          {tr('L M M J V S D').split(' ').map((d, i) => (
             <View
-              key={i} accessible accessibilityLabel={`${DAY_NAMES[i]}, ${days[i] ? 'entraînement fait' : 'pas de séance'}`}
+              key={i} accessible accessibilityLabel={`${DAY_NAMES[i]}, ${days[i] ? tr('entraînement fait') : tr('pas de séance')}`}
               style={{
                 width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: days[i] ? c.goldFill : 'transparent', borderWidth: days[i] ? 0 : 1, borderColor: c.glossLine,
@@ -84,19 +85,19 @@ export default function Home() {
       </GlossCard>
 
       {active ? (
-        <Button label={`Reprendre : ${active.title}`} icon="play" onPress={() => router.push('/session')} />
+        <Button label={tr('Reprendre : {0}', savedName(active.title))} icon="play" onPress={() => router.push('/session')} />
       ) : (
-        <Button label="Démarrer une séance libre" icon="play" onPress={() => begin(startEmpty)} />
+        <Button label={tr('Démarrer une séance libre')} icon="play" onPress={() => begin(startEmpty)} />
       )}
 
       {paused || comeback || season ? (
         <Card style={{ paddingVertical: 8, gap: 4 }}>
-          {paused ? <ListRow title="Pause protégée" subtitle="Toucher pour reprendre" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} /> : null}
+          {paused ? <ListRow title={tr('Pause protégée')} subtitle={tr('Toucher pour reprendre')} left={<Disc icon="pause" />} onPress={() => router.push('/pause')} /> : null}
           {comeback ? (
-            <ListRow title="Content de te revoir" subtitle={`Une séance courte t’attend, avec ${REWARDS.coins.comeback} jetons`} left={<Disc icon="heart" />} onPress={() => router.push('/comeback')} />
+            <ListRow title={tr('Content de te revoir')} subtitle={tr('Une séance courte t’attend, avec {0} jetons', REWARDS.coins.comeback)} left={<Disc icon="heart" />} onPress={() => router.push('/comeback')} />
           ) : null}
           {season ? (
-            <ListRow title="Ma saison" subtitle={week > SEASON_WEEKS ? 'Terminée, ton film est prêt' : `Semaine ${week} sur ${SEASON_WEEKS}`} left={<Disc icon="flag" />} onPress={() => router.push('/season')} />
+            <ListRow title={tr('Ma saison')} subtitle={week > SEASON_WEEKS ? tr('Terminée, ton film est prêt') : tr('Semaine {0} sur {1}', week, SEASON_WEEKS)} left={<Disc icon="flag" />} onPress={() => router.push('/season')} />
           ) : null}
         </Card>
       ) : null}
@@ -104,67 +105,67 @@ export default function Home() {
       {locked ? (
         <Card style={{ paddingVertical: 8 }}>
           <ListRow
-            title="Mon quotidien" subtitle="Bilan du matin, repas, météo du corps, soirée" left={<Disc icon="lock" />}
+            title={tr('Mon quotidien')} subtitle={tr('Bilan du matin, repas, météo du corps, soirée')} left={<Disc icon="lock" />}
             right={<Txt v="label" c="gold">Premium</Txt>} onPress={openPremium}
           />
         </Card>
       ) : <Card>
-        <Txt v="heading">Mon quotidien</Txt>
-        <ListRow title="Mon matin" subtitle="Où tu en es et l’objectif du jour" left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
+        <Txt v="heading">{tr('Mon quotidien')}</Txt>
+        <ListRow title={tr('Mon matin')} subtitle={tr('Où tu en es et l’objectif du jour')} left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
         <ListRow
-          title="Mes repas" left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
-          subtitle={food.proteinGoal ? `${num(eaten)} g de protéines sur ${num(food.proteinGoal)}` : 'Tes protéines, sans prise de tête'}
+          title={tr('Mes repas')} left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
+          subtitle={food.proteinGoal ? tr('{0} g de protéines sur {1}', num(eaten), num(food.proteinGoal)) : tr('Tes protéines, sans prise de tête')}
         />
         <ListRow
-          title="Mes compléments" left={<Disc icon="pill" />} onPress={() => router.push('/supplements')}
-          subtitle={!supplements.length ? 'Tu choisis, je te rappelle' : due.length ? `Encore ${plural(due.length, 'prise')} aujourd’hui` : 'Tout est pris aujourd’hui'}
+          title={tr('Mes compléments')} left={<Disc icon="pill" />} onPress={() => router.push('/supplements')}
+          subtitle={!supplements.length ? tr('Tu choisis, je te rappelle') : due.length ? tr('Encore {0} aujourd’hui', plural(due.length, 'prise')) : tr('Tout est pris aujourd’hui')}
         />
         <ListRow
-          title="Météo du corps" left={<Disc icon="heart" />} onPress={() => router.push('/check')}
-          subtitle={checks.some((x) => x.date === today) ? 'Répondu aujourd’hui' : 'Nuit, énergie, courbatures'}
+          title={tr('Météo du corps')} left={<Disc icon="heart" />} onPress={() => router.push('/check')}
+          subtitle={checks.some((x) => x.date === today) ? tr('Répondu aujourd’hui') : tr('Nuit, énergie, courbatures')}
         />
-        {trained ? null : <ListRow title="Jour de repos" subtitle="Marcher, s’étirer ou dormir compte aussi" left={<Disc icon="walk" />} onPress={() => router.push('/rest-day')} />}
-        <ListRow title="Ma soirée" subtitle="Sept minutes pour bien récupérer" left={<Disc icon="moon" />} onPress={() => router.push('/evening')} />
-        {HEALTH_SOURCE ? <ListRow title="Ma montre" subtitle="Sommeil, pas et cœur, sans rien noter" left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
+        {trained ? null : <ListRow title={tr('Jour de repos')} subtitle={tr('Marcher, s’étirer ou dormir compte aussi')} left={<Disc icon="walk" />} onPress={() => router.push('/rest-day')} />}
+        <ListRow title={tr('Ma soirée')} subtitle={tr('Sept minutes pour bien récupérer')} left={<Disc icon="moon" />} onPress={() => router.push('/evening')} />
+        {HEALTH_SOURCE ? <ListRow title={tr('Ma montre')} subtitle={tr('Sommeil, pas et cœur, sans rien noter')} left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
       </Card>}
 
-      <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={p.quests.filter((q) => q.period === 'day')} />
+      <QuestList title={tr('Défis du jour')} note={MODE_NOTE[plan.mode]} quests={p.quests.filter((q) => q.period === 'day')} />
 
       <Card>
-        <Txt v="heading">Mes programmes</Txt>
+        <Txt v="heading">{tr('Mes programmes')}</Txt>
         {routines.map((r) => (
           <ListRow
-            key={r.id} title={r.name} subtitle={plural(r.exercises.length, 'exercice')}
+            key={r.id} title={savedName(r.name)} subtitle={plural(r.exercises.length, 'exercice')}
             onPress={() => router.push({ pathname: '/routine/[id]', params: { id: r.id } })}
             right={
               <Button
-                kind="plain" label="Lancer" disabled={!r.exercises.length} style={{ minHeight: 40, paddingVertical: 6 }}
+                kind="plain" label={tr('Lancer')} disabled={!r.exercises.length} style={{ minHeight: 40, paddingVertical: 6 }}
                 onPress={() => begin(() => startRoutine(r))}
               />
             }
           />
         ))}
-        {routines.length ? null : <Txt c="muted">Compose ta propre séance et relance-la quand tu veux.</Txt>}
+        {routines.length ? null : <Txt c="muted">{tr('Compose ta propre séance et relance-la quand tu veux.')}</Txt>}
         {routinesFull(routines.length, locked) ? (
           <>
-            <Txt v="small" c="muted">Tu as tes {FREE_ROUTINES} programmes gratuits. Supprimes-en un pour le remplacer, ou passe à l’illimité.</Txt>
-            <Button kind="plain" label="Programmes illimités avec Premium" icon="star" onPress={openPremium} />
+            <Txt v="small" c="muted">{tr('Tu as tes {0} programmes gratuits. Supprimes-en un pour le remplacer, ou passe à l’illimité.', FREE_ROUTINES)}</Txt>
+            <Button kind="plain" label={tr('Programmes illimités avec Premium')} icon="star" onPress={openPremium} />
           </>
         ) : (
           <Button
-            kind="plain" label="Créer un programme" icon="plus"
+            kind="plain" label={tr('Créer un programme')} icon="plus"
             onPress={() => router.push({ pathname: '/routine/[id]', params: { id: newId() } })}
           />
         )}
       </Card>
 
       <Card>
-        <Txt v="heading">Programmes proposés</Txt>
-        <Txt v="small" c="muted">Réglés pour « {OBJECTIVES[objective].label} » : {OBJECTIVES[objective].hint}.</Txt>
+        <Txt v="heading">{tr('Programmes proposés')}</Txt>
+        <Txt v="small" c="muted">{tr('Réglés pour « {0} » : {1}.', OBJECTIVES[objective].label, OBJECTIVES[objective].hint)}</Txt>
         {PROGRAMS.map((prog) => (
           <ListRow
-            key={prog.id} title={prog.name}
-            subtitle={`${prog.description} ${plural(prog.exerciseIds.length, 'exercice')}.`}
+            key={prog.id} title={savedName(prog.name)}
+            subtitle={`${tr(prog.description)} ${plural(prog.exerciseIds.length, 'exercice')}.`}
             onPress={() => begin(() => startProgram(prog))}
           />
         ))}

@@ -1,3 +1,5 @@
+import { localized } from '@/i18n';
+
 /** Une étape se valide toute seule quand une séance le prouve, ou à la main. */
 export type Step = {
   id: string;
@@ -14,7 +16,7 @@ const auto = (id: string, label: string, exerciseIds: string[], need: { reps?: n
 const PULL = ['652', '674', '1429', '1763', '627'];
 
 /** L'ordre compte : la dernière étape est la « première fois ». */
-export const TRACKS: Track[] = [
+export const TRACKS: Track[] = localized([
   {
     id: 'traction', title: 'Ta première traction', hint: 'De la suspension à la vraie, sans aide',
     steps: [
@@ -61,6 +63,6 @@ export const TRACKS: Track[] = [
       auto('dips-4', '8 dips d’affilée', ['251', '814', '2363'], { reps: 8 }),
     ],
   },
-];
+], ['title', 'hint', 'label']);
 export const STEP_COINS = 30;
 export const FIRST_COINS = 200;

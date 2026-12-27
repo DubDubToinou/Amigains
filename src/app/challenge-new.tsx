@@ -1,17 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { localized, tr } from '@/i18n';
 import { createChallenge, type Metric } from '@/lib/community';
 import { dayKey, parseNum } from '@/lib/format';
 import { notice } from '@/ui/dialogs';
 import { Button, Chip, Field, Page, Row, Txt } from '@/ui/kit';
 import { attempt, WithAccount } from '@/ui/social';
 
-const METRICS: { value: Metric; label: string; field: string; placeholder: string }[] = [
+const METRICS: { value: Metric; label: string; field: string; placeholder: string }[] = localized([
   { value: 'sessions', label: 'Séances', field: 'Nombre de séances', placeholder: '12' },
   { value: 'volume', label: 'Volume', field: 'Volume à soulever (kg)', placeholder: '40000' },
   { value: 'minutes', label: 'Temps', field: 'Minutes d’entraînement', placeholder: '600' },
-];
+], ['label', 'field']);
 const DAYS = [7, 14, 30, 90];
 
 export default function ChallengeNew() {
@@ -23,8 +24,8 @@ export default function ChallengeNew() {
   const m = METRICS.find((x) => x.value === metric)!;
   const create = async () => {
     const n = parseNum(target);
-    if (title.trim().length < 3) return notice('Titre trop court', 'Écris au moins 3 caractères.');
-    if (!n) return notice('Cible manquante', 'Indique un nombre supérieur à zéro.');
+    if (title.trim().length < 3) return notice(tr('Titre trop court'), tr('Écris au moins 3 caractères.'));
+    if (!n) return notice(tr('Cible manquante'), tr('Indique un nombre supérieur à zéro.'));
     const now = new Date();
     const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days - 1);
     setBusy(true);
@@ -39,18 +40,18 @@ export default function ChallengeNew() {
       <WithAccount>
         {() => (
           <>
-            <Field label="Titre" placeholder="Janvier en forme" value={title} onChangeText={setTitle} maxLength={60} />
-            <Txt v="label">On compte quoi ?</Txt>
+            <Field label={tr('Titre')} placeholder={tr('Janvier en forme')} value={title} onChangeText={setTitle} maxLength={60} />
+            <Txt v="label">{tr('On compte quoi ?')}</Txt>
             <Row style={{ flexWrap: 'wrap' }}>
               {METRICS.map((x) => <Chip key={x.value} label={x.label} on={x.value === metric} onPress={() => setMetric(x.value)} />)}
             </Row>
             <Field label={m.field} placeholder={m.placeholder} keyboardType="number-pad" value={target} onChangeText={setTarget} maxLength={8} />
-            <Txt v="label">Durée, à partir d’aujourd’hui</Txt>
+            <Txt v="label">{tr('Durée, à partir d’aujourd’hui')}</Txt>
             <Row style={{ flexWrap: 'wrap' }}>
-              {DAYS.map((d) => <Chip key={d} label={`${d} jours`} on={d === days} onPress={() => setDays(d)} />)}
+              {DAYS.map((d) => <Chip key={d} label={tr('{0} jours', d)} on={d === days} onPress={() => setDays(d)} />)}
             </Row>
-            <Button label="Lancer le défi" busy={busy} onPress={create} />
-            <Txt v="small" c="muted">Toute personne connectée peut le rejoindre. Tu y participes d’office.</Txt>
+            <Button label={tr('Lancer le défi')} busy={busy} onPress={create} />
+            <Txt v="small" c="muted">{tr('Toute personne connectée peut le rejoindre. Tu y participes d’office.')}</Txt>
           </>
         )}
       </WithAccount>

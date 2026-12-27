@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable } from 'react-native';
 
 import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
+import { tr } from '@/i18n';
 import { trackStates } from '@/lib/firsts';
 import { plural } from '@/lib/format';
 import { toggleStep, useStore } from '@/store/store';
@@ -27,60 +28,60 @@ export default function Firsts() {
 
   return (
     <Page>
-      <Txt v="title">Premières fois</Txt>
-      <Txt c="muted">Des objectifs qui ne sont pas que des kilos.</Txt>
+      <Txt v="title">{tr('Premières fois')}</Txt>
+      <Txt c="muted">{tr('Des objectifs qui ne sont pas que des kilos.')}</Txt>
       <GlossCard>
         <Txt v="heading" c="onGloss">{track.title}</Txt>
-        <Txt c="onGlossMuted">{finished ? 'C’est fait. Bravo.' : `Encore ${plural(left, 'étape')}. ${track.hint}.`}</Txt>
+        <Txt c="onGlossMuted">{finished ? tr('C’est fait. Bravo.') : tr('Encore {0}. {1}.', plural(left, 'étape'), track.hint)}</Txt>
       </GlossCard>
       <Timeline
         items={track.steps.map((s, i) => ({
           key: s.id, title: s.label,
           state: i < next ? 'done' as const : i === track.steps.length - 1 ? 'final' as const : i === next ? 'now' as const : 'next' as const,
-          text: i < next ? 'Fait' : i === track.steps.length - 1 ? `${FIRST_COINS + STEP_COINS} jetons` : i === next ? `C’est ton étape. ${STEP_COINS} jetons` : 'Se débloque ensuite',
+          text: i < next ? tr('Fait') : i === track.steps.length - 1 ? tr('{0} jetons', FIRST_COINS + STEP_COINS) : i === next ? tr('C’est ton étape. {0} jetons', STEP_COINS) : tr('Se débloque ensuite'),
         }))}
       />
       {step ? (
         <>
           <Button
-            label="J’ai réussi cette étape" icon="check"
+            label={tr('J’ai réussi cette étape')} icon="check"
             onPress={async () => {
-              if (await confirm('Tu l’as vraiment fait ?', `« ${step.label} ». Personne ne vérifie : c’est entre toi et toi.`, 'Oui, réussi')) toggleStep(step.id);
+              if (await confirm(tr('Tu l’as vraiment fait ?'), tr('« {0} ». Personne ne vérifie : c’est entre toi et toi.', step.label), tr('Oui, réussi'))) toggleStep(step.id);
             }}
           />
           {step.exerciseId ? (
             <Button
-              kind="plain" label="Voir l’exercice"
+              kind="plain" label={tr('Voir l’exercice')}
               onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: step.exerciseId! } })}
             />
           ) : null}
           {step.proof?.bodyweight && !weights.length ? (
-            <Txt v="small" c="muted">Ajoute une pesée dans l’onglet Objectifs pour que cette étape se valide toute seule.</Txt>
+            <Txt v="small" c="muted">{tr('Ajoute une pesée dans l’onglet Objectifs pour que cette étape se valide toute seule.')}</Txt>
           ) : null}
         </>
       ) : null}
       {steps.length && steps.some((s) => track.steps.some((x) => x.id === s.id)) ? (
         <Button
-          kind="plain" label="Annuler ma dernière étape cochée"
+          kind="plain" label={tr('Annuler ma dernière étape cochée')}
           onPress={() => toggleStep(steps.filter((s) => track.steps.some((x) => x.id === s.id)).at(-1)!.id)}
         />
       ) : null}
       <Card>
-        <Txt v="heading">Tes autres premières fois</Txt>
+        <Txt v="heading">{tr('Tes autres premières fois')}</Txt>
         {states.filter((t) => t !== current).map((t) => (
           <Pressable
             key={t.track.id} accessibilityRole="button" onPress={() => setPicked(t.track.id)}
             style={({ pressed }) => ({ gap: 8, opacity: pressed ? 0.6 : 1 })}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Txt v="strong" style={{ flex: 1 }}>{t.track.title}</Txt>
-              {t.finished ? <Icon name="medal" size={20} color={c.gold} /> : <Txt v="small" c="muted">{t.next} sur {t.track.steps.length}</Txt>}
+              {t.finished ? <Icon name="medal" size={20} color={c.gold} /> : <Txt v="small" c="muted">{tr('{0} sur {1}', t.next, t.track.steps.length)}</Txt>}
             </Row>
             <Meter ratio={t.next / t.track.steps.length} color={t.finished ? c.goldFill : c.accent} label={t.track.title} />
           </Pressable>
         ))}
       </Card>
 
-        <Info icon="bolt" title="Ça se valide aussi tout seul" text="Quand une séance prouve une étape, elle se coche. Réussir une étape valide celles d’avant." />
+        <Info icon="bolt" title={tr('Ça se valide aussi tout seul')} text={tr('Quand une séance prouve une étape, elle se coche. Réussir une étape valide celles d’avant.')} />
 
     </Page>
   );

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { plural } from '@/lib/format';
+import { tr } from '@/i18n';
+import { percent, plural } from '@/lib/format';
 import { pushRopeProgress, ropeProgress } from '@/lib/rope-goal';
 import {
   climb, createRope, fetchRopes, inviteToRope, joinRope, leaveRope, updateRope, type Rope, type RopeMember,
@@ -32,25 +33,25 @@ function RopeView({ me }: { me: string }) {
   if (mine) return <MyRope rope={mine} me={me} reload={reload} />;
   return (
     <>
-      <Txt v="title">La cordée</Txt>
-      <Txt c="muted">De trois à cinq amis, chacun avec son objectif. Le groupe grimpe selon les progrès de chacun, donc un débutant compte autant qu’un champion.</Txt>
+      <Txt v="title">{tr('La cordée')}</Txt>
+      <Txt c="muted">{tr('De trois à cinq amis, chacun avec son objectif. Le groupe grimpe selon les progrès de chacun, donc un débutant compte autant qu’un champion.')}</Txt>
       {invites.map((r) => (
         <Card key={r.id}>
-          <Txt v="heading">{r.name} t’invite</Txt>
-          <Txt c="muted">Avec {r.members.filter((m) => m.joined).map((m) => m.person.display_name).join(', ')}.</Txt>
-          <GoalForm action="Rejoindre" onDone={async (label, goal) => {
+          <Txt v="heading">{tr('{0} t’invite', r.name)}</Txt>
+          <Txt c="muted">{tr('Avec {0}.', r.members.filter((m) => m.joined).map((m) => m.person.display_name).join(', '))}</Txt>
+          <GoalForm action={tr('Rejoindre')} onDone={async (label, goal) => {
             if (!(await attempt(() => joinRope(r.id, label)))) return;
             setRopeGoal(goal);
             await reload();
           }} />
-          <Button kind="plain" label="Refuser" onPress={async () => { if (await attempt(() => leaveRope(r.id, me))) await reload(); }} />
+          <Button kind="plain" label={tr('Refuser')} onPress={async () => { if (await attempt(() => leaveRope(r.id, me))) await reload(); }} />
         </Card>
       ))}
       <Card>
-        <Txt v="heading">Former une cordée</Txt>
-        <Field label="Son nom" placeholder="La cordée du lundi" value={name} onChangeText={setName} maxLength={40} />
-        <GoalForm action="Créer la cordée" onDone={async (label, goal) => {
-          if (name.trim().length < 2) return notice('Nom manquant', 'Donne un nom à ta cordée.');
+        <Txt v="heading">{tr('Former une cordée')}</Txt>
+        <Field label={tr('Son nom')} placeholder={tr('La cordée du lundi')} value={name} onChangeText={setName} maxLength={40} />
+        <GoalForm action={tr('Créer la cordée')} onDone={async (label, goal) => {
+          if (name.trim().length < 2) return notice(tr('Nom manquant'), tr('Donne un nom à ta cordée.'));
           if (!(await attempt(() => createRope(name, label)))) return;
           setRopeGoal(goal);
           await reload();
@@ -64,17 +65,17 @@ function RopeView({ me }: { me: string }) {
 function GoalForm({ action, onDone }: { action: string; onDone: (label: string, goal: string) => Promise<unknown> }) {
   const goals = useStore((s) => s.goals);
   const target = useStore((s) => s.settings.weeklyTarget);
-  const options = [{ id: 'semaine', label: `${plural(target, 'séance')} par semaine` }, ...goals.map((g) => ({ id: g.id, label: goalText(g).title }))];
+  const options = [{ id: 'semaine', label: tr('{0} par semaine', plural(target, 'séance')) }, ...goals.map((g) => ({ id: g.id, label: goalText(g).title }))];
   const [picked, setPicked] = useState(options[0].id);
   const [label, setLabel] = useState(options[0].label);
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <Txt v="label">Mon objectif dans la cordée</Txt>
+      <Txt v="label">{tr('Mon objectif dans la cordée')}</Txt>
       <Row style={{ flexWrap: 'wrap' }}>
         {options.map((o) => <Chip key={o.id} label={o.label} on={o.id === picked} onPress={() => { setPicked(o.id); setLabel(o.label.slice(0, 60)); }} />)}
       </Row>
-      <Field label="Ce que les autres liront" value={label} onChangeText={setLabel} maxLength={60} hint="Seuls cette phrase et ton pourcentage d’avancée sont envoyés. Ni ton poids, ni tes charges." />
+      <Field label={tr('Ce que les autres liront')} value={label} onChangeText={setLabel} maxLength={60} hint={tr('Seuls cette phrase et ton pourcentage d’avancée sont envoyés. Ni ton poids, ni tes charges.')} />
       <Button label={action} busy={busy} onPress={async () => { setBusy(true); await onDone(label, picked); setBusy(false); }} />
     </>
   );
@@ -97,7 +98,7 @@ function Mountain({ pct }: { pct: number }) {
     if (left <= 0) break;
   }
   return (
-    <View accessible accessibilityLabel={`Montagne, la cordée est à ${pct} % de la montée`}>
+    <View accessible accessibilityLabel={tr('Montagne, la cordée est à {0} % de la montée', pct)}>
       <Svg viewBox="0 0 326 170" style={{ width: '100%', aspectRatio: 326 / 170 }}>
         <Path d="M0 168L70 96L108 122L206 14L326 168Z" fill="#04391F" />
         <Path d="M206 14L182 41L200 50L212 42L232 47Z" fill="#FFFFFF" />
@@ -123,12 +124,12 @@ function MyRope({ rope, me, reload }: { rope: Rope; me: string; reload: () => Pr
   return (
     <>
       <Txt v="title">{rope.name}</Txt>
-      <Txt c="muted">{plural(on.length, 'objectif différent', 'objectifs différents')}, un seul sommet</Txt>
+      <Txt c="muted">{tr('{0}, un seul sommet', plural(on.length, 'objectif différent', 'objectifs différents'))}</Txt>
       <GlossCard>
         <Mountain pct={pct} />
         <Row>
-          <Figure gloss value={`${pct} %`} label="de la montée" />
-          <Figure gloss value={pct >= 100 ? 'Sommet' : camp ? `Camp ${camp}` : 'Départ'} label={pct >= 100 ? 'atteint ensemble' : `prochain palier à ${(camp + 1) * 20} %`} />
+          <Figure gloss value={percent(pct)} label={tr('de la montée')} />
+          <Figure gloss value={pct >= 100 ? tr('Sommet') : camp ? tr('Camp {0}', camp) : tr('Départ')} label={pct >= 100 ? tr('atteint ensemble') : tr('prochain palier à {0} %', (camp + 1) * 20)} />
         </Row>
       </GlossCard>
       <Card>
@@ -137,54 +138,54 @@ function MyRope({ rope, me, reload }: { rope: Rope; me: string; reload: () => Pr
             <Row>
               <Avatar person={m.person} />
               <View style={{ flex: 1 }}>
-                <Txt v="strong">{m.person.id === me ? 'Toi' : m.person.display_name}</Txt>
-                <Txt v="small" c="muted">{m.goal || 'Objectif personnel'}</Txt>
+                <Txt v="strong">{m.person.id === me ? tr('Toi') : m.person.display_name}</Txt>
+                <Txt v="small" c="muted">{m.goal || tr('Objectif personnel')}</Txt>
               </View>
-              <Txt v="heading">{m.progress} %</Txt>
+              <Txt v="heading">{percent(m.progress)}</Txt>
             </Row>
             <Meter ratio={m.progress / 100} color={COLORS[i]} label={m.person.display_name} />
           </View>
         ))}
-        {waiting.length ? <Txt v="small" c="muted">Invitation envoyée : {waiting.map((m) => m.person.display_name).join(', ')}.</Txt> : null}
+        {waiting.length ? <Txt v="small" c="muted">{tr('Invitation envoyée : {0}.', waiting.map((m) => m.person.display_name).join(', '))}</Txt> : null}
       </Card>
-      {on.length < 3 ? <Info icon="community" title="Une cordée, c’est trois personnes ou plus" text="À cinq, elle est complète." /> : null}
+      {on.length < 3 ? <Info icon="community" title={tr('Une cordée, c’est trois personnes ou plus')} text={tr('À cinq, elle est complète.')} /> : null}
       {last ? (
-        <Info icon="heart" title={`Un signe pour ${last.person.display_name} ?`} text="Un mot d’encouragement aide tout le groupe à monter.">
+        <Info icon="heart" title={tr('Un signe pour {0} ?', last.person.display_name)} text={tr('Un mot d’encouragement aide tout le groupe à monter.')}>
           <CheerRow to={last.person.id} name={last.person.display_name} />
         </Info>
       ) : null}
       {rope.members.length < 5 ? (
         inviting ? (
           <FriendPicker
-            me={me} value={null} title="Qui inviter ?" except={rope.members.map((m) => m.person.id)}
+            me={me} value={null} title={tr('Qui inviter ?')} except={rope.members.map((m) => m.person.id)}
             onChange={async (p) => {
               if (!(await attempt(() => inviteToRope(rope.id, p.id)))) return;
               setInviting(false);
               await reload();
             }}
           />
-        ) : <Button icon="plus" label="Inviter un ami" onPress={() => setInviting(true)} />
+        ) : <Button icon="plus" label={tr('Inviter un ami')} onPress={() => setInviting(true)} />
       ) : null}
       {editing || !ropeGoal ? (
         <Card>
-          <GoalForm action="Enregistrer" onDone={async (label, goal) => {
+          <GoalForm action={tr('Enregistrer')} onDone={async (label, goal) => {
             if (!(await attempt(() => updateRope(me, { goal: label.trim(), progress: ropeProgress(goal, getState(), Date.now()) })))) return;
             setRopeGoal(goal);
             setEditing(false);
             await reload();
           }} />
         </Card>
-      ) : <Button kind="plain" label="Changer mon objectif" onPress={() => setEditing(true)} />}
+      ) : <Button kind="plain" label={tr('Changer mon objectif')} onPress={() => setEditing(true)} />}
       <Button
-        kind="danger" label="Quitter la cordée"
+        kind="danger" label={tr('Quitter la cordée')}
         onPress={async () => {
-          if (!(await confirm('Quitter la cordée ?', 'Les autres continuent sans toi. Il faudra une nouvelle invitation pour revenir.', 'Quitter'))) return;
+          if (!(await confirm(tr('Quitter la cordée ?'), tr('Les autres continuent sans toi. Il faudra une nouvelle invitation pour revenir.'), tr('Quitter')))) return;
           if (!(await attempt(() => leaveRope(rope.id, me)))) return;
           setRopeGoal(null);
           await reload();
         }}
       />
-      <Button kind="plain" label="Signaler un nom ou un texte" onPress={() => setMenu(!menu)} />
+      <Button kind="plain" label={tr('Signaler un nom ou un texte')} onPress={() => setMenu(!menu)} />
       {menu ? <SafetyMenu type="rope" id={rope.id} authorId={null} onHidden={reload} /> : null}
     </>
   );

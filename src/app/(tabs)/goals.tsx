@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { dayKey, dayLabel, kg, num, parseNum, plural } from '@/lib/format';
 import { goalProgress } from '@/lib/goals';
 import { trackStates } from '@/lib/firsts';
@@ -38,10 +39,10 @@ export default function Goals() {
 
   return (
     <Page top>
-      <Txt v="title">Objectifs</Txt>
+      <Txt v="title">{tr('Objectifs')}</Txt>
       {paused ? (
         <Card style={{ paddingVertical: 8 }}>
-          <ListRow title="Tes objectifs sont en pause" subtitle="Tes dates et ton streak t’attendent" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
+          <ListRow title={tr('Tes objectifs sont en pause')} subtitle={tr('Tes dates et ton streak t’attendent')} left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
         </Card>
       ) : null}
       {goals.map((g) => {
@@ -50,75 +51,74 @@ export default function Goals() {
         const t = goalText(g);
         return (
           <Pressable
-            key={g.id} accessibilityRole="button" accessibilityHint="Ouvre les étapes de l’objectif"
+            key={g.id} accessibilityRole="button" accessibilityHint={tr('Ouvre les étapes de l’objectif')}
             onPress={() => router.push({ pathname: '/goal/[id]', params: { id: g.id } })}>
             <Card>
               <Row style={{ alignItems: 'flex-start' }}>
                 <View style={{ flex: 1 }}>
                   <Txt v="heading">{t.title}</Txt>
                   <Txt v="small" c={r.late ? 'danger' : 'muted'}>
-                    {r.reached ? 'Objectif atteint' : r.deadline ? `${r.late ? 'Échéance passée le' : 'Avant le'} ${dayLabel(r.deadline)}` : 'Sans date limite'}
+                    {r.reached ? tr('Objectif atteint') : r.deadline ? `${r.late ? tr('Échéance passée le') : tr('Avant le')} ${dayLabel(r.deadline)}` : tr('Sans date limite')}
                   </Txt>
                 </View>
                 <Icon name="next" size={20} color={c.muted} />
               </Row>
               <Meter ratio={r.ratio} color={r.reached ? c.goldFill : c.accent} label={t.title} />
               <Txt v="small" c="muted">
-                Aujourd’hui : {t.value(r.current)}
-                {next && !r.reached && next.value !== g.target ? `. Prochaine étape : ${t.value(next.value)}${next.date && !r.late ? `, le ${dayLabel(next.date)}` : ''}` : ''}
+                {tr('Aujourd’hui : {0}{1}', t.value(r.current), next && !r.reached && next.value !== g.target ? tr('. Prochaine étape : {0}{1}', t.value(next.value), next.date && !r.late ? tr(', le {0}', dayLabel(next.date)) : '') : '')}
               </Txt>
             </Card>
           </Pressable>
         );
       })}
       {goals.length ? null : (
-        <Empty title="Donne-toi un cap" text="Un poids à soulever, un nombre de séances, un volume ou un poids de corps : la progression se met à jour toute seule." />
+        <Empty title={tr('Donne-toi un cap')} text={tr('Un poids à soulever, un nombre de séances, un volume ou un poids de corps : la progression se met à jour toute seule.')} />
       )}
-      <Button icon="plus" label="Ajouter un objectif" onPress={() => router.push('/goal-new')} />
+      <Button icon="plus" label={tr('Ajouter un objectif')} onPress={() => router.push('/goal-new')} />
 
       <Card>
         <ListRow
-          title="Ma saison" left={<Disc icon="flag" />} onPress={() => router.push('/season')}
-          subtitle={season ? (week > SEASON_WEEKS ? 'Terminée, ton film est prêt' : `Semaine ${week} sur ${SEASON_WEEKS}`) : '12 semaines, un seul grand objectif'}
+          title={tr('Ma saison')} left={<Disc icon="flag" />} onPress={() => router.push('/season')}
+          subtitle={season ? (week > SEASON_WEEKS ? tr('Terminée, ton film est prêt') : tr('Semaine {0} sur {1}', week, SEASON_WEEKS)) : tr('12 semaines, un seul grand objectif')}
         />
         <ListRow
-          title="Mes premières fois" left={<Disc icon="medal" />} onPress={() => router.push('/firsts')}
-          subtitle={`${plural(firsts.reduce((n, x) => n + x.next, 0), 'étape franchie', 'étapes franchies')} sur ${firsts.reduce((n, x) => n + x.track.steps.length, 0)}`}
+          title={tr('Mes premières fois')} left={<Disc icon="medal" />} onPress={() => router.push('/firsts')}
+          subtitle={tr('{0} sur {1}', plural(firsts.reduce((n, x) => n + x.next, 0), 'étape franchie', 'étapes franchies'), firsts.reduce((n, x) => n + x.track.steps.length, 0))}
         />
         {paused ? null : (
-          <ListRow title="Faire une pause protégée" subtitle="Vacances, blessure, examens" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
+          <ListRow title={tr('Faire une pause protégée')} subtitle={tr('Vacances, blessure, examens')} left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
         )}
       </Card>
 
-      <QuestList title="Quêtes de la semaine" quests={p.quests.filter((q) => q.period === 'week')} />
-      <QuestList title="Défi du mois" quests={p.quests.filter((q) => q.period === 'month')} />
+      <QuestList title={tr('Quêtes de la semaine')} quests={p.quests.filter((q) => q.period === 'week')} />
+      <QuestList title={tr('Défi du mois')} quests={p.quests.filter((q) => q.period === 'month')} />
 
       <Card>
         {recent.length > 1 ? (
           <Bars
-            title="Poids de corps"
+            title={tr('Poids de corps')}
             dots
             data={recent.map((w) => ({
-              key: w.date, value: w.kg - low, label: dayLabel(w.date), detail: `${dayLabel(w.date)} : ${kg(w.kg)}`,
+              key: w.date, value: w.kg - low, label: dayLabel(w.date), detail: tr('{0} : {1}', dayLabel(w.date), kg(w.kg)),
             }))}
           />
         ) : (
           <>
-            <Txt v="heading">Poids de corps</Txt>
-            {recent[0] ? <Txt c="muted">{dayLabel(recent[0].date)} : {kg(recent[0].kg)}</Txt> : null}
+            <Txt v="heading">{tr('Poids de corps')}</Txt>
+            {recent[0] ? <Txt c="muted">{tr('{0} : {1}', dayLabel(recent[0].date), kg(recent[0].kg))}</Txt> : null}
           </>
         )}
-        <Field label="Ma pesée du jour (kg)" keyboardType="decimal-pad" placeholder="72,5" value={text} onChangeText={setText} maxLength={6} />
+        <Field label={tr('Ma pesée du jour (kg)')} keyboardType="decimal-pad" placeholder={num(72.5)} value={text} onChangeText={setText} maxLength={6} />
         <Button
-          kind="plain" label="Enregistrer la pesée"
+          kind="plain" label={tr('Enregistrer la pesée')}
           onPress={() => {
             const n = parseNum(text);
-            if (!n || n < 25 || n > 400) return notice('Poids non reconnu', `Saisis un nombre entre 25 et ${num(400)}.`);
+            if (!n || n < 25 || n > 400) return notice(tr('Poids non reconnu'), tr('Saisis un nombre entre 25 et {0}.', num(400)));
             logWeight(n);
             setText('');
           }}
         />
-        <Txt v="small" c="muted">Tes pesées restent sur ce téléphone.</Txt>
+        <Txt v="small" c="muted">{tr('Tes pesées restent sur ce téléphone.')}</Txt>
       </Card>
     </Page>
   );

@@ -1,16 +1,17 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { localized } from '@/i18n';
 import { Icon, type IconName } from '@/ui/icons';
 import { FONT, useColors } from '@/ui/theme';
 
-const TABS: { name: string; title: string; icon: IconName }[] = [
+const TABS: { name: string; title: string; icon: IconName }[] = localized([
   { name: 'index', title: 'Accueil', icon: 'home' },
   { name: 'exercises', title: 'Exercices', icon: 'exercises' },
   { name: 'stats', title: 'Stats', icon: 'stats' },
   { name: 'goals', title: 'Objectifs', icon: 'goals' },
   { name: 'community', title: 'Communauté', icon: 'community' },
-];
+], ['title']);
 
 export default function TabsLayout() {
   const c = useColors();
