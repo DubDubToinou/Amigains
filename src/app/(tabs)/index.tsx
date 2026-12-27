@@ -98,6 +98,7 @@ export default function Home() {
 
       <Card>
         <Txt v="heading">Mon quotidien</Txt>
+        <ListRow title="Mon matin" subtitle="Où tu en es et l’objectif du jour" left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
         <ListRow
           title="Mes repas" left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
           subtitle={food.proteinGoal ? `${num(eaten)} g de protéines sur ${num(food.proteinGoal)}` : 'Tes protéines, sans prise de tête'}
