@@ -1143,14 +1143,23 @@ export const EN: Record<string, string> = {
   'Confidentialité': 'Privacy',
 
   // app/profile-edit.tsx
-  'Identifiant non valide': 'Invalid username',
+  'Nom d’utilisateur non valide': 'Invalid username',
   'Utilise 3 à 24 lettres sans accent, chiffres ou tirets bas.': 'Use 3 to 24 lowercase letters without accents, digits or underscores.',
   'Indique le nom à afficher.': 'Enter the name to display.',
   'Compte Instagram non valide': 'Invalid Instagram account',
   'Indique seulement ton nom d’utilisateur, sans le lien.': 'Enter only your username, without the link.',
   'Nom affiché': 'Display name',
-  'Identifiant': 'Username',
-  'Tes amis te retrouvent avec cet identifiant.': 'Your friends find you with this username.',
+  'Nom d’utilisateur': 'Username',
+  'Tes amis te voient et te retrouvent avec @{0}.': 'Your friends see and find you as @{0}.',
+
+  // ui/my-name.tsx
+  'Choisis ton nom d’utilisateur': 'Choose your username',
+  'Pour l’instant, les autres te voient sous le nom @{0}.': 'For now, others see you as @{0}.',
+  'Choisir mon nom': 'Choose my name',
+  'Modifier mon nom': 'Change my name',
+
+  // lib/community.ts, nom déjà pris
+  'Ce nom d’utilisateur est déjà pris. Choisis-en un autre.': 'That username is already taken. Choose another one.',
   'Présentation': 'About you',
   'Compte Instagram (facultatif)': 'Instagram account (optional)',
 
