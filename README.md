@@ -85,8 +85,9 @@ Les règles sont dans `src/lib/premium.ts`.
 
 Pour ouvrir la vente :
 
-1. Dans App Store Connect et Google Play Console, signe les contrats de vente, puis crée un abonnement annuel (avec 7 jours
-   d'essai), un abonnement mensuel et un achat unique « à vie ». Les prix se règlent là, jamais dans le code.
+1. Dans App Store Connect et Google Play Console, signe les contrats de vente, puis crée un abonnement annuel à 29,99 €
+   (avec 7 jours d'essai), un abonnement mensuel à 2,99 € et un achat unique « à vie » à 49,99 €. Les prix se règlent là,
+   jamais dans le code.
 2. Dans RevenueCat, crée le droit d'accès `premium`, rattache-lui les trois produits, puis crée une offre par défaut avec les
    formules **Annual**, **Monthly** et **Lifetime**.
 3. Renseigne `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` et `EXPO_PUBLIC_PRIVACY_URL`, en local et
