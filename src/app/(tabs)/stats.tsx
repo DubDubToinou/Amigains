@@ -5,15 +5,17 @@ import { Pressable, View } from 'react-native';
 import { exerciseName, ZONES, type Zone } from '@/data/catalog';
 import { ago, dateLabel, duration, num, plural, volumeLabel } from '@/lib/format';
 import { findPlateaus } from '@/lib/plateau';
-import { byZone, calendar, missingZones, PERIODS, split, topExercises, totals, type Period } from '@/lib/stats';
+import { allowedPeriod, usePremium } from '@/lib/premium';
+import { byZone, calendar, missingZones, split, topExercises, totals, type Period } from '@/lib/stats';
 import { weeklyVolume } from '@/lib/workout';
 import { useStore } from '@/store/store';
 import { Disc } from '@/ui/blocks';
 import { BodyMap, Scale } from '@/ui/body';
 import { Bars } from '@/ui/charts';
 import { useNow, useProgress } from '@/ui/hooks';
-import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Row, Segmented, Txt } from '@/ui/kit';
+import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { bestLabel } from '@/ui/labels';
+import { PeriodPicker } from '@/ui/premium';
 import { heatColor, useColors } from '@/ui/theme';
 
 /** Écart avec la période précédente, en toutes lettres plutôt qu'en couleur. */
@@ -32,7 +34,9 @@ export default function Stats() {
   const now = useNow(60000);
   const p = useProgress();
   const workouts = useStore((s) => s.workouts);
-  const [period, setPeriod] = useState<Period>('month');
+  const [picked, setPeriod] = useState<Period>('month');
+  const { locked } = usePremium();
+  const period = allowedPeriod(picked, locked);
 
   const { t, before, zones, missing, top } = useMemo(() => {
     const { current, previous } = split(workouts, period, now);
@@ -72,7 +76,7 @@ export default function Stats() {
   return (
     <Page top>
       <Txt v="title">Statistiques</Txt>
-      <Segmented<Period> options={PERIODS} value={period} onChange={setPeriod} />
+      <PeriodPicker value={period} onChange={setPeriod} />
 
       <GlossCard>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>

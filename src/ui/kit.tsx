@@ -136,16 +136,19 @@ export function Chip({ label, on, onPress }: { label: string; on: boolean; onPre
 
 export function Segmented<T extends string>({
   options, value, onChange,
-}: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+}: { options: { value: T; label: string; locked?: boolean }[]; value: T; onChange: (v: T) => void }) {
   const c = useColors();
   return (
     <View style={[s.segmented, { backgroundColor: c.line }]}>
       {options.map((o) => (
         <Pressable
-          key={o.value} accessibilityRole="tab" accessibilityState={{ selected: o.value === value }}
+          key={o.value} accessibilityRole="tab" accessibilityHint={o.locked ? 'Réservé à Premium' : undefined} accessibilityState={{ selected: o.value === value }}
           onPress={() => onChange(o.value)}
           style={[s.segment, o.value === value && { backgroundColor: c.surface }]}>
-          <Txt v="label" style={{ textAlign: 'center' }}>{o.label}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+            <Txt v="label" style={{ textAlign: 'center' }}>{o.label}</Txt>
+            {o.locked ? <Icon name="lock" size={12} color={c.muted} /> : null}
+          </View>
         </Pressable>
       ))}
     </View>

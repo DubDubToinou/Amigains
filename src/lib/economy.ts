@@ -11,6 +11,8 @@ export const SHOP: ShopItem[] = [
   { id: 'degrade', kind: 'disques', name: 'Disques dégradés', hint: '', price: 300 },
   { id: 'neon', kind: 'disques', name: 'Disques néon', hint: '', price: 300 },
 ];
+/** Disques compris dans Premium. Les jetons ne les achètent pas. */
+export const PREMIUM_PLATES = [{ id: 'emeraude', name: 'Disques émeraude' }, { id: 'aurore', name: 'Disques aurore' }];
 /** Un encouragement doré reste en haut des commentaires. */
 export const GOLD_COMMENT = 30;
 export const MAX_SHIELDS = 2;
@@ -22,6 +24,8 @@ export const PLATES: Record<string, [string, string, string]> = {
   glacier: ['#6FDCE3', '#6FDCE3', '#6FDCE3'],
   degrade: ['#6FDCE3', '#2BD98A', '#F2C230'],
   neon: ['#F2C230', '#FF7A6E', '#2BD98A'],
+  emeraude: ['#A8F5CF', '#2BD98A', '#1FA86B'],
+  aurore: ['#B79CFF', '#FF8FB8', '#F2C230'],
 };
 
 /** Fin d'un duel : le gagnant, et l'autre s'il a progressé. */

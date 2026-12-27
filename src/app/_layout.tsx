@@ -14,6 +14,7 @@ import { dayKey } from '@/lib/format';
 import { syncHealth } from '@/lib/health-sync';
 import { syncReminder, syncSupplements } from '@/lib/notify';
 import { isPaused } from '@/lib/pause';
+import { startPurchases } from '@/lib/purchases';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
@@ -39,6 +40,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void loadStore();
+    startPurchases();
     return onAuth(sync);
   }, []);
 
@@ -118,6 +120,7 @@ export default function RootLayout() {
           <Stack.Screen name="photos/new" options={{ title: 'Photo du mois' }} />
           <Stack.Screen name="photos/compare" options={{ title: 'Avant et après' }} />
           <Stack.Screen name="photo-session/[id]" options={{ title: 'Photo de séance' }} />
+          <Stack.Screen name="premium" options={{ title: 'Premium' }} />
           <Stack.Screen name="shop" options={{ title: 'Boutique' }} />
           <Stack.Screen name="bet" options={{ title: 'Mise sur toi' }} />
           <Stack.Screen name="rope" options={{ title: 'Ma cordée' }} />
