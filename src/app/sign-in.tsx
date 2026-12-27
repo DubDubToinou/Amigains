@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { tr } from '@/i18n';
-import { sendEmailCode, signInWith, verifyEmailCode, type Provider } from '@/lib/auth';
+import { authErrorText, signInWith, type Provider } from '@/lib/auth';
 import { errorText } from '@/lib/community';
 import { enabledNetworks, supabase } from '@/lib/supabase';
 import { Toggle } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
-import { Button, Card, Empty, Field, Page, Txt } from '@/ui/kit';
+import { EmailSignIn, type EmailStep } from '@/ui/email-sign-in';
+import { GoogleLogo } from '@/ui/google-logo';
+import { Card, Empty, Page, Txt } from '@/ui/kit';
 import { PrivacyLink } from '@/ui/privacy';
 
 /** En France, un enfant plus jeune a besoin de l'accord d'un parent (article 45 de la loi Informatique et Libertés). */
@@ -25,9 +27,7 @@ const PROVIDERS: { id: Provider; label: string; bg: string; fg: string }[] = [
 
 export default function SignIn() {
   const [busy, setBusy] = useState<string | null>(null);
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(false);
+  const [step, setStep] = useState<EmailStep>('start');
   const [networks, setNetworks] = useState<Record<string, boolean> | null>(null);
   useEffect(() => { void enabledNetworks().then(setNetworks); }, []);
   // Un réseau pas encore activé dans Supabase mènerait à une erreur : son bouton disparaît.
@@ -50,14 +50,14 @@ export default function SignIn() {
     try {
       if (await job()) router.back();
     } catch (e) {
-      notice(tr('Connexion impossible'), errorText(e));
+      notice(tr('Connexion impossible'), authErrorText(e) ?? errorText(e));
     } finally {
       setBusy(null);
     }
   };
 
-  return (
-    <Page>
+  const intro = (
+    <>
       <Txt v="title">{tr('Rejoins tes amis')}</Txt>
       <Txt c="muted">
         {tr('Un compte sert à la communauté et sauvegarde tes séances en ligne. Leur détail reste privé. Tes amis voient ton XP et ton nombre de séances de la semaine, du mois et de l’année.')}
@@ -74,40 +74,24 @@ export default function SignIn() {
           <Pressable
             key={p.id} accessibilityRole="button" disabled={!!busy || !oldEnough} onPress={() => run(p.id, () => signInWith(p.id))}
             style={({ pressed }) => ({
-              minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
+              minHeight: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
               borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || !oldEnough || (busy && busy !== p.id) ? 0.6 : 1,
             })}>
+            {p.id === 'google' ? <GoogleLogo /> : null}
             <Txt v="strong" style={{ color: p.fg }}>{busy === p.id ? tr('Connexion…') : tr('Continuer avec {0}', p.label)}</Txt>
           </Pressable>
         ))}
       </View>
-      {byEmail ? (
-        <>
-          <Txt v="heading">{providers.length ? tr('Ou par e-mail') : tr('Par e-mail')}</Txt>
-          <Field
-            label={tr('Adresse e-mail')} value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
-            autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"
-          />
-        </>
-      ) : null}
-      {!byEmail ? null : sent ? (
-        <>
-          <Field
-            label={tr('Code reçu par e-mail')} value={code} onChangeText={setCode} keyboardType="number-pad"
-            autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={10}
-          />
-          <Button
-            label={tr('Valider le code')} busy={busy === 'code'} disabled={!oldEnough || code.trim().length < 6}
-            onPress={() => run('code', () => verifyEmailCode(email.trim(), code.trim()).then(() => true))}
-          />
-          <Button kind="plain" label={tr('Changer d’adresse')} onPress={() => { setSent(false); setCode(''); }} />
-        </>
-      ) : (
-        <Button
-          kind="plain" label={tr('Recevoir un code')} busy={busy === 'email'} disabled={!oldEnough || !/^\S+@\S+\.\S+$/.test(email.trim())}
-          onPress={() => run('email', () => sendEmailCode(email.trim()).then(() => { setSent(true); return false; }))}
-        />
-      )}
+      {byEmail ? <Txt v="heading">{providers.length ? tr('Ou par e-mail') : tr('Par e-mail')}</Txt> : null}
+    </>
+  );
+  const email = byEmail ? <EmailSignIn step={step} onStep={setStep} busy={busy} run={run} mayJoin={oldEnough} /> : null;
+
+  return (
+    <Page>
+      {/* Une fois l'e-mail parti, le reste de l'écran ne ferait que gêner. `email` garde sa place, donc sa saisie. */}
+      {step === 'start' ? intro : null}
+      {email}
     </Page>
   );
 }

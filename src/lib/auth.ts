@@ -74,14 +74,75 @@ async function signInWithApple(): Promise<boolean> {
   }
 }
 
-export async function sendEmailCode(email: string) {
-  const { error } = await db().auth.signInWithOtp({ email });
+/** Longueur minimale d'un mot de passe. À reporter dans Supabase, qui la vérifie aussi. */
+export const MIN_PASSWORD = 8;
+
+const codeOf = (e: unknown) => (e as { code?: string } | null)?.code;
+
+/** `code` : un e-mail de confirmation est parti. `done` : le compte est ouvert. `exists` : l'adresse a déjà un compte. */
+export async function signUpByEmail(email: string, password: string): Promise<'code' | 'done' | 'exists'> {
+  const { data, error } = await db().auth.signUp({ email, password });
+  if (codeOf(error) === 'user_already_exists') return 'exists';
+  if (error) throw error;
+  if (data.session) return 'done';
+  // Pour une adresse déjà confirmée, Supabase n'envoie rien et renvoie un compte factice, sans identité.
+  return data.user?.identities?.length === 0 ? 'exists' : 'code';
+}
+
+/** `code` : le mot de passe est bon mais l'adresse n'est pas confirmée ; un nouveau code est parti. */
+export async function signInByEmail(email: string, password: string): Promise<'code' | 'done'> {
+  const { error } = await db().auth.signInWithPassword({ email, password });
+  if (codeOf(error) === 'email_not_confirmed') {
+    // Un code envoyé il y a moins d'une minute reste valable.
+    await resendSignUpCode(email).catch((e) => {
+      if (codeOf(e) !== 'over_email_send_rate_limit') throw e;
+    });
+    return 'code';
+  }
+  if (error) throw error;
+  return 'done';
+}
+
+export async function resendSignUpCode(email: string) {
+  const { error } = await db().auth.resend({ type: 'signup', email });
   if (error) throw error;
 }
 
-export async function verifyEmailCode(email: string, token: string) {
-  const { error } = await db().auth.verifyOtp({ email, token, type: 'email' });
+/** Supabase ne dit pas si l'adresse a un compte. */
+export async function sendResetCode(email: string) {
+  const { error } = await db().auth.resetPasswordForEmail(email);
   if (error) throw error;
+}
+
+/** Ouvre la session. Le code ne sert qu'une fois : le mot de passe s'enregistre ensuite avec `savePassword`. */
+export async function verifyEmailCode(email: string, token: string, why: 'signup' | 'reset') {
+  const { error } = await db().auth.verifyOtp({ email, token, type: why === 'reset' ? 'recovery' : 'email' });
+  if (error) throw error;
+}
+
+/**
+ * Sert aussi après une inscription : si l'adresse attendait déjà sa confirmation, Supabase a gardé le premier
+ * mot de passe, peut-être choisi par quelqu'un d'autre.
+ */
+export async function savePassword(password: string) {
+  const { error } = await db().auth.updateUser({ password });
+  if (error && codeOf(error) !== 'same_password') throw error;
+}
+
+/** Message pour une erreur propre à la connexion, sinon `null`. */
+export function authErrorText(e: unknown): string | null {
+  switch (codeOf(e)) {
+    case 'invalid_credentials': return tr('Adresse ou mot de passe incorrect. Si tu as créé ton compte avec un réseau, utilise son bouton ou choisis « Mot de passe oublié ».');
+    case 'weak_password': return tr('Ce mot de passe est trop facile à deviner. Choisis-en un plus long ou moins courant.');
+    case 'otp_expired': return tr('Ce code est incorrect ou a expiré. Demandes-en un nouveau.');
+    case 'email_address_invalid':
+    case 'validation_failed': return tr('Cette adresse e-mail n’est pas acceptée. Vérifie-la.');
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit': return tr('Trop de demandes. Attends quelques minutes puis réessaie.');
+    case 'email_address_not_authorized':
+    case 'email_provider_disabled': return tr('La connexion par e-mail n’est pas disponible pour le moment.');
+    default: return null;
+  }
 }
 
 export const signOut = () => db().auth.signOut({ scope: 'local' });

@@ -39,10 +39,17 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
    Un réseau laissé inactif n'a pas de bouton dans l'application : Google seul suffit pour commencer.
    Supabase n'annonce pas l'état de X : une fois X activé, ajoute `EXPO_PUBLIC_X_SIGN_IN=1` pour afficher son bouton.
 
-6. Pour la connexion par e-mail, ajoute `{{ .Token }}` au modèle **Magic Link** afin que le message contienne le code.
-   Le service d'envoi fourni par Supabase [n'écrit qu'aux membres du projet](https://supabase.com/docs/guides/auth/auth-smtp),
-   deux fois par heure. Avant d'ouvrir l'application à d'autres, branche ton propre serveur d'envoi (SMTP) ou désactive
-   **Email** dans **Providers** : la connexion par e-mail disparaît alors de l'écran.
+6. Pour l'inscription par e-mail, avec mot de passe et code de confirmation :
+   1. **Authentication > Emails > SMTP Settings** : branche un serveur d'envoi. Celui de Supabase
+      [n'écrit qu'aux membres du projet](https://supabase.com/docs/guides/auth/auth-smtp). Pour Amigains : hôte
+      `mail.infomaniak.com`, port `465`, une adresse amigains.com et son mot de passe d'appareil.
+   2. **Authentication > Emails > Templates** : colle `supabase/templates/confirmation.html` dans **Confirm sign up**
+      (objet : « Ton code Amigains ») et `supabase/templates/recovery.html` dans **Reset password** (objet : « Ton nouveau
+      mot de passe Amigains »). L'app attend le code `{{ .Token }}`, pas un lien.
+      Le logo vient de `assets/images/icon.png` sur la branche main de ce dépôt, public : s'il devient privé ou change
+      de nom, le logo disparaît des e-mails.
+   3. **Authentication > Providers > Email** : active-le en dernier, avec **Confirm email** et 8 caractères au moins
+      (`MIN_PASSWORD` dans `src/lib/auth.ts`). Tant qu'il est coupé, l'app ne montre pas cette connexion.
 
 **Instagram** n'est pas proposé pour se connecter : Meta a
 [fermé en décembre 2024](https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api)
