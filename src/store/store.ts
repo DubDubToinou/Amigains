@@ -53,6 +53,9 @@ export type State = {
   ropeGoal: string | null;
   /** Dernière fois que le message d'invitation a été partagé. */
   invitedAt: number | null;
+  /** Ouvertures de l'app, et dernière fois que la fenêtre de notation a été demandée. */
+  opens: number;
+  reviewAskedAt: number | null;
   food: FoodSettings;
   meals: Meal[];
   favoriteMeals: string[];
@@ -67,9 +70,9 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, barKg: 20, plates: 'or' },
+  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, reviewPrompt: true, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
-  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null,
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null, opens: 0, reviewAskedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
@@ -483,6 +486,8 @@ export function addBonus(id: string, coins: number) {
   if (!state.bonuses.some((b) => b.id === id)) set({ bonuses: [...state.bonuses, { id, coins, at: Date.now() }] });
 }
 export const markInvited = () => set({ invitedAt: Date.now() });
+export const countOpen = () => set({ opens: state.opens + 1 });
+export const setReviewAsked = (reviewAskedAt: number | null) => set({ reviewAskedAt });
 export const setRopeGoal = (ropeGoal: string | null) => set({ ropeGoal });
 export const addBet = (amount: number, target: number, deadline: string) =>
   set({ bets: [...state.bets, { id: newId(), amount, target, at: Date.now(), deadline }] });
