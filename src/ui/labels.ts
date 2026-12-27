@@ -15,3 +15,6 @@ export function goalText(g: Goal) {
     case 'volume': return { title: tr('Soulever {0}', volumeLabel(g.target)), value: volumeLabel };
   }
 }
+
+/** Phrase proposée à la cordée. Le poids visé n'y figure jamais d'office. */
+export const ropeLabel = (g: Goal) => (g.type === 'bodyweight' ? tr('Mon objectif de poids') : goalText(g).title);

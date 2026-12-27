@@ -2,6 +2,29 @@ import type { Plurals } from '.';
 
 /** Traductions anglaises, rangées sous le texte français du code. */
 export const EN: Record<string, string> = {
+  // Fin de séance : durée, programme
+  'Cette durée est-elle juste ?': 'Is this length right?',
+  'Le chrono indique {0}, avec un long moment sans série. Tu as peut-être oublié de terminer ta séance.': 'The timer says {0}, with a long stretch without a set. You may have forgotten to finish your workout.',
+  'Le chrono indique {0}, c’est peu pour toutes ces séries. Tu les as peut-être notées après coup.': 'The timer says {0}, which is short for all these sets. You may have logged them afterwards.',
+  'Durée proposée': 'Suggested length',
+  'Enregistrer {0}': 'Save {0}',
+  'Garder {0}': 'Keep {0}',
+  'Continuer la séance': 'Continue the workout',
+  'En faire un programme ?': 'Turn it into a program?',
+  'Retrouve ces exercices, séries et temps de repos en un geste. Tu pourras tout ajuster avant d’enregistrer.': 'Get these exercises, sets and rest times back in one tap. You can adjust everything before saving.',
+  'Non merci': 'No thanks',
+  'Créer': 'Create',
+  'Pour supprimer une série, glisse sa ligne vers la gauche.': 'To delete a set, swipe its row to the left.',
+  // Confidentialité
+  'Politique de confidentialité': 'Privacy policy',
+  'Lire la politique de confidentialité': 'Read the privacy policy',
+  'Ce qui reste ici, ce qui part en ligne': 'What stays here, what goes online',
+  'J’ai {0} ans ou plus': 'I’m {0} or older',
+  'Nécessaire pour avoir un compte. Sans compte, l’app fonctionne aussi.': 'Required to have an account. The app also works without one.',
+  'Partager cet objectif de poids ?': 'Share this weight goal?',
+  'Ta phrase et ton pourcentage d’avancée seront enregistrés en ligne et vus par ta cordée. Le pourcentage peut donner une indication sur ton corps. Ton poids n’est pas envoyé. Tu peux changer d’objectif ou quitter la cordée à tout moment.': 'Your sentence and your progress percentage will be saved online and seen by your rope team. The percentage can give a hint about your body. Your weight isn’t sent. You can change goals or leave the rope team at any time.',
+  'J’accepte': 'I agree',
+  'Mon objectif de poids': 'My weight goal',
   // Avatar, note de l’app et semaine Premium
   'N°': 'No.',
   '{0} : {1}': '{0}: {1}',

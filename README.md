@@ -138,6 +138,19 @@ Pour ouvrir la vente :
 RevenueCat reçoit les achats et l'identifiant du compte Amigains, jamais l'e-mail ni les séances. La politique de
 confidentialité et les fiches des magasins doivent le mentionner.
 
+## Confidentialité
+
+Deux pages web sont prêtes dans `site/`, pas encore en ligne : `confidentialite.html` et `supprimer-mon-compte.html`. Google Play
+demande les deux.
+
+1. Remplace chaque `[À COMPLÉTER : …]` (surligné en jaune). `grep -rn "À COMPLÉTER" site` ne doit plus rien trouver.
+2. Mets le dossier `site/` en ligne à une adresse publique, puis saisis les deux adresses dans Google Play Console.
+3. Renseigne `EXPO_PUBLIC_PRIVACY_URL`, en local et dans les variables d'environnement EAS. Le lien apparaît alors dans les
+   réglages, à la connexion et sur la page Premium.
+
+Toute fonction qui envoie une nouvelle donnée en ligne, ou à un nouveau service, doit d'abord être ajoutée à la politique.
+La connexion demande d'avoir 15 ans ou plus, et un objectif de poids ne rejoint une cordée qu'avec un accord exprès.
+
 ## Notifications
 
 Elles sont programmées par le téléphone, sans serveur, et actives au départ (bilan à 8 h) une fois l'accord du téléphone
@@ -156,6 +169,16 @@ séance, soirée, semaine, compléments, amis).
 - iOS garde 64 notifications au plus et le total possible est de 62 : vérifier le total avant d'ajouter un sujet.
 
 Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
+
+## Fin du repos et fin de séance
+
+- **Fin du repos** : `useRestEnd` (`src/ui/rest-end.ts`) joue un son et deux vibrations, quel que soit l'écran ouvert. Le son se
+  mélange à la musique et se tait en mode silencieux. Téléphone verrouillé, c'est la notification qui sonne et vibre.
+  « Passer » ne déclenche rien. Le son `assets/sounds/fin-repos.wav` a été créé pour l'application.
+- **Durée douteuse** (`src/lib/duration.ts`) : plus de 30 minutes sans série validée, ou trop peu de temps pour les séries
+  notées. L'application propose alors une durée avant d'enregistrer. Les heures de validation ne quittent pas le téléphone.
+- **Programme tiré d'une séance libre** (`src/lib/routine-from.ts`) : proposé à partir de 3 exercices et 8 séries, sauf séance
+  allégée, programme semblable (trois quarts des exercices en commun) ou limite gratuite atteinte.
 
 ## Noter l'application
 

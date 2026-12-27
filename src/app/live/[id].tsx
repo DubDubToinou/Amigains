@@ -1,8 +1,6 @@
-import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform } from 'react-native';
 
 import { exerciseName } from '@/data/catalog';
 import { tr } from '@/i18n';
@@ -16,6 +14,7 @@ import { Info } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { useLoad, useNow } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, GlossCard, Loading, Meter, Page, Row, Txt } from '@/ui/kit';
+import { LATE_MS, prepareRing, ring } from '@/ui/rest-end';
 import { attempt, Avatar, WithAccount } from '@/ui/social';
 
 const EVERY = 2500;
@@ -111,11 +110,18 @@ function LiveView({ id, me }: { id: string; me: string }) {
     restUntil.current = endsAt ?? 0;
     syncRestAlert(endsAt && !ended ? endsAt : null);
   }, [endsAt, ended]);
-  const wasResting = useRef(false);
+  // Fin prévue du repos en cours. Rien ne sonne si on le passe soi-même.
+  const planned = useRef(0);
+  const skipped = useRef(false);
   useEffect(() => {
-    if (wasResting.current && !resting && Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    wasResting.current = resting;
-  }, [resting]);
+    if (resting) {
+      planned.current = endsAt ?? 0;
+      return prepareRing();
+    }
+    if (planned.current && !skipped.current && Date.now() - planned.current < LATE_MS) ring();
+    planned.current = 0;
+    skipped.current = false;
+  }, [resting, endsAt]);
 
   if (!live) return error ? <Empty title={tr('Séance indisponible')} text={error} /> : <Loading />;
   const session = lives?.find((l) => l.id === id);
@@ -133,6 +139,11 @@ function LiveView({ id, me }: { id: string; me: string }) {
       return router.push('/session');
     }
     stopRest(); // Le repos partagé remplace celui de la séance.
+  };
+
+  const skip = async () => {
+    skipped.current = true;
+    if (!(await attempt(async () => { await restTogether(id, 0); await sync(); }))) skipped.current = false;
   };
 
   return (
@@ -180,7 +191,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
           <Row style={{ flexWrap: 'wrap' }}>
             {CHEERS.filter((x) => x.value !== 'ensemble').map((x) => <Chip key={x.value} label={x.label} on={false} onPress={() => sync(x.value)} />)}
           </Row>
-          {resting ? <Button kind="plain" label={tr('Reprendre sans attendre')} onPress={() => attempt(async () => { await restTogether(id, 0); await sync(); })} /> : null}
+          {resting ? <Button kind="plain" label={tr('Reprendre sans attendre')} onPress={skip} /> : null}
           {active ? <Button kind="plain" label={tr('Voir ma séance en détail')} onPress={() => router.push('/session')} /> : null}
           <Button
             kind="danger" label={tr('Terminer la séance à deux')}

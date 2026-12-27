@@ -38,6 +38,10 @@ export type ActiveWorkout = Omit<Workout, 'endedAt'> & {
   stopwatch: { setId: string; startedAt: number } | null;
   /** Séance passée affichée comme adversaire. */
   ghost?: GhostPick | null;
+  /** Heure de validation des séries et leur durée si elles en ont une. Sert à repérer une durée fausse, jamais envoyé. */
+  marks?: { at: number; sec: number }[];
+  /** Commencée sans programme. */
+  free?: boolean;
 };
 
 export type GhostPick = 'avant' | 'derniere' | 'record';

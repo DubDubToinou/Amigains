@@ -13,7 +13,7 @@ import { Figure, Info } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { useLoad } from '@/ui/hooks';
 import { Button, Card, Chip, Field, GlossCard, Loading, Meter, Page, Row, Txt } from '@/ui/kit';
-import { goalText } from '@/ui/labels';
+import { ropeLabel } from '@/ui/labels';
 import { attempt, Avatar, SafetyMenu, WithAccount } from '@/ui/social';
 import { CheerRow, Failed, FriendPicker } from '@/ui/together';
 
@@ -65,10 +65,21 @@ function RopeView({ me }: { me: string }) {
 function GoalForm({ action, onDone }: { action: string; onDone: (label: string, goal: string) => Promise<unknown> }) {
   const goals = useStore((s) => s.goals);
   const target = useStore((s) => s.settings.weeklyTarget);
-  const options = [{ id: 'semaine', label: tr('{0} par semaine', plural(target, 'séance')) }, ...goals.map((g) => ({ id: g.id, label: goalText(g).title }))];
+  const options = [{ id: 'semaine', label: tr('{0} par semaine', plural(target, 'séance')) }, ...goals.map((g) => ({ id: g.id, label: ropeLabel(g) }))];
   const [picked, setPicked] = useState(options[0].id);
   const [label, setLabel] = useState(options[0].label);
   const [busy, setBusy] = useState(false);
+  const send = async () => {
+    // Un objectif de poids renseigne sur le corps : il ne part qu'avec un accord exprès.
+    if (goals.some((g) => g.id === picked && g.type === 'bodyweight') && !(await confirm(
+      tr('Partager cet objectif de poids ?'),
+      tr('Ta phrase et ton pourcentage d’avancée seront enregistrés en ligne et vus par ta cordée. Le pourcentage peut donner une indication sur ton corps. Ton poids n’est pas envoyé. Tu peux changer d’objectif ou quitter la cordée à tout moment.'),
+      tr('J’accepte'),
+    ))) return;
+    setBusy(true);
+    await onDone(label, picked);
+    setBusy(false);
+  };
   return (
     <>
       <Txt v="label">{tr('Mon objectif dans la cordée')}</Txt>
@@ -76,7 +87,7 @@ function GoalForm({ action, onDone }: { action: string; onDone: (label: string, 
         {options.map((o) => <Chip key={o.id} label={o.label} on={o.id === picked} onPress={() => { setPicked(o.id); setLabel(o.label.slice(0, 60)); }} />)}
       </Row>
       <Field label={tr('Ce que les autres liront')} value={label} onChangeText={setLabel} maxLength={60} hint={tr('Seuls cette phrase et ton pourcentage d’avancée sont envoyés. Ni ton poids, ni tes charges.')} />
-      <Button label={action} busy={busy} onPress={async () => { setBusy(true); await onDone(label, picked); setBusy(false); }} />
+      <Button label={action} busy={busy} onPress={send} />
     </>
   );
 }

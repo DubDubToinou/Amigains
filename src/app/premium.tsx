@@ -10,11 +10,11 @@ import { notice } from '@/ui/dialogs';
 import { Icon, type IconName } from '@/ui/icons';
 import { Button, Card, Empty, GlossCard, Loading, Page, Row, Txt } from '@/ui/kit';
 import { PremiumWeek } from '@/ui/premium';
+import { PRIVACY_URL } from '@/ui/privacy';
 import { useColors } from '@/ui/theme';
 
 /** Contrat type d'Apple, exigé sur l'App Store. Google n'en demande pas. */
 const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : undefined;
-const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 
 const PERKS: { icon: IconName; title: string; text: string }[] = localized([
   { icon: 'heart', title: 'Mon quotidien', text: 'Bilan du matin, repas, compléments, météo du corps, repos, soirée et montre.' },
