@@ -210,6 +210,22 @@ couleurs d'Amigains. `scripts/catalogue/visuels.txt` associe à la main chaque m
 `scripts/catalogue/visuels.py` prépare les images et `src/data/visuals.ts`. Un exercice sans dessin montre son muscle.
 La mention de RepDB, dans les réglages de l'application, est obligatoire. Voir `THIRD_PARTY_NOTICES.md`.
 
+## Langues
+
+L'application suit la langue du téléphone, en français ou en anglais (l'anglais sert aussi aux autres langues). La personne
+peut choisir dans son profil, carte « Langue ».
+
+- Dans le code, un texte reste écrit en français et passe par `tr('Texte {0}', valeur)`. Un mot accordé passe par
+  `plural(n, 'séance')`, une constante par `localized(...)`. Sa traduction va dans `src/i18n/en.ts`, rangée sous le texte français.
+- `src/__tests__/i18n.test.ts` refuse un texte sans traduction ou écrit sans passer par `tr`.
+- Les noms donnés par l'application (séances, programmes, aliments) sont enregistrés et publiés en français, puis traduits
+  à l'affichage par `savedName`. Ce que la personne écrit n'est jamais traduit.
+- Les explications anglaises des exercices sont dans `src/data/exercises.en.json`, écrit par `npm run catalogue`.
+- Les demandes d'autorisation d'iOS se traduisent dans `locales/en.json`.
+
+Pour ajouter une langue : un fichier à côté de `src/i18n/en.ts`, puis `LANGUAGES` et les dictionnaires de
+`src/i18n/index.ts`, `src/data/catalog.ts`, et `app.json` (`supportedLocales` et `locales`).
+
 ## Vérifier
 
 ```bash
@@ -245,4 +261,4 @@ psql -d sc_test -f supabase/tests/stub_supabase.sql \
 
 ## Catalogue
 
-`npm run catalogue` reconstruit `src/data/exercises.json`. Voir [les contenus tiers](THIRD_PARTY_NOTICES.md).
+`npm run catalogue` reconstruit `src/data/exercises.json` et `src/data/exercises.en.json`. Voir [les contenus tiers](THIRD_PARTY_NOTICES.md).

@@ -1,3 +1,5 @@
+import { tr } from '@/i18n';
+
 import type { RecordItem } from './workout';
 import { newId } from './id';
 import { db } from './supabase';
@@ -37,16 +39,16 @@ export function ok<T>(r: { data: T; error: { message: string } | null }): NonNul
 /** Message lisible pour une erreur du serveur ou du réseau. */
 export function errorText(e: unknown): string {
   const { message = '', code = '' } = (e ?? {}) as { message?: string; code?: string };
-  if (message.includes('contenu_refuse')) return 'Ce texte contient un mot refusé. Modifie-le puis réessaie.';
-  if (message.includes('complet')) return 'Le groupe est complet : cinq personnes au plus.';
-  if (message.includes('code_inconnu')) return 'Ce code n’existe pas ou ne marche plus. Vérifie-le avec ton ami.';
-  if (message.includes('code_personnel')) return 'C’est ton propre code : partage-le avec un ami.';
-  if (code === '42501') return 'Cette action n’est plus possible. Reviens en arrière et réessaie.';
-  if (code === '23505') return 'Déjà fait, ou ce nom est déjà pris.';
-  if (code === '23514') return 'Une des valeurs saisies n’est pas acceptée.';
-  if (/network|fetch/i.test(message)) return 'Pas de connexion. Vérifie ton réseau puis réessaie.';
-  if (/expired|invalid.*(otp|token)/i.test(message)) return 'Ce code est incorrect ou a expiré. Demandes-en un nouveau.';
-  return 'Une erreur est survenue. Réessaie dans un instant.';
+  if (message.includes('contenu_refuse')) return tr('Ce texte contient un mot refusé. Modifie-le puis réessaie.');
+  if (message.includes('complet')) return tr('Le groupe est complet : cinq personnes au plus.');
+  if (message.includes('code_inconnu')) return tr('Ce code n’existe pas ou ne marche plus. Vérifie-le avec ton ami.');
+  if (message.includes('code_personnel')) return tr('C’est ton propre code : partage-le avec un ami.');
+  if (code === '42501') return tr('Cette action n’est plus possible. Reviens en arrière et réessaie.');
+  if (code === '23505') return tr('Déjà fait, ou ce nom est déjà pris.');
+  if (code === '23514') return tr('Une des valeurs saisies n’est pas acceptée.');
+  if (/network|fetch/i.test(message)) return tr('Pas de connexion. Vérifie ton réseau puis réessaie.');
+  if (/expired|invalid.*(otp|token)/i.test(message)) return tr('Ce code est incorrect ou a expiré. Demandes-en un nouveau.');
+  return tr('Une erreur est survenue. Réessaie dans un instant.');
 }
 
 const POST = `id, body, workout, audience, photo, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;

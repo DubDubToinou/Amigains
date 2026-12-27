@@ -1,3 +1,5 @@
+import { getLanguage, localized } from '@/i18n';
+
 import { dayStart } from './format';
 import type { DaySlot, SessionPick, TimeOfDay, TrainingDay, Workout } from './types';
 
@@ -5,7 +7,7 @@ export type Habits = { schedule: TrainingDay[]; slots: DaySlot[] };
 export type PlannedSession = { time: TimeOfDay; pick: SessionPick; /** Heure choisie pour ce jour précis. */ chosen: boolean };
 
 export const AUTO: SessionPick = { type: 'auto' };
-export const WEEK = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+export const WEEK = localized(['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']);
 export const weekdayOf = (date: string) => (new Date(dayStart(date)).getDay() + 6) % 7;
 
 /** Séance prévue ce jour-là. Le choix fait pour la date l'emporte sur l'habitude. */
@@ -21,7 +23,12 @@ export const isDayOff = (h: Habits, date: string) =>
   !plannedOn(h, date) && (h.schedule.length > 0 || h.slots.some((s) => s.date === date));
 
 export const timeAt = (date: string, t: TimeOfDay) => new Date(dayStart(date)).setHours(t.hour, t.minute, 0, 0);
-export const timeLabel = (t: TimeOfDay) => `${t.hour}\u00a0h${t.minute ? `\u00a0${String(t.minute).padStart(2, '0')}` : ''}`;
+/** « 18 h 30 » en français, « 18:30 » ailleurs. */
+export function timeLabel(t: TimeOfDay): string {
+  const minute = String(t.minute).padStart(2, '0');
+  if (getLanguage() !== 'fr') return `${t.hour}:${minute}`;
+  return `${t.hour}\u00a0h${t.minute ? `\u00a0${minute}` : ''}`;
+}
 
 /** Avance ou recule l'heure, entre 5 h et 23 h : le rappel tombe toujours le même jour. */
 export function shiftTime(t: TimeOfDay, minutes: number): TimeOfDay {

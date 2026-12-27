@@ -1,23 +1,25 @@
+import { localized } from '@/i18n';
+
 import { dayKey } from './format';
 import { shiftDeadline } from './pause';
 import type { Bet, Pause, Purchase, Workout } from './types';
 
 export type ShopItem = { id: string; kind: 'bouclier' | 'disques'; name: string; hint: string; price: number };
 
-export const SHOP: ShopItem[] = [
+export const SHOP: ShopItem[] = localized([
   { id: 'bouclier', kind: 'bouclier', name: 'Bouclier de streak', hint: 'Protège une semaine manquée, tout seul', price: 200 },
   { id: 'cuivre', kind: 'disques', name: 'Disques cuivre', hint: '', price: 150 },
   { id: 'glacier', kind: 'disques', name: 'Disques glacier', hint: '', price: 150 },
   { id: 'degrade', kind: 'disques', name: 'Disques dégradés', hint: '', price: 300 },
   { id: 'neon', kind: 'disques', name: 'Disques néon', hint: '', price: 300 },
-];
+], ['name', 'hint']);
 /** Disques compris dans Premium. Les jetons ne les achètent pas. */
-export const PREMIUM_PLATES = [{ id: 'emeraude', name: 'Disques émeraude' }, { id: 'aurore', name: 'Disques aurore' }];
+export const PREMIUM_PLATES = localized([{ id: 'emeraude', name: 'Disques émeraude' }, { id: 'aurore', name: 'Disques aurore' }], ['name']);
 /**
  * Une semaine de Premium, payée en jetons. À trois séances par semaine on gagne environ 440 jetons, hors badges :
  * il faut donc trois à quatre semaines régulières pour s'en offrir une.
  */
-export const PREMIUM_WEEK = { id: 'semaine-premium', name: 'Une semaine de Premium', price: 1500, days: 7 };
+export const PREMIUM_WEEK = localized({ id: 'semaine-premium', name: 'Une semaine de Premium', price: 1500, days: 7 }, ['name']);
 
 /** Fin des semaines achetées. Une semaine prise avant la fin de la précédente s'ajoute à la suite. */
 export const premiumWeekEnd = (purchases: Purchase[]): number =>

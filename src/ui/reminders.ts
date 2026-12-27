@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import type { MorningData } from '@/lib/morning';
 import { askPermission, syncTopic } from '@/lib/notify';
@@ -37,6 +38,7 @@ export function useReminders() {
   const signedIn = !!useAuth().session;
   const data = useMorningData();
   const { locked } = usePremium();
+  const language = useLanguage(); // Les notifications déjà prévues se réécrivent dans la nouvelle langue.
   const [visit, setVisit] = useState(0);
   const { onboarded, notificationsAsked } = data.settings;
   // Les notifications sont actives au départ, mais le téléphone exige un accord : demandé une fois, après l'accueil.
@@ -55,14 +57,14 @@ export function useReminders() {
     syncTopic('matin', morningReminders(data, now, locked));
     syncTopic('rappel', trainingReminders(data, now, locked));
     syncTopic('semaine', weeklyReminder(data, now));
-  }, [ready, data, visit, locked]);
+  }, [ready, data, visit, locked, language]);
   useEffect(() => {
     if (ready) syncTopic('soiree', locked ? [] : eveningReminders(data, evenings, Date.now()));
-  }, [ready, data, evenings, visit, locked]);
+  }, [ready, data, evenings, visit, locked, language]);
   useEffect(() => {
     if (ready) syncTopic('amis', signedIn ? inviteReminder(data, invitedAt, Date.now()) : []);
-  }, [ready, data, invitedAt, signedIn, visit]);
+  }, [ready, data, invitedAt, signedIn, visit, language]);
   useEffect(() => {
     if (ready) syncTopic('complement', locked ? [] : supplementReminders(supplements, intakes, data.workouts, Date.now()));
-  }, [ready, supplements, intakes, data.workouts, visit, locked]);
+  }, [ready, supplements, intakes, data.workouts, visit, locked, language]);
 }

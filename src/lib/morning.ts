@@ -1,4 +1,5 @@
 import { OBJECTIVES, PROGRAMS } from '@/data/programs';
+import { localized, savedName, tr } from '@/i18n';
 
 import { currentPlan, isRecovery, type DayInput } from './daily';
 import { addDays, dayKey, daysBetween, plural } from './format';
@@ -37,7 +38,7 @@ export type Morning = {
   time: TimeOfDay | null;
 };
 
-const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const WEEKDAYS = localized(['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']);
 /** Nombre de semaines observées, et de présences pour parler d'une habitude. */
 const [WATCHED, HABIT] = [8, 4];
 
@@ -84,7 +85,7 @@ function nextSession(d: MorningData, now: number, planned: PlannedSession | null
     const week = seasonWeek(season, now);
     const name = `Saison, semaine ${week}`;
     if (week <= SEASON_WEEKS && !d.workouts.some((w) => w.title === name && w.startedAt >= season.start))
-      return { name, action: { type: 'open', to: '/season', label: 'Voir ma saison' } };
+      return { name, action: { type: 'open', to: '/season', label: tr('Voir ma saison') } };
   }
   const lastTime = (name: string) => d.workouts.find((w) => w.title === name)?.startedAt ?? 0;
   const oldest = <T extends { id: string; name: string }>(list: T[]) => list.reduce((a, b) => (lastTime(b.name) < lastTime(a.name) ? b : a));
@@ -105,62 +106,64 @@ function nextSession(d: MorningData, now: number, planned: PlannedSession | null
   return { name: p.name, action: { type: 'program', id: p.id } };
 }
 
-const REST_DAY: MorningAction = { type: 'open', to: '/rest-day', label: 'Noter mon repos' };
-const EVENING: MorningAction = { type: 'open', to: '/evening', label: 'Préparer ma soirée' };
+const REST_DAY: MorningAction = localized({ type: 'open', to: '/rest-day', label: 'Noter mon repos' }, ['label']);
+const EVENING: MorningAction = localized({ type: 'open', to: '/evening', label: 'Préparer ma soirée' }, ['label']);
 
 function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, now: number, planned: PlannedSession | null): Pick<Morning, 'goal' | 'advice' | 'action'> {
   switch (kind) {
     case 'pause':
-      return { goal: 'Souffler', advice: 'Ta pause est protégée, rien n’est perdu.', action: { type: 'open', to: '/pause', label: 'Voir ma pause' } };
+      return { goal: tr('Souffler'), advice: tr('Ta pause est protégée, rien n’est perdu.'), action: { type: 'open', to: '/pause', label: tr('Voir ma pause') } };
     case 'fait':
-      return { goal: 'Savourer', advice: 'Ta séance est faite. Mange bien, bois, et couche-toi tôt.', action: EVENING };
+      return { goal: tr('Savourer'), advice: tr('Ta séance est faite. Mange bien, bois, et couche-toi tôt.'), action: EVENING };
     case 'reprise':
       return {
-        goal: 'Une séance courte', advice: 'Trois exercices, un peu plus légers. Venir suffit.',
-        action: { type: 'open', to: '/comeback', label: 'Voir ma séance de retour' },
+        goal: tr('Une séance courte'), advice: tr('Trois exercices, un peu plus légers. Venir suffit.'),
+        action: { type: 'open', to: '/comeback', label: tr('Voir ma séance de retour') },
       };
     case 'repos':
       return {
-        musculation: { goal: 'Récupérer', advice: 'C’est au repos que le muscle se construit. Marche ou étire-toi dix minutes.', action: REST_DAY },
-        fitness: { goal: 'Marcher 20 minutes', advice: 'À ton allure, dehors si tu peux.', action: REST_DAY },
-        bienetre: { goal: 'Souffler 3 minutes', advice: 'Quelques respirations lentes, ce soir ou maintenant.', action: EVENING },
+        musculation: { goal: tr('Récupérer'), advice: tr('C’est au repos que le muscle se construit. Marche ou étire-toi dix minutes.'), action: REST_DAY },
+        fitness: { goal: tr('Marcher 20 minutes'), advice: tr('À ton allure, dehors si tu peux.'), action: REST_DAY },
+        bienetre: { goal: tr('Souffler 3 minutes'), advice: tr('Quelques respirations lentes, ce soir ou maintenant.'), action: EVENING },
       }[profile];
     case 'seance': {
-      const { name, action, picked } = nextSession(d, now, planned);
+      const next = nextSession(d, now, planned);
+      const { action, picked } = next;
+      const name = savedName(next.name);
       const o = OBJECTIVES[d.settings.objective];
       const season = action.type === 'open';
-      if (mode === 'leger' || mode === 'fatigue') return { goal: picked || profile === 'musculation' ? name : 'Bouger en douceur', advice: 'Version allégée aujourd’hui : moins de séries, même plaisir.', action };
-      if (picked && profile !== 'musculation') return { goal: name, advice: profile === 'fitness' ? 'À un rythme où tu peux encore parler.' : 'Sans forcer ni chercher la performance.', action };
+      if (mode === 'leger' || mode === 'fatigue') return { goal: picked || profile === 'musculation' ? name : tr('Bouger en douceur'), advice: tr('Version allégée aujourd’hui : moins de séries, même plaisir.'), action };
+      if (picked && profile !== 'musculation') return { goal: name, advice: profile === 'fitness' ? tr('À un rythme où tu peux encore parler.') : tr('Sans forcer ni chercher la performance.'), action };
       return {
-        musculation: { goal: name, advice: season ? 'Tes charges sont prêtes dans ta saison.' : `${o.sets} séries de ${o.reps} par exercice, avec un geste propre.`, action },
-        fitness: { goal: 'Bouger 30 minutes', advice: `${name}, à un rythme où tu peux encore parler.`, action },
-        bienetre: { goal: 'Bouger en douceur', advice: `${name}. Vingt minutes suffisent, sans chercher la performance.`, action },
+        musculation: { goal: name, advice: season ? tr('Tes charges sont prêtes dans ta saison.') : tr('{0} séries de {1} par exercice, avec un geste propre.', o.sets, o.reps), action },
+        fitness: { goal: tr('Bouger 30 minutes'), advice: tr('{0}, à un rythme où tu peux encore parler.', name), action },
+        bienetre: { goal: tr('Bouger en douceur'), advice: tr('{0}. Vingt minutes suffisent, sans chercher la performance.', name), action },
       }[profile];
     }
   }
 }
 
 function stateOf(kind: DayKind, f: Facts): string {
-  if (kind === 'pause') return 'Tu es en pause.';
-  if (kind === 'reprise') return 'Tout ce que tu as fait avant compte toujours.';
-  if (!f.left) return `Semaine chargée : ${count(f.done)} sur ${f.target}.`;
+  if (kind === 'pause') return tr('Tu es en pause.');
+  if (kind === 'reprise') return tr('Tout ce que tu as fait avant compte toujours.');
+  if (!f.left) return tr('Semaine chargée : {0} sur {1}.', count(f.done), f.target);
   // Trop tard pour tout placer : on ne réclame pas l'impossible.
-  if (!f.done && f.target > f.daysLeft) return 'Une seule séance d’ici dimanche compte déjà.';
-  if (!f.done) return `${count(f.target)} à placer d’ici dimanche.`;
-  return `${count(f.done)} sur ${f.target} cette semaine.`;
+  if (!f.done && f.target > f.daysLeft) return tr('Une seule séance d’ici dimanche compte déjà.');
+  if (!f.done) return tr('{0} à placer d’ici dimanche.', count(f.target));
+  return tr('{0} sur {1} cette semaine.', count(f.done), f.target);
 }
 
 function habitsOf(d: MorningData, kind: DayKind, f: Facts, now: number): string[] {
   if (kind === 'pause') return [];
   const out: string[] = [];
   const yesterday = f.days.has(addDays(f.today, -1));
-  if (yesterday) out.push('Séance faite hier, bien joué.');
-  if (kind === 'seance' && f.usual >= HABIT) out.push(`Le ${WEEKDAYS[new Date(now).getDay()]} est un de tes jours : ${f.usual} fois sur les ${WATCHED} dernières semaines.`);
-  if (kind === 'seance' && !yesterday && f.away !== null && f.away >= 3) out.push(`${f.away} jours depuis ta dernière séance.`);
+  if (yesterday) out.push(tr('Séance faite hier, bien joué.'));
+  if (kind === 'seance' && f.usual >= HABIT) out.push(tr('Le {0} est un de tes jours : {1} fois sur les {2} dernières semaines.', WEEKDAYS[new Date(now).getDay()], f.usual, WATCHED));
+  if (kind === 'seance' && !yesterday && f.away !== null && f.away >= 3) out.push(tr('{0} jours depuis ta dernière séance.', f.away));
   const past = d.workouts.filter((w) => w.startedAt <= now);
-  if (kind === 'seance' && past.length >= 5 && !plannedOn(d, f.today)) out.push(`Ton créneau habituel : vers ${timeLabel(usualTime(past))}.`);
+  if (kind === 'seance' && past.length >= 5 && !plannedOn(d, f.today)) out.push(tr('Ton créneau habituel : vers {0}.', timeLabel(usualTime(past))));
   const { streak } = computeProgress(d.workouts, d.settings, now, d);
-  if (streak >= 2) out.push(`Streak de ${plural(streak, 'semaine')}.`);
+  if (streak >= 2) out.push(tr('Streak de {0}.', plural(streak, 'semaine')));
   return out;
 }
 
@@ -172,8 +175,8 @@ function bodyOf(d: MorningData, today: string): string | null {
   }
   const slept = d.health.find((h) => h.date === today)?.sleepMin;
   if (!slept) return null;
-  const night = `${Math.floor(slept / 60)} h ${String(slept % 60).padStart(2, '0')} de sommeil cette nuit.`;
-  return slept < 360 ? `${night} Nuit courte : allège sans culpabiliser.` : night;
+  const night = tr('{0} h {1} de sommeil cette nuit.', Math.floor(slept / 60), String(slept % 60).padStart(2, '0'));
+  return slept < 360 ? tr('{0} Nuit courte : allège sans culpabiliser.', night) : night;
 }
 
 /** Bilan du matin pour le jour de `now`. */

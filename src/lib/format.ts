@@ -1,3 +1,5 @@
+import { agree, getLanguage, localized, tr } from '@/i18n';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** 75 -> « 1:15 », 3700 -> « 1:01:40 » */
@@ -13,12 +15,16 @@ export function duration(ms: number): string {
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${pad(min % 60)}`;
 }
 
-/** Nombre à la française, une ou deux décimales au plus : 1 250,5 */
+/** Nombre dans la langue affichée, une ou deux décimales au plus : 1 250,5 ou 1,250.5 */
 export function num(n: number): string {
   const [int, dec] = String(Math.round(n * 100) / 100).split('.');
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
-  return dec ? `${grouped},${dec}` : grouped;
+  const [space, point] = getLanguage() === 'fr' ? ['\u202f', ','] : [',', '.'];
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, space);
+  return dec ? `${grouped}${point}${dec}` : grouped;
 }
+
+/** « 45 % » en français, « 45% » en anglais. */
+export const percent = (n: number): string => tr('{0} %', num(n));
 
 export const kg = (n: number) => `${num(n)} kg`;
 
@@ -28,7 +34,9 @@ export const volumeLabel = (n: number) =>
 
 /** Lit une saisie « 82,5 » ou « 82.5 ». */
 export function parseNum(text: string): number | null {
-  const n = Number(text.replace(',', '.').replace(/\s/g, ''));
+  // En anglais, la virgule sépare les milliers : « 1,250 ». Une virgule seule reste acceptée comme décimale.
+  const plain = getLanguage() !== 'fr' && /^\s*\d{1,3}(,\d{3})+(\.\d+)?\s*$/.test(text) ? text.replace(/,/g, '') : text;
+  const n = Number(plain.replace(',', '.').replace(/\s/g, ''));
   return text.trim() === '' || !Number.isFinite(n) || n < 0 ? null : n;
 }
 
@@ -49,12 +57,18 @@ export function addDays(key: string, n: number): string {
 /** Nombre de jours de `from` à `to`. */
 export const daysBetween = (from: string, to: string) => Math.round((dayTime(to) - dayTime(from)) / 86400000);
 
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+const MONTHS = localized(['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']);
+const DAYS = localized(['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']);
 
 export function dateLabel(time: number | Date): string {
   const d = new Date(time);
   return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+/** La même date sans le jour de la semaine : « 27 déc. » */
+export function shortDate(time: number | Date): string {
+  const d = new Date(time);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
 export function dayLabel(key: string): string {
@@ -64,10 +78,10 @@ export function dayLabel(key: string): string {
 
 export function ago(time: number, now: number): string {
   const min = Math.floor((now - time) / 60000);
-  if (min < 1) return "à l'instant";
-  if (min < 60) return `il y a ${min} min`;
-  if (min < 1440) return `il y a ${Math.floor(min / 60)} h`;
-  if (min < 10080) return `il y a ${Math.floor(min / 1440)} j`;
+  if (min < 1) return tr('à l’instant');
+  if (min < 60) return tr('il y a {0} min', min);
+  if (min < 1440) return tr('il y a {0} h', Math.floor(min / 60));
+  if (min < 10080) return tr('il y a {0} j', Math.floor(min / 1440));
   return dateLabel(time);
 }
 
@@ -80,7 +94,7 @@ export function parseDate(text: string): string | null {
   return date.getMonth() === mo - 1 && date.getDate() === d ? dayKey(date) : null;
 }
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n >= 2 ? many : one}`;
+export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${agree(n, one, many)}`;
 
 /** Minuit, heure du téléphone, au début du jour donné. */
 export function dayStart(day: string): number {

@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { tr } from '@/i18n';
 import { getState } from '@/store/store';
 
 import { confirm } from './dialogs';
@@ -8,7 +9,7 @@ import { confirm } from './dialogs';
 export async function begin(start: () => void) {
   if (getState().active) {
     const replace = await confirm(
-      'Une séance est déjà en cours', 'Si tu en commences une nouvelle, la séance en cours est perdue.', 'La remplacer',
+      tr('Une séance est déjà en cours'), tr('Si tu en commences une nouvelle, la séance en cours est perdue.'), tr('La remplacer'),
     );
     if (!replace) return router.push('/session');
   }

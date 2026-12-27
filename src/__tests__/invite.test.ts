@@ -1,3 +1,4 @@
+import { setLanguage } from '@/i18n';
 import { errorText } from '@/lib/community';
 import { claimInvites, cleanCode, inviteMessage, showCode } from '@/lib/invite';
 import { getState } from '@/store/store';
@@ -33,6 +34,7 @@ test('le message contient le code, et le lien seulement s’il existe', () => {
 });
 
 test('les refus d’un code sont expliqués', () => {
+  setLanguage('fr');
   expect(errorText({ code: 'P0001', message: 'code_inconnu' })).toMatch(/n’existe pas/);
   expect(errorText({ code: 'P0001', message: 'code_personnel' })).toMatch(/ton propre code/);
 });

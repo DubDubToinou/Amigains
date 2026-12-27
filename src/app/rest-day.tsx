@@ -1,5 +1,6 @@
 import { Pressable } from 'react-native';
 
+import { localized, tr } from '@/i18n';
 import { dayKey, daysBetween, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
 import type { RestKind } from '@/lib/types';
@@ -13,11 +14,11 @@ import { GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { dailyScreen } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
-const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] = [
+const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] = localized([
   { value: 'marche', icon: 'walk', title: 'J’ai marché', text: 'Trente minutes ou plus, à ton allure' },
   { value: 'etirement', icon: 'stretch', title: 'J’ai fait des étirements', text: 'Dix minutes suffisent' },
   { value: 'sommeil', icon: 'moon', title: 'J’ai bien dormi', text: 'Sept heures ou plus la nuit dernière' },
-];
+], ['title', 'text']);
 
 export default dailyScreen(RestDayScreen);
 
@@ -33,15 +34,15 @@ function RestDayScreen() {
 
   return (
     <Page>
-      <Txt v="title">Jour de repos</Txt>
-      <Txt c="muted">C’est au repos que le muscle se construit. Ça fait partie du plan.</Txt>
+      <Txt v="title">{tr('Jour de repos')}</Txt>
+      <Txt c="muted">{tr('C’est au repos que le muscle se construit. Ça fait partie du plan.')}</Txt>
       <GlossCard>
         <Txt v="heading" c="onGloss">
-          {trained ? 'Tu t’es déjà entraîné aujourd’hui' : mine ? 'Repos noté, bien joué' : 'Qu’as-tu fait pour toi ?'}
+          {trained ? tr('Tu t’es déjà entraîné aujourd’hui') : mine ? tr('Repos noté, bien joué') : tr('Qu’as-tu fait pour toi ?')}
         </Txt>
         <Txt c="onGlossMuted">
-          {trained ? 'Le repos rapporte les jours sans séance. Profite de ta soirée.'
-            : `${plural(Math.min(count, REWARDS.maxRests), 'jour')} de repos récompensé${count >= 2 ? 's' : ''} sur ${REWARDS.maxRests} cette semaine.`}
+          {trained ? tr('Le repos rapporte les jours sans séance. Profite de ta soirée.')
+            : tr('{0} de repos récompensé{1} sur {2} cette semaine.', plural(Math.min(count, REWARDS.maxRests), 'jour'), count >= 2 ? 's' : '', REWARDS.maxRests)}
         </Txt>
       </GlossCard>
       {KINDS.map((k) => (
@@ -55,7 +56,7 @@ function RestDayScreen() {
           />
         </Pressable>
       ))}
-      <Info icon="shield" title="Pas de course aux jetons" text="Un seul geste compte par jour, et trois jours par semaine au plus. Se reposer davantage reste une bonne idée." />
+      <Info icon="shield" title={tr('Pas de course aux jetons')} text={tr('Un seul geste compte par jour, et trois jours par semaine au plus. Se reposer davantage reste une bonne idée.')} />
     </Page>
   );
 }

@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
+import { localized, tr } from '@/i18n';
+
 import { plural } from './format';
 import type { Period } from './stats';
 import type { DayPlan, QuestKind } from './types';
@@ -125,16 +127,16 @@ export function offersOf(packages: StorePackage[], noTrial: string[] = []): Offe
   });
 }
 
-const EVERY: Record<OfferKind, string> = { ANNUAL: ' par an', MONTHLY: ' par mois', LIFETIME: '' };
+const EVERY: Record<OfferKind, string> = localized({ ANNUAL: ' par an', MONTHLY: ' par mois', LIFETIME: '' });
 
 export function buttonLabel(o: Offer): string {
-  if (o.kind === 'LIFETIME') return `Acheter pour ${o.price}`;
-  return o.trial ? `Essayer ${o.trial} gratuitement` : `M’abonner pour ${o.price}${EVERY[o.kind]}`;
+  if (o.kind === 'LIFETIME') return tr('Acheter pour {0}', o.price);
+  return o.trial ? tr('Essayer {0} gratuitement', o.trial) : tr('M’abonner pour {0}{1}', o.price, EVERY[o.kind]);
 }
 
 export function termsOf(o: Offer): string {
-  if (o.kind === 'LIFETIME') return `${o.price}, une seule fois. Pas d’abonnement.`;
+  if (o.kind === 'LIFETIME') return tr('{0}, une seule fois. Pas d’abonnement.', o.price);
   const price = `${o.price}${EVERY[o.kind]}`;
-  return `${o.trial ? `Gratuit pendant ${o.trial}, puis ${price}` : price}. L’abonnement se renouvelle tout seul. `
-    + 'Tu peux l’arrêter quand tu veux dans les réglages de ton magasin d’applications, au moins 24 heures avant le renouvellement.';
+  return tr('{0}. L’abonnement se renouvelle tout seul. ', o.trial ? tr('Gratuit pendant {0}, puis {1}', o.trial, price) : price)
+    + tr('Tu peux l’arrêter quand tu veux dans les réglages de ton magasin d’applications, au moins 24 heures avant le renouvellement.');
 }

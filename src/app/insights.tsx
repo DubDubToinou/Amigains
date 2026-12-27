@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { num, plural } from '@/lib/format';
+import { tr } from '@/i18n';
+import { percent, plural } from '@/lib/format';
 import { insights, MIN_SESSIONS, type Insight } from '@/lib/insights';
 import { usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';
@@ -11,11 +12,13 @@ import { Button, Card, Empty, GlossCard, Meter, Page, Row, Txt } from '@/ui/kit'
 import { openPremium, PremiumCard } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
-const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))} %`;
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${percent(Math.abs(n))}`;
 
 const headline = (i: Insight) => {
-  const best = i.a.score >= i.b.score ? i.a : i.b;
-  return `${best.label.replace('elle est', 'ton énergie est')}, tu soulèves plus`;
+  const high = i.a.score >= i.b.score;
+  const when = i.id !== 'energie' ? (high ? i.a : i.b).label
+    : high ? tr('Quand ton énergie est haute') : tr('Quand ton énergie est moyenne ou basse');
+  return tr('{0}, tu soulèves plus', when);
 };
 
 export default function Insights() {
@@ -29,17 +32,17 @@ export default function Insights() {
 
   return (
     <Page>
-      <Txt v="title">Ce qui te réussit</Txt>
+      <Txt v="title">{tr('Ce qui te réussit')}</Txt>
       {list.length && locked ? (
         <PremiumCard
-          title={list.length > 1 ? `${list.length} liens trouvés` : 'Un premier lien trouvé'}
-          text="Tes séances sont assez nombreuses pour voir ce qui joue sur ta force. Premium te montre lesquels, chiffres à l’appui."
+          title={list.length > 1 ? tr('{0} liens trouvés', list.length) : tr('Un premier lien trouvé')}
+          text={tr('Tes séances sont assez nombreuses pour voir ce qui joue sur ta force. Premium te montre lesquels, chiffres à l’appui.')}
         />
       ) : list.length ? (
         <>
           <GlossCard>
-            <Txt v="heading" c="onGloss">{clear ? headline(clear) : 'Rien ne se détache vraiment'}</Txt>
-            <Txt c="onGlossMuted">{clear ? 'C’est ton lien le plus net pour l’instant.' : 'Tes séances se ressemblent, quelles que soient les conditions. C’est plutôt bon signe.'}</Txt>
+            <Txt v="heading" c="onGloss">{clear ? headline(clear) : tr('Rien ne se détache vraiment')}</Txt>
+            <Txt c="onGlossMuted">{clear ? tr('C’est ton lien le plus net pour l’instant.') : tr('Tes séances se ressemblent, quelles que soient les conditions. C’est plutôt bon signe.')}</Txt>
           </GlossCard>
           {list.map((i) => (
             <Card key={i.id}>
@@ -56,19 +59,19 @@ export default function Insights() {
             </Card>
           ))}
           <Txt v="small" c="muted">
-            Le pourcentage compare ta force du jour à la moyenne de tes trois séances précédentes sur les mêmes exercices.
+            {tr('Le pourcentage compare ta force du jour à la moyenne de tes trois séances précédentes sur les mêmes exercices.')}
           </Txt>
         </>
       ) : (
         <Empty
-          title={ready < MIN_SESSIONS ? `${plural(ready, 'séance')} sur ${MIN_SESSIONS}` : 'Il me manque de la variété'}
+          title={ready < MIN_SESSIONS ? tr('{0} sur {1}', plural(ready, 'séance'), MIN_SESSIONS) : tr('Il me manque de la variété')}
           text={ready < MIN_SESSIONS
-            ? 'Il me faut au moins 15 séances comparables pour chercher des liens. Réponds à la météo du corps avant tes séances : le sommeil et l’énergie comptent aussi.'
-            : 'Tu t’entraînes toujours dans les mêmes conditions. Réponds à la météo du corps avant tes séances pour voir l’effet du sommeil.'}
-          action={locked ? <Button label="Découvrir Premium" onPress={openPremium} /> : <Button label="Répondre pour aujourd’hui" onPress={() => router.push('/check')} />}
+            ? tr('Il me faut au moins 15 séances comparables pour chercher des liens. Réponds à la météo du corps avant tes séances : le sommeil et l’énergie comptent aussi.')
+            : tr('Tu t’entraînes toujours dans les mêmes conditions. Réponds à la météo du corps avant tes séances pour voir l’effet du sommeil.')}
+          action={locked ? <Button label={tr('Découvrir Premium')} onPress={openPremium} /> : <Button label={tr('Répondre pour aujourd’hui')} onPress={() => router.push('/check')} />}
         />
       )}
-      <Info icon="shield" title="À prendre avec du recul" text="Ce sont des liens dans tes données, pas des preuves. Tout est calculé sur ton téléphone." />
+      <Info icon="shield" title={tr('À prendre avec du recul')} text={tr('Ce sont des liens dans tes données, pas des preuves. Tout est calculé sur ton téléphone.')} />
     </Page>
   );
 }

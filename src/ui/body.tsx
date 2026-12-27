@@ -3,6 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { BACK, FRONT, OUTLINE } from '@/data/anatomy';
 import { ZONES, type Zone } from '@/data/catalog';
+import { tr } from '@/i18n';
 
 import { Txt } from './kit';
 import { heatColor, useColors } from './theme';
@@ -54,11 +55,11 @@ export function BodyMap({ sets, onPress }: { sets: Partial<Record<Zone, number>>
   const summary = (Object.keys(sets) as Zone[]).map((z) => `${ZONES[z]} ${sets[z]}`).join(', ');
   return (
     <View style={{ gap: 12 }}>
-      <View accessibilityLabel={`Séries par zone : ${summary || 'aucune'}`} style={{ flexDirection: 'row', gap: 8 }}>
-        <Figure side="front" color={color} onPress={onPress} label="Face" />
-        <Figure side="back" color={color} onPress={onPress} label="Dos" />
+      <View accessibilityLabel={tr('Séries par zone : {0}', summary || tr('aucune'))} style={{ flexDirection: 'row', gap: 8 }}>
+        <Figure side="front" color={color} onPress={onPress} label={tr('Face')} />
+        <Figure side="back" color={color} onPress={onPress} label={tr('Dos')} />
       </View>
-      <Scale low="Pas travaillé" high="Le plus travaillé" />
+      <Scale low={tr('Pas travaillé')} high={tr('Le plus travaillé')} />
     </View>
   );
 }

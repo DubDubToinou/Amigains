@@ -41,7 +41,7 @@ test('semaine d’un relais et question commune à tout le cercle', () => {
 });
 
 test('avancée de régularité sur quatre semaines, plafonnée semaine par semaine', () => {
-  const settings: Settings = { onboarded: true, objective: 'muscle', weeklyTarget: 2, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, inviteReminder: false, reviewPrompt: true, barKg: 20, plates: 'or' };
+  const settings: Settings = { language: 'fr', onboarded: true, objective: 'muscle', weeklyTarget: 2, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, inviteReminder: false, reviewPrompt: true, barKg: 20, plates: 'or' };
   const at = (d: number) => workout(new Date(2026, 11, d, 18), [three()]);
   const s = { goals: [], weights: [], pauses: [], settings, workouts: [at(21), at(22), at(23), at(24), at(15)] };
   expect(ropeProgress('semaine', s, new Date(2026, 11, 26, 12).getTime())).toBe(38); // (2 + 1) sur 8

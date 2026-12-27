@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { tr } from '@/i18n';
 import { betState, STAKES } from '@/lib/economy';
 import { addDays, dayKey, dayLabel, num, plural } from '@/lib/format';
 import { isSession } from '@/lib/game';
@@ -30,60 +31,60 @@ export default function BetScreen() {
 
   return (
     <Page>
-      <Txt v="title">Mise sur toi</Txt>
-      <Txt c="muted">Tes jetons, pas ton argent.</Txt>
+      <Txt v="title">{tr('Mise sur toi')}</Txt>
+      <Txt c="muted">{tr('Tes jetons, pas ton argent.')}</Txt>
       {running ? (
         <GlossCard>
-          <Txt c="onGlossMuted">Tu as misé</Txt>
+          <Txt c="onGlossMuted">{tr('Tu as misé')}</Txt>
           <Row>
             <Icon name="coin" size={34} color={c.goldFill} />
-            <Txt v="hero" c="onGloss">{num(running.b.amount)} jetons</Txt>
+            <Txt v="hero" c="onGloss">{tr('{0} jetons', num(running.b.amount))}</Txt>
           </Row>
-          <Txt v="strong" c="onGloss">{plural(running.s.done, 'séance')} sur {num(running.b.target)}, avant le {dayLabel(running.s.deadline)}</Txt>
-          <Meter ratio={running.s.done / running.b.target} color={c.goldFill} label="Séances faites" />
+          <Txt v="strong" c="onGloss">{tr('{0} sur {1}, avant le {2}', plural(running.s.done, 'séance'), num(running.b.target), dayLabel(running.s.deadline))}</Txt>
+          <Meter ratio={running.s.done / running.b.target} color={c.goldFill} label={tr('Séances faites')} />
         </GlossCard>
       ) : (
         <>
           <GlossCard>
-            <Txt c="onGlossMuted">Tu mises</Txt>
+            <Txt c="onGlossMuted">{tr('Tu mises')}</Txt>
             <Row>
               <Icon name="coin" size={34} color={c.goldFill} />
-              <Txt v="hero" c="onGloss">{num(amount)} jetons</Txt>
+              <Txt v="hero" c="onGloss">{tr('{0} jetons', num(amount))}</Txt>
             </Row>
-            <Txt v="strong" c="onGloss">sur {plural(target, 'séance')} avant le {dayLabel(deadline)}</Txt>
+            <Txt v="strong" c="onGloss">{tr('sur {0} avant le {1}', plural(target, 'séance'), dayLabel(deadline))}</Txt>
           </GlossCard>
           <Card>
-            <Txt v="strong">Ma mise</Txt>
+            <Txt v="strong">{tr('Ma mise')}</Txt>
             <Row style={{ flexWrap: 'wrap' }}>{STAKES.map((n) => <Chip key={n} label={num(n)} on={n === amount} onPress={() => setAmount(n)} />)}</Row>
-            <Txt v="strong">Pendant</Txt>
-            <Row style={{ flexWrap: 'wrap' }}>{[2, 4].map((n) => <Chip key={n} label={`${n} semaines`} on={n === weeks} onPress={() => setWeeks(n)} />)}</Row>
-            <Txt v="small" c="muted">Le nombre de séances suit ton objectif : {p.week.target} par semaine.</Txt>
+            <Txt v="strong">{tr('Pendant')}</Txt>
+            <Row style={{ flexWrap: 'wrap' }}>{[2, 4].map((n) => <Chip key={n} label={tr('{0} semaines', n)} on={n === weeks} onPress={() => setWeeks(n)} />)}</Row>
+            <Txt v="small" c="muted">{tr('Le nombre de séances suit ton objectif : {0} par semaine.', p.week.target)}</Txt>
           </Card>
         </>
       )}
       <Card>
-        <ListRow title="Si tu réussis" subtitle="Tu récupères le double" left={<Disc icon="check" bg={c.goldFill} fg={c.onGold} />} right={<Txt v="strong" c="gold">{num(2 * (running?.b.amount ?? amount))}</Txt>} />
-        <ListRow title="Si tu rates" subtitle="Ta mise est perdue, rien de plus" left={<Disc icon="heart" />} right={<Txt v="strong">0</Txt>} />
+        <ListRow title={tr('Si tu réussis')} subtitle={tr('Tu récupères le double')} left={<Disc icon="check" bg={c.goldFill} fg={c.onGold} />} right={<Txt v="strong" c="gold">{num(2 * (running?.b.amount ?? amount))}</Txt>} />
+        <ListRow title={tr('Si tu rates')} subtitle={tr('Ta mise est perdue, rien de plus')} left={<Disc icon="heart" />} right={<Txt v="strong">0</Txt>} />
       </Card>
       {running ? null : (
         <Button
-          label={p.coins < amount ? `Il te manque ${plural(amount - p.coins, 'jeton')}` : 'Je mise'} disabled={p.coins < amount || paused}
+          label={p.coins < amount ? tr('Il te manque {0}', plural(amount - p.coins, 'jeton')) : tr('Je mise')} disabled={p.coins < amount || paused}
           onPress={async () => {
-            if (await confirm(`Miser ${num(amount)} jetons ?`, `Ils sont bloqués jusqu’à la fin. Tu ne peux avoir qu’une mise à la fois.`, 'Je mise')) addBet(amount, target, deadline);
+            if (await confirm(tr('Miser {0} jetons ?', num(amount)), tr('Ils sont bloqués jusqu’à la fin. Tu ne peux avoir qu’une mise à la fois.'), tr('Je mise'))) addBet(amount, target, deadline);
           }}
         />
       )}
-      {paused ? <Txt v="small" c="muted">Tu es en pause. Reprends d’abord, puis mise sur toi.</Txt> : null}
-      <Info icon="shield" title="Une mise saine" text="Une pause protégée repousse l’échéance d’autant. Malade ou blessé, ne t’entraîne pas pour des jetons." />
+      {paused ? <Txt v="small" c="muted">{tr('Tu es en pause. Reprends d’abord, puis mise sur toi.')}</Txt> : null}
+      <Info icon="shield" title={tr('Une mise saine')} text={tr('Une pause protégée repousse l’échéance d’autant. Malade ou blessé, ne t’entraîne pas pour des jetons.')} />
       {all.some((x) => x !== running) ? (
         <Card>
-          <Txt v="heading">Tes mises passées</Txt>
+          <Txt v="heading">{tr('Tes mises passées')}</Txt>
           {all.filter((x) => x !== running).map(({ b, s }) => (
-            <ListRow key={b.id} title={s.status === 'won' ? `Réussie : +${num(b.amount)}` : `Ratée : −${num(b.amount)}`} subtitle={`${plural(s.done, 'séance')} sur ${num(b.target)}`} />
+            <ListRow key={b.id} title={s.status === 'won' ? tr('Réussie : +{0}', num(b.amount)) : tr('Ratée : −{0}', num(b.amount))} subtitle={tr('{0} sur {1}', plural(s.done, 'séance'), num(b.target))} />
           ))}
         </Card>
       ) : null}
-      <Txt v="small" c="muted" style={{ textAlign: 'center' }}>Les jetons ne s’achètent pas et ne valent rien hors de l’application.</Txt>
+      <Txt v="small" c="muted" style={{ textAlign: 'center' }}>{tr('Les jetons ne s’achètent pas et ne valent rien hors de l’application.')}</Txt>
     </Page>
   );
 }
