@@ -20,8 +20,8 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 ## Activer les comptes et la communauté
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
-2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql` puis
-   `0002_ensemble.sql`. Le second crée aussi l'espace de stockage privé `photos`.
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
+   `0002_ensemble.sql` puis `0003_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -63,6 +63,12 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
 
+## Inviter des amis
+
+Chaque compte a un code personnel (Communauté > Inviter), à partager par n'importe quelle messagerie. La personne qui
+l'entre devient amie dans les deux sens. Un code changé ne marche plus. `amigains://invite?code=ABCDEFGH` ouvre l'écran
+avec le code rempli, pour une future page web d'invitation.
+
 ## Ce qui reste sur le téléphone
 
 Repas, compléments, météo du corps, tour de taille, photos du mois et mesures de la montre ne sont jamais envoyés, même
@@ -99,12 +105,15 @@ Les droits d'accès de la base se testent sur un Postgres vide :
 createdb sc_test
 psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
-  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql
+  -f supabase/migrations/0003_invitations.sql \
+  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql
 ```
 
 ## Avant une publication sur les magasins
 
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
+- `EXPO_PUBLIC_DOWNLOAD_URL` : adresse de téléchargement ajoutée au message d'invitation. Sans elle, il ne contient que
+  le code.
 - Politique de confidentialité et adresse de contact publiques. Elle doit couvrir les données de santé lues sur la
   montre ; Google demande en plus une déclaration pour Health Connect.
 - Open Food Facts demande que chaque application s'identifie (nom et adresse de contact) : à ajouter à l'appel de
