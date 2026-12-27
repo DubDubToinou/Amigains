@@ -39,6 +39,8 @@ export function errorText(e: unknown): string {
   const { message = '', code = '' } = (e ?? {}) as { message?: string; code?: string };
   if (message.includes('contenu_refuse')) return 'Ce texte contient un mot refusé. Modifie-le puis réessaie.';
   if (message.includes('complet')) return 'Le groupe est complet : cinq personnes au plus.';
+  if (message.includes('code_inconnu')) return 'Ce code n’existe pas ou ne marche plus. Vérifie-le avec ton ami.';
+  if (message.includes('code_personnel')) return 'C’est ton propre code : partage-le avec un ami.';
   if (code === '42501') return 'Cette action n’est plus possible. Reviens en arrière et réessaie.';
   if (code === '23505') return 'Déjà fait, ou ce nom est déjà pris.';
   if (code === '23514') return 'Une des valeurs saisies n’est pas acceptée.';
