@@ -115,6 +115,8 @@ export type Settings = {
   weeklyReview: boolean;
   /** Idée d'inviter un ami, une fois par mois. */
   inviteReminder: boolean;
+  /** Propose de temps en temps de noter l'app dans le magasin. */
+  reviewPrompt: boolean;
   /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
   notificationsAsked?: boolean;
   barKg: number;

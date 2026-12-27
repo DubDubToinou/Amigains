@@ -19,6 +19,7 @@ import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
 import { useReminders } from '@/ui/reminders';
+import { useReviewPrompt } from '@/ui/review';
 import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -56,6 +57,7 @@ export default function RootLayout() {
   }, [ready, workouts]);
 
   useReminders();
+  useReviewPrompt();
   useEffect(() => {
     if (!shown || !onboarded) return;
     return onNotificationTap((url) => {
