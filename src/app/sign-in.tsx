@@ -5,8 +5,13 @@ import { Pressable, View } from 'react-native';
 import { sendEmailCode, signInWith, verifyEmailCode, type Provider } from '@/lib/auth';
 import { errorText } from '@/lib/community';
 import { supabase } from '@/lib/supabase';
+import { Toggle } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
-import { Button, Empty, Field, Page, Txt } from '@/ui/kit';
+import { Button, Card, Empty, Field, Page, Txt } from '@/ui/kit';
+import { PrivacyLink } from '@/ui/privacy';
+
+/** En France, un enfant plus jeune a besoin de l'accord d'un parent (article 45 de la loi Informatique et Libertés). */
+const MIN_AGE = 15;
 
 /** Couleurs de marque imposées par chaque réseau pour son bouton. */
 const PROVIDERS: { id: Provider; label: string; bg: string; fg: string }[] = [
@@ -22,6 +27,7 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  const [oldEnough, setOldEnough] = useState(false);
 
   if (!supabase)
     return (
@@ -51,13 +57,20 @@ export default function SignIn() {
         Un compte sert à la communauté et sauvegarde tes séances en ligne. Leur détail reste privé. Tes amis voient ton XP
         et ton nombre de séances de la semaine, du mois et de l’année.
       </Txt>
+      <Card>
+        <Toggle
+          icon="shield" title={`J’ai ${MIN_AGE} ans ou plus`} text="Nécessaire pour avoir un compte. Sans compte, l’app fonctionne aussi."
+          on={oldEnough} onChange={setOldEnough}
+        />
+        <PrivacyLink />
+      </Card>
       <View style={{ gap: 10 }}>
         {PROVIDERS.map((p) => (
           <Pressable
-            key={p.id} accessibilityRole="button" disabled={!!busy} onPress={() => run(p.id, () => signInWith(p.id))}
+            key={p.id} accessibilityRole="button" disabled={!!busy || !oldEnough} onPress={() => run(p.id, () => signInWith(p.id))}
             style={({ pressed }) => ({
               minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
-              borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || (busy && busy !== p.id) ? 0.6 : 1,
+              borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || !oldEnough || (busy && busy !== p.id) ? 0.6 : 1,
             })}>
             <Txt v="strong" style={{ color: p.fg }}>{busy === p.id ? 'Connexion…' : `Continuer avec ${p.label}`}</Txt>
           </Pressable>
@@ -75,14 +88,14 @@ export default function SignIn() {
             autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={10}
           />
           <Button
-            label="Valider le code" busy={busy === 'code'} disabled={code.trim().length < 6}
+            label="Valider le code" busy={busy === 'code'} disabled={!oldEnough || code.trim().length < 6}
             onPress={() => run('code', () => verifyEmailCode(email.trim(), code.trim()).then(() => true))}
           />
           <Button kind="plain" label="Changer d’adresse" onPress={() => { setSent(false); setCode(''); }} />
         </>
       ) : (
         <Button
-          kind="plain" label="Recevoir un code" busy={busy === 'email'} disabled={!/^\S+@\S+\.\S+$/.test(email.trim())}
+          kind="plain" label="Recevoir un code" busy={busy === 'email'} disabled={!oldEnough || !/^\S+@\S+\.\S+$/.test(email.trim())}
           onPress={() => run('email', () => sendEmailCode(email.trim()).then(() => { setSent(true); return false; }))}
         />
       )}

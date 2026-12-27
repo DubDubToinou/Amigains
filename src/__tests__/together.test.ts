@@ -1,6 +1,7 @@
 import { ropeProgress } from '@/lib/rope-goal';
 import { climb, duelEnd, duelLeft, readProgram, relayWeek, weekQuestion, type Duel, type Leg, type RopeMember } from '@/lib/together';
-import type { Settings } from '@/lib/types';
+import type { Goal, Settings } from '@/lib/types';
+import { ropeLabel } from '@/ui/labels';
 
 import { three, workout } from './helpers';
 
@@ -14,6 +15,10 @@ const member = (progress: number, joined = true): RopeMember => ({ joined, goal:
 test('la cordée monte selon la moyenne des membres présents', () => {
   expect(climb([member(72), member(48), member(60), member(0, false)])).toEqual({ pct: 60, camp: 3 });
   expect(climb([])).toEqual({ pct: 0, camp: 0 });
+});
+
+test('la phrase proposée à la cordée ne révèle pas le poids visé', () => {
+  expect(ropeLabel({ id: 'g', createdAt: 0, deadline: null, doneAt: null, type: 'bodyweight', target: 72, start: 80 } as Goal)).not.toMatch(/\d/);
 });
 
 test('un duel compte son dernier jour', () => {
