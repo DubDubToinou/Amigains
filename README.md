@@ -46,6 +46,8 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
    2. **Authentication > Emails > Templates** : colle `supabase/templates/confirmation.html` dans **Confirm sign up**
       (objet : « Ton code Amigains ») et `supabase/templates/recovery.html` dans **Reset password** (objet : « Ton nouveau
       mot de passe Amigains »). L'app attend le code `{{ .Token }}`, pas un lien.
+      Le logo vient de `assets/images/icon.png` sur la branche main de ce dépôt, public : s'il devient privé ou change
+      de nom, le logo disparaît des e-mails.
    3. **Authentication > Providers > Email** : active-le en dernier, avec **Confirm email** et 8 caractères au moins
       (`MIN_PASSWORD` dans `src/lib/auth.ts`). Tant qu'il est coupé, l'app ne montre pas cette connexion.
 
