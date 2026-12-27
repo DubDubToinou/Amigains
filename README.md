@@ -84,6 +84,7 @@ jetons, après un essai libre. Il remplace l'initiale partout où une personne a
 - Le catalogue et les prix sont dans `src/data/avatar.ts`. Un identifiant déjà publié ne doit plus changer.
 - Le dessin est dans `src/ui/avatar.tsx`, en vectoriel et sans image. Un vêtement est calculé à partir du corps, donc il va à
   toutes les carrures.
+- Une couleur de vêtement s'achète une fois et sert pour le haut, le bas, les chaussures et le couvre-chef.
 - La carrure se choisit : elle n'est jamais déduite du poids ou des mesures.
 - Avec un compte, l'avatar est enregistré en ligne (`0005_avatars.sql`), visible par tous ou par les amis seulement. Les achats
   restent sur le téléphone : sur un nouveau, seuls les articles portés sont retrouvés.

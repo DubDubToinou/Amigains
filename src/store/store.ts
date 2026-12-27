@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { getExercise } from '@/data/catalog';
 import type { Look } from '@/data/avatar';
 import { OBJECTIVES, type Program } from '@/data/programs';
-import { purchaseId, unpaid, type ToPay } from '@/lib/avatar';
+import { purchaseId, readLook, unpaid, type ToPay } from '@/lib/avatar';
 import { currentPlan, withPlan } from '@/lib/daily';
 import { addDays, dayKey } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
@@ -131,7 +131,7 @@ export async function loadStore() {
   // Avant le bilan du matin, le rappel de séance était coupé d'office : il suit maintenant le réglage par défaut.
   if (saved.settings && !('morning' in saved.settings)) saved.settings = { ...(saved.settings as Settings), reminders: initial.settings.reminders };
   const workouts = newestFirst(rows.flatMap(([, v]) => (v ? [JSON.parse(v) as Workout] : [])));
-  state = { ...initial, ...saved, settings: { ...initial.settings, ...saved.settings }, workouts, ready: true };
+  state = { ...initial, ...saved, settings: { ...initial.settings, ...saved.settings }, look: readLook(saved.look), workouts, ready: true };
   listeners.forEach((l) => l());
 }
 

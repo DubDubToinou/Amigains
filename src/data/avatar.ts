@@ -11,6 +11,9 @@ const CLOTH: AvatarItem[] = [
   free('vert', 'Vert', '#0C7F4D'), free('noir', 'Noir', '#26302C'), free('blanc', 'Blanc', '#F3F5F2'), free('gris', 'Gris', '#8F9B95'),
   free('bleu', 'Bleu', '#2C5FA8'), free('rouge', 'Rouge', '#C23B33'), free('orange', 'Orange', '#E8823A'), free('rose', 'Rose', '#E58BA6'),
   free('violet', 'Violet', '#6E53A6'), free('sable', 'Sable', '#CDB994'),
+  paid('nuit', 'Bleu nuit', 60, '#1D2F55'), paid('bordeaux', 'Bordeaux', 60, '#6E1F33'), paid('turquoise', 'Turquoise', 60, '#1FB5B0'),
+  paid('lavande', 'Lavande', 60, '#B9A5E8'), paid('corail', 'Corail', 60, '#FF7A6E'), paid('menthe', 'Menthe', 60, '#9FE3C1'),
+  paid('citron', 'Jaune fluo', 120, '#DDF23A'), paid('fuchsia', 'Rose fluo', 120, '#FF3D9A'), paid('neon', 'Vert fluo', 120, '#39F08A'), paid('or', 'Or', 300, '#F2C230'),
 ];
 
 export const AVATAR = {
@@ -43,6 +46,7 @@ export const AVATAR = {
   glasses: [free('aucune', 'Sans lunettes'), free('vue', 'De vue'), free('rondes', 'Rondes'), paid('soleil', 'De soleil', 120), paid('sport', 'De sport', 180)],
   top: [
     free('tshirt', 'T-shirt'), free('debardeur', 'Débardeur'), free('manches', 'Manches longues'),
+    paid('bicolore', 'Débardeur bicolore', 100), paid('marin', 'Débardeur rayé', 100), paid('basket', 'Débardeur de basket', 200),
     paid('raye', 'T-shirt rayé', 100), paid('stringer', 'Stringer', 150), paid('compression', 'Compression', 200),
     paid('capuche', 'Sweat à capuche', 250), paid('veste', 'Veste de survêtement', 300), paid('kimono', 'Kimono', 450),
   ],
@@ -58,6 +62,7 @@ export const AVATAR = {
     free('aucun', 'Rien'), free('hijab', 'Hijab de sport'), paid('bandeau', 'Bandeau', 80), paid('casquette', 'Casquette', 120), paid('bonnet', 'Bonnet', 120),
     paid('casque', 'Casque audio', 200), paid('couronne', 'Couronne', 1000),
   ],
+  headColor: CLOTH,
   extra: [free('aucun', 'Rien'), paid('gants', 'Gants', 100), paid('ceinture', 'Ceinture de force', 200), paid('medaille', 'Médaille d’or', 350), paid('cape', 'Cape', 800)],
   decor: [
     free('menthe', 'Menthe', '#CBE9D8'), free('ciel', 'Ciel', '#C9E0F0'), free('sable', 'Sable', '#EFE2C8'), free('foret', 'Forêt', '#0B5A38'),
@@ -69,9 +74,12 @@ export type AvatarSlot = keyof typeof AVATAR;
 /** Un choix par emplacement. */
 export type Look = Record<AvatarSlot, string>;
 
+/** Une couleur de vêtement s'achète une fois et sert pour tous. */
+export const CLOTH_SLOTS: AvatarSlot[] = ['topColor', 'bottomColor', 'shoesColor', 'headColor'];
+
 export const SLOTS = Object.keys(AVATAR) as AvatarSlot[];
 
 export const DEFAULT_LOOK: Look = {
   shape: 'epaules', build: 'naturel', skin: 's3', eyes: 'marron', mood: 'sourire', hair: 'court', hairColor: 'brun', beard: 'aucune', glasses: 'aucune',
-  top: 'tshirt', topColor: 'vert', bottom: 'short', bottomColor: 'noir', shoes: 'baskets', shoesColor: 'blanc', head: 'aucun', extra: 'aucun', decor: 'menthe',
+  top: 'tshirt', topColor: 'vert', bottom: 'short', bottomColor: 'noir', shoes: 'baskets', shoesColor: 'blanc', head: 'aucun', headColor: 'rouge', extra: 'aucun', decor: 'menthe',
 };

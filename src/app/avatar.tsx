@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Switch, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,9 +20,9 @@ const TABS: { id: string; label: string; sections: Section[] }[] = [
   { id: 'corps', label: 'Corps', sections: [{ slot: 'build', title: 'Musculature', crop: 'corps' }, { slot: 'shape', title: 'Silhouette', crop: 'corps' }, { slot: 'skin', title: 'Peau' }] },
   { id: 'cheveux', label: 'Cheveux', sections: [{ slot: 'hairColor', title: 'Couleur' }, { slot: 'hair', title: 'Coiffure', crop: 'visage' }] },
   { id: 'visage', label: 'Visage', sections: [{ slot: 'beard', title: 'Barbe', crop: 'visage' }, { slot: 'eyes', title: 'Yeux' }, { slot: 'mood', title: 'Expression', crop: 'visage' }, { slot: 'glasses', title: 'Lunettes', crop: 'visage' }] },
-  { id: 'haut', label: 'Haut', sections: [{ slot: 'topColor', title: 'Couleur' }, { slot: 'top', title: 'Haut', crop: 'haut' }] },
+  { id: 'haut', label: 'Haut', sections: [{ slot: 'topColor', title: 'Couleur du haut' }, { slot: 'top', title: 'Haut', crop: 'haut' }] },
   { id: 'bas', label: 'Bas', sections: [{ slot: 'bottomColor', title: 'Couleur du bas' }, { slot: 'bottom', title: 'Bas', crop: 'bas' }, { slot: 'shoesColor', title: 'Couleur des chaussures' }, { slot: 'shoes', title: 'Chaussures', crop: 'pieds' }] },
-  { id: 'accessoires', label: 'Accessoires', sections: [{ slot: 'head', title: 'Sur la tête', crop: 'visage' }, { slot: 'extra', title: 'En plus', crop: 'corps' }] },
+  { id: 'accessoires', label: 'Accessoires', sections: [{ slot: 'head', title: 'Sur la tête', crop: 'visage' }, { slot: 'headColor', title: 'Couleur du couvre-chef' }, { slot: 'extra', title: 'En plus', crop: 'corps' }] },
   { id: 'decor', label: 'Décor', sections: [{ slot: 'decor', title: 'Décor', crop: 'corps' }] },
 ];
 const RATIO: Record<Crop, number> = { corps: 0.72, visage: 1, haut: 1, bas: 0.86, pieds: 1.45 };
@@ -77,14 +77,14 @@ export default function AvatarScreen() {
         {TABS.find((t) => t.id === tab)!.sections.map((s) => (
           <View key={s.slot} style={{ gap: 10 }}>
             <Txt v="heading">{s.title}</Txt>
-            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            <Choices scroll={!s.crop}>
               {itemsOf(s.slot).map((item) => (
                 <Option
                   key={item.id} item={item} crop={s.crop} look={{ ...look, [s.slot]: item.id }} on={look[s.slot] === item.id} decor={s.slot === 'decor'}
                   owned={owns(purchases, s.slot, item)} onPress={() => setDraft({ ...look, [s.slot]: item.id })}
                 />
               ))}
-            </View>
+            </Choices>
           </View>
         ))}
         {session ? (
@@ -95,7 +95,7 @@ export default function AvatarScreen() {
             />
           </Card>
         ) : null}
-        <Txt v="small" c="muted">Essaie tout ce que tu veux : tu ne paies qu’en enregistrant. Ta carrure se choisit librement, elle ne suit ni ton poids ni tes mesures.</Txt>
+        <Txt v="small" c="muted">Essaie tout ce que tu veux : tu ne paies qu’en enregistrant. Une couleur achetée sert pour tous tes vêtements. Ta carrure se choisit librement, elle ne suit ni ton poids ni tes mesures.</Txt>
       </ScrollView>
       <View style={{ borderTopWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 16, paddingTop: 12, paddingBottom: inset.bottom + 12 }}>
         <View style={{ width: '100%', maxWidth: MAX_WIDTH - 32, alignSelf: 'center' }}>
@@ -106,6 +106,18 @@ export default function AvatarScreen() {
         </View>
       </View>
     </View>
+  );
+}
+
+/** Miniatures en grille ; couleurs sur une seule ligne qui défile, pour garder les vêtements à l'écran. */
+function Choices({ scroll, children }: { scroll: boolean; children: ReactNode }) {
+  if (!scroll) return <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{children}</View>;
+  return (
+    <ScrollView
+      horizontal accessibilityRole="radiogroup" showsHorizontalScrollIndicator={false}
+      style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
+      {children}
+    </ScrollView>
   );
 }
 

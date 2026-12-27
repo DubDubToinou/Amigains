@@ -42,6 +42,14 @@ test('on paie une seule fois ce qu’on porte', () => {
   expect(owns(purchases, 'hair', AVATAR.hair.find((x) => x.id === 'afro')!)).toBe(false);
 });
 
+test('une couleur achetée sert pour tous les vêtements et ne se paie qu’une fois', () => {
+  const both: Look = { ...DEFAULT_LOOK, topColor: 'or', shoesColor: 'or', headColor: 'or' };
+  const pay = unpaid(both, []);
+  expect(totalOf(pay)).toBe(300);
+  store.saveLook(both, pay);
+  expect(unpaid({ ...both, bottomColor: 'or' }, store.getState().purchases)).toEqual([]);
+});
+
 test('le hasard ne propose que ce qui est possédé et garde le corps', () => {
   const mine = [{ id: '1', item: purchaseId('hair', 'crete'), price: 180, at: 0 }];
   const next = shuffle({ ...DEFAULT_LOOK, build: 'fit', skin: 's6' }, mine, () => 0.999);

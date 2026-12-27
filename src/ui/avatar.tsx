@@ -242,16 +242,20 @@ function Arms({ look, b }: { look: Look; b: Body }) {
   );
 }
 
+const BARE = ['debardeur', 'bicolore', 'marin', 'basket', 'stringer'];
+
 function Top({ look, b }: { look: Look; b: Body }) {
   const skin = colorOf(look, 'skin');
   const color = colorOf(look, 'topColor');
   const detail = line(color);
   const kind = look.top;
   const { nk, sh, wa } = b.p;
-  const loose = { capuche: 4, veste: 3.4, kimono: 4, compression: 0.6, debardeur: 1.4, stringer: 1.4 }[kind] ?? 2.4;
+  const loose = { capuche: 4, veste: 3.4, kimono: 4, compression: 0.6 }[kind] ?? (BARE.includes(kind) ? 1.4 : 2.4);
   const hem = { capuche: 217, veste: 217, kimono: 238, compression: 214 }[kind] ?? 218;
   const s = cut(b.torso, 113, Math.min(hem, 233));
-  const bare = kind === 'debardeur' || kind === 'stringer';
+  const tank = ['debardeur', 'bicolore', 'marin', 'basket'].includes(kind);
+  const bare = tank || kind === 'stringer';
+  const trim = isDark(color) ? '#F3F5F2' : detail;
   return (
     <>
       {bare ? <Muscles b={b} color={tone(skin, -0.35)} opacity={0.7} /> : null}
@@ -269,6 +273,22 @@ function Top({ look, b }: { look: Look; b: Body }) {
       ) : (
         <Tube s={s} color={color} grow={loose} />
       )}
+      {kind === 'marin' ? [158, 170, 182, 194, 206].map((y) => <Path key={y} d={band(cut(s, y, y + 6), -1, 1, loose)} fill={trim} />) : null}
+      {kind === 'bicolore' ? <Both><Path d={band(cut(s, 154, hem), 0.7, 1, loose)} fill={trim} /></Both> : null}
+      {kind === 'basket' ? (
+        <>
+          <Path d="M-11 158H11L0 194" stroke={trim} strokeWidth={6.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          <Path d={band(cut(s, hem - 6, hem), -1, 1, loose)} fill={trim} />
+        </>
+      ) : null}
+      {tank && kind !== 'debardeur' ? (
+        <Both>
+          <Path
+            d={`M0 138C${f(nk * 0.9)} 137 ${f(nk + 1)} 128 ${f(nk + 3)} 114M${f(nk + 13)} 116C${f(sh * 0.56)} 132 ${f(sh * 0.62)} 146 ${f(b.p.ch + 1)} 154`}
+            stroke={trim} strokeWidth={3} fill="none" strokeLinecap="round"
+          />
+        </Both>
+      ) : null}
       {kind === 'raye' ? [128, 140, 152, 164, 176, 188, 200].map((y) => <Path key={y} d={band(cut(s, y, y + 5), -1, 1, loose)} fill={detail} />) : null}
       {kind === 'compression' ? <Both><Path d={band(cut(s, 146, hem), 0.72, 0.84, loose)} fill={detail} /></Both> : null}
       {kind === 'compression' || kind === 'tshirt' || kind === 'manches' ? <Muscles b={b} color={detail} opacity={kind === 'compression' ? 0.9 : 0.4} /> : null}
@@ -441,12 +461,12 @@ function Glasses({ kind }: { kind: string }) {
 }
 
 function Headwear({ look }: { look: Look }) {
-  const color = colorOf(look, 'topColor');
+  const color = colorOf(look, 'headColor');
   const detail = line(color);
   // Une coiffure haute porte la couronne ou le casque plus haut.
   const lift = { afro: -17, degrade: -9, boucle: -5, chignon: 0, crete: -3 }[look.hair] ?? 0;
   switch (look.head) {
-    case 'bandeau': return <><Path d="M-31.5 57C-22 47 22 47 31.5 57L31 48C22 38 -22 38 -31 48Z" fill="#C23B33" /><Path d="M-31.4 53C-22 43.5 22 43.5 31.4 53" stroke="#F3F5F2" strokeWidth={2} fill="none" /></>;
+    case 'bandeau': return <><Path d="M-31.5 57C-22 47 22 47 31.5 57L31 48C22 38 -22 38 -31 48Z" fill={color} /><Path d="M-31.4 53C-22 43.5 22 43.5 31.4 53" stroke={isDark(color) ? '#F3F5F2' : detail} strokeWidth={2} fill="none" /></>;
     case 'casquette': return <><Path d="M-32.5 55C-34 34 -20 23 0 23C20 23 34 34 32.5 55C20 49 -20 49 -32.5 55Z" fill={color} /><Path d="M0 23V49M-17 27C-20 34 -21 42 -20 50M17 27C20 34 21 42 20 50" stroke={detail} strokeWidth={1.6} fill="none" /><Circle cx={0} cy={23} r={2.6} fill={detail} /><Path d="M-33 55C-20 47 20 47 33 55C36 60 32 62 28 60.5C12 55 -12 55 -28 60.5C-32 62 -36 60 -33 55Z" fill={detail} /></>;
     case 'bonnet': return <><Circle cx={0} cy={16} r={8} fill="#F3F5F2" /><Path d="M-32 52C-35 32 -20 20 0 20C20 20 35 32 32 52Z" fill={color} /><Path d="M-14 24L-17 46M0 21V46M14 24L17 46" stroke={detail} strokeWidth={2} opacity={0.7} /><Rect x={-34} y={44} width={68} height={13} rx={6} fill={detail} /></>;
     case 'casque': return <><Path d={`M-34 68C-38 ${20 + lift} 38 ${20 + lift} 34 68`} stroke="#26302C" strokeWidth={6} fill="none" /><Both><Rect x={28} y={58} width={11} height={24} rx={5.5} fill="#26302C" /><Rect x={36} y={62} width={5} height={16} rx={2.5} fill="#2BD98A" /></Both></>;

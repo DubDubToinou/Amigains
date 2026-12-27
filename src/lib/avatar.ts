@@ -1,4 +1,4 @@
-import { AVATAR, DEFAULT_LOOK, SLOTS, type AvatarItem, type AvatarSlot, type Look } from '@/data/avatar';
+import { AVATAR, CLOTH_SLOTS, DEFAULT_LOOK, SLOTS, type AvatarItem, type AvatarSlot, type Look } from '@/data/avatar';
 
 import type { Purchase } from './types';
 
@@ -7,7 +7,7 @@ export const itemOf = (slot: AvatarSlot, id: string): AvatarItem | undefined => 
 export const colorOf = (look: Look, slot: AvatarSlot) => itemOf(slot, look[slot])?.color ?? '#888888';
 
 /** Nom de l'article dans la liste des achats. */
-export const purchaseId = (slot: AvatarSlot, id: string) => `avatar:${slot}:${id}`;
+export const purchaseId = (slot: AvatarSlot, id: string) => `avatar:${CLOTH_SLOTS.includes(slot) ? 'couleur' : slot}:${id}`;
 
 /** Avatar lu en ligne ou dans une ancienne sauvegarde : tout choix inconnu redevient celui de départ. */
 export function readLook(raw: unknown): Look | null {
@@ -23,11 +23,15 @@ export const owns = (purchases: Purchase[], slot: AvatarSlot, item: AvatarItem) 
   !item.price || purchases.some((p) => p.item === purchaseId(slot, item.id));
 
 /** Articles portés à l'essai et pas encore achetés. */
-export const unpaid = (look: Look, purchases: Purchase[]): ToPay[] =>
-  SLOTS.flatMap((slot) => {
+export function unpaid(look: Look, purchases: Purchase[]): ToPay[] {
+  // La même couleur sur deux vêtements ne se paie qu'une fois.
+  const list = new Map<string, ToPay>();
+  for (const slot of SLOTS) {
     const item = itemOf(slot, look[slot]);
-    return item && !owns(purchases, slot, item) ? [{ slot, item }] : [];
-  });
+    if (item && !owns(purchases, slot, item)) list.set(purchaseId(slot, item.id), { slot, item });
+  }
+  return [...list.values()];
+}
 
 export const totalOf = (list: ToPay[]) => list.reduce((n, x) => n + x.item.price, 0);
 
