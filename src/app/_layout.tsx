@@ -172,6 +172,7 @@ export default function RootLayout() {
             <Stack.Screen name="profile-edit" options={{ title: tr('Mon profil public'), presentation: 'modal' }} />
             <Stack.Screen name="post-new" options={{ title: tr('Publier'), presentation: 'modal' }} />
             <Stack.Screen name="post/[id]" options={{ title: tr('Publication') }} />
+            <Stack.Screen name="likes/[id]" options={{ title: tr('J’aime') }} />
             <Stack.Screen name="user/[id]" options={{ title: tr('Profil') }} />
             <Stack.Screen name="invite" options={{ title: tr('Inviter des amis') }} />
             <Stack.Screen name="people" options={{ title: tr('Trouver des amis') }} />
