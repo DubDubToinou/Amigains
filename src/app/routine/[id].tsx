@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseName, getExercise } from '@/data/catalog';
 import { clock, num } from '@/lib/format';
 import type { Routine } from '@/lib/types';
 import { setDraft, useDraft } from '@/store/draft';
 import { deleteRoutine, getState, saveRoutine, useStore } from '@/store/store';
+import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm } from '@/ui/dialogs';
 import { Button, Card, Field, IconButton, Page, Row, Txt } from '@/ui/kit';
 
@@ -53,6 +54,7 @@ export default function RoutineScreen() {
       {draft.exercises.map((e, i) => (
         <Card key={i}>
           <Row>
+            <ExerciseThumb exercise={getExercise(e.exerciseId)} size={44} />
             <Txt v="heading" style={{ flex: 1 }}>{exerciseName(e.exerciseId)}</Txt>
             {i > 0 ? <IconButton icon="up" label="Monter" onPress={() => move(i, -1)} /> : null}
             {i < draft.exercises.length - 1 ? <IconButton icon="down" label="Descendre" onPress={() => move(i, 1)} /> : null}
@@ -62,7 +64,9 @@ export default function RoutineScreen() {
             />
           </Row>
           <Stepper label="Séries" value={num(e.sets)} onStep={(d) => patch(i, { sets: clamp(e.sets + d, 1, 12) })} />
-          <Stepper label="Répétitions" value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
+          {getExercise(e.exerciseId)?.mode === 'time' ? null : (
+            <Stepper label="Répétitions" value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
+          )}
           <Stepper label="Repos" value={clock(e.restSec)} onStep={(d) => patch(i, { restSec: clamp(e.restSec + d * 15, 0, 600) })} />
         </Card>
       ))}

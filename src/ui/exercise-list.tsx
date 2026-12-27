@@ -7,6 +7,7 @@ import {
 import { plural } from '@/lib/format';
 import { useStore } from '@/store/store';
 
+import { ExerciseThumb } from './exercise-visual';
 import { Icon } from './icons';
 import { Chip, Txt } from './kit';
 import { FONT, MAX_WIDTH, useColors } from './theme';
@@ -89,10 +90,11 @@ export function ExerciseList({
               accessibilityRole="button" accessibilityState={selected ? { selected: on } : undefined}
               onPress={() => onPress(item)}
               style={({ pressed }) => ({
-                flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11,
+                flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10, paddingVertical: 8,
                 marginBottom: 6, borderRadius: 12, borderWidth: 2, opacity: pressed ? 0.6 : 1,
                 backgroundColor: c.surface, borderColor: on ? c.accent : c.surface,
               })}>
+              <ExerciseThumb exercise={item} />
               <View style={{ flex: 1 }}>
                 <Txt v="strong">{item.name}</Txt>
                 <Txt v="small" c="muted">{ZONES[item.zone]}, {EQUIPMENTS[item.equipment].toLowerCase()}</Txt>

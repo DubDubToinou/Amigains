@@ -2,12 +2,19 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { OBJECTIVES, PROGRAMS } from '@/data/programs';
-import { plural } from '@/lib/format';
+import { dayKey, daysBetween, num, plural } from '@/lib/format';
+import { REWARDS } from '@/lib/game';
+import { HEALTH_SOURCE } from '@/lib/health';
 import { newId } from '@/lib/id';
+import { proteinToday } from '@/lib/food';
+import { isPaused } from '@/lib/pause';
+import { SEASON_WEEKS, seasonWeek } from '@/lib/season';
+import { dueSupplements } from '@/lib/supplements';
 import { weekDays } from '@/lib/workout';
-import { getState, startEmpty, startProgram, startRoutine, useStore } from '@/store/store';
+import { startEmpty, startProgram, startRoutine, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
-import { confirm } from '@/ui/dialogs';
+import { begin } from '@/ui/begin';
+import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
@@ -15,18 +22,6 @@ import { useColors } from '@/ui/theme';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-
-/** Lance une séance, après confirmation si une autre est déjà en cours. */
-async function begin(start: () => void) {
-  if (getState().active) {
-    const replace = await confirm(
-      'Une séance est déjà en cours', 'Si tu en commences une nouvelle, la séance en cours est perdue.', 'La remplacer',
-    );
-    if (!replace) return router.push('/session');
-  }
-  start();
-  router.push('/session');
-}
 
 export default function Home() {
   const c = useColors();
@@ -38,6 +33,21 @@ export default function Home() {
   const objective = useStore((s) => s.settings.objective);
   const days = weekDays(workouts, now);
   const left = p.week.target - p.week.done;
+  const today = dayKey(now);
+  const pauses = useStore((s) => s.pauses);
+  const checks = useStore((s) => s.checks);
+  const meals = useStore((s) => s.meals);
+  const food = useStore((s) => s.food);
+  const supplements = useStore((s) => s.supplements);
+  const intakes = useStore((s) => s.intakes);
+  const season = useStore((s) => s.seasons).find((x) => !x.endedAt);
+  const paused = isPaused(pauses, today);
+  const away = workouts[0] ? daysBetween(dayKey(workouts[0].startedAt), today) : 0;
+  const comeback = !paused && !active && away >= REWARDS.comebackDays;
+  const eaten = proteinToday(meals, today);
+  const due = dueSupplements(supplements, intakes, today);
+  const trained = away === 0 && workouts.length > 0;
+  const week = season ? seasonWeek(season, now) : 0;
 
   return (
     <Page top>
@@ -50,7 +60,7 @@ export default function Home() {
         <Txt v="title" c="onGloss">Ta semaine</Txt>
         <WeekBar onGloss done={p.week.done} target={p.week.target} />
         <Txt v="heading" c="onGloss">
-          {left > 0
+          {paused ? `En pause, ton streak de ${plural(p.streak, 'semaine')} t’attend` : left > 0
             ? `Encore ${plural(left, 'séance')} pour ${p.streak ? 'garder ton streak' : 'lancer ton streak'}`
             : `Semaine chargée, streak de ${plural(p.streak, 'semaine')}`}
         </Txt>
@@ -73,6 +83,37 @@ export default function Home() {
       ) : (
         <Button label="Démarrer une séance libre" icon="play" onPress={() => begin(startEmpty)} />
       )}
+
+      {paused || comeback || season ? (
+        <Card style={{ paddingVertical: 8, gap: 4 }}>
+          {paused ? <ListRow title="Pause protégée" subtitle="Toucher pour reprendre" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} /> : null}
+          {comeback ? (
+            <ListRow title="Content de te revoir" subtitle={`Une séance courte t’attend, avec ${REWARDS.coins.comeback} jetons`} left={<Disc icon="heart" />} onPress={() => router.push('/comeback')} />
+          ) : null}
+          {season ? (
+            <ListRow title="Ma saison" subtitle={week > SEASON_WEEKS ? 'Terminée, ton film est prêt' : `Semaine ${week} sur ${SEASON_WEEKS}`} left={<Disc icon="flag" />} onPress={() => router.push('/season')} />
+          ) : null}
+        </Card>
+      ) : null}
+
+      <Card>
+        <Txt v="heading">Mon quotidien</Txt>
+        <ListRow
+          title="Mes repas" left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
+          subtitle={food.proteinGoal ? `${num(eaten)} g de protéines sur ${num(food.proteinGoal)}` : 'Tes protéines, sans prise de tête'}
+        />
+        <ListRow
+          title="Mes compléments" left={<Disc icon="pill" />} onPress={() => router.push('/supplements')}
+          subtitle={!supplements.length ? 'Tu choisis, je te rappelle' : due.length ? `Encore ${plural(due.length, 'prise')} aujourd’hui` : 'Tout est pris aujourd’hui'}
+        />
+        <ListRow
+          title="Météo du corps" left={<Disc icon="heart" />} onPress={() => router.push('/check')}
+          subtitle={checks.some((x) => x.date === today) ? 'Répondu aujourd’hui' : 'Nuit, énergie, courbatures'}
+        />
+        {trained ? null : <ListRow title="Jour de repos" subtitle="Marcher, s’étirer ou dormir compte aussi" left={<Disc icon="walk" />} onPress={() => router.push('/rest-day')} />}
+        <ListRow title="Ma soirée" subtitle="Sept minutes pour bien récupérer" left={<Disc icon="moon" />} onPress={() => router.push('/evening')} />
+        {HEALTH_SOURCE ? <ListRow title="Ma montre" subtitle="Sommeil, pas et cœur, sans rien noter" left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
+      </Card>
 
       <QuestList title="Quêtes du jour" quests={p.quests.filter((q) => q.period === 'day')} />
 

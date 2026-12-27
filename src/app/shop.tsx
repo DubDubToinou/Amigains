@@ -1,0 +1,90 @@
+import { View } from 'react-native';
+
+import { MAX_SHIELDS, SHOP } from '@/lib/economy';
+import { num, plural } from '@/lib/format';
+import { buy, updateSettings, useStore } from '@/store/store';
+import { WeekBar } from '@/ui/barbell';
+import { Info } from '@/ui/blocks';
+import { confirm } from '@/ui/dialogs';
+import { useProgress } from '@/ui/hooks';
+import { Icon } from '@/ui/icons';
+import { Button, Card, GlossCard, Page, Row, Txt } from '@/ui/kit';
+import { useColors } from '@/ui/theme';
+
+function Price({ n }: { n: number }) {
+  const c = useColors();
+  return (
+    <Row style={{ gap: 4 }}>
+      <Icon name="coin" size={18} color={c.gold} />
+      <Txt v="strong" c="gold">{num(n)}</Txt>
+    </Row>
+  );
+}
+
+export default function Shop() {
+  const c = useColors();
+  const p = useProgress();
+  const purchases = useStore((s) => s.purchases);
+  const equipped = useStore((s) => s.settings.plates);
+  const shield = SHOP.find((x) => x.kind === 'bouclier')!;
+  const skins = [{ id: 'or', name: 'Disques d’or', price: 0 }, ...SHOP.filter((x) => x.kind === 'disques')];
+  const owned = (id: string) => id === 'or' || purchases.some((x) => x.item === id);
+
+  const pay = async (id: string, name: string, price: number) => {
+    if (await confirm(`Acheter ${name.toLowerCase()} ?`, `${num(price)} jetons. Il t’en restera ${num(p.coins - price)}.`, 'Acheter')) {
+      buy(id, price);
+      return true;
+    }
+    return false;
+  };
+
+  return (
+    <Page>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt v="title">La boutique</Txt>
+        <Price n={p.coins} />
+      </Row>
+      <GlossCard>
+        <Row>
+          <Icon name="shield" size={44} color={c.onGloss} />
+          <View style={{ flex: 1 }}>
+            <Txt v="heading" c="onGloss">{shield.name}</Txt>
+            <Txt c="onGlossMuted">{shield.hint}. {p.shields ? `Tu en as ${num(p.shields)}.` : ''}</Txt>
+          </View>
+        </Row>
+        <Button
+          kind="plain" disabled={p.coins < shield.price || p.shields >= MAX_SHIELDS}
+          label={p.shields >= MAX_SHIELDS ? `${MAX_SHIELDS} au maximum` : p.coins < shield.price ? `Encore ${plural(shield.price - p.coins, 'jeton')}` : `Acheter, ${num(shield.price)} jetons`}
+          onPress={() => pay(shield.id, shield.name, shield.price)}
+        />
+      </GlossCard>
+      <Txt v="heading">Tes disques</Txt>
+      {skins.map((x) => (
+        <Card key={x.id}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <Txt v="strong" style={{ flex: 1 }}>{x.name}</Txt>
+            {owned(x.id) ? null : <Price n={x.price} />}
+          </Row>
+          <View style={{ height: 52, justifyContent: 'center', overflow: 'hidden' }}>
+            <View style={{ transform: [{ scale: 0.68 }], marginHorizontal: '-16%' }}><WeekBar done={6} target={6} skin={x.id} /></View>
+          </View>
+          {equipped === x.id ? (
+            <Row style={{ minHeight: 50, justifyContent: 'center' }}>
+              <Icon name="check" color={c.accent} />
+              <Txt v="strong" c="accent">Sur ta barre</Txt>
+            </Row>
+          ) : owned(x.id) ? (
+            <Button kind="plain" label="Mettre sur ma barre" onPress={() => updateSettings({ plates: x.id })} />
+          ) : (
+            <Button
+              kind="plain" disabled={p.coins < x.price} label={p.coins < x.price ? `Encore ${plural(x.price - p.coins, 'jeton')}` : 'Acheter'}
+              onPress={async () => { if (await pay(x.id, x.name, x.price)) updateSettings({ plates: x.id }); }}
+            />
+          )}
+        </Card>
+      ))}
+      <Info icon="heart" title="Un encouragement en or, 30 jetons" text="Sous la publication d’un ami, choisis « En or » avant d’envoyer ton commentaire. Il reste en haut." />
+      <Txt v="small" c="muted" style={{ textAlign: 'center' }}>Les jetons ne s’achètent pas. Ils se gagnent à l’entraînement.</Txt>
+    </Page>
+  );
+}

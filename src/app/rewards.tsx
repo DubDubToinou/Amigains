@@ -1,11 +1,13 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
+import { Disc } from '@/ui/blocks';
 import { BadgeTile, QuestList } from '@/ui/game';
 import { useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
-import { Card, Meter, Page, Row, Txt } from '@/ui/kit';
+import { Card, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
 
 export default function Rewards() {
@@ -24,9 +26,13 @@ export default function Rewards() {
         <Card style={{ flex: 1, gap: 2 }}>
           <Icon name="coin" size={28} color={c.gold} />
           <Txt v="hero">{num(p.coins)}</Txt>
-          <Txt v="small" c="muted">jetons. Bientôt utilisables dans l’application</Txt>
+          <Txt v="small" c="muted">jetons, gagnés à l’entraînement</Txt>
         </Card>
       </Row>
+      <Card style={{ paddingVertical: 8 }}>
+        <ListRow title="La boutique" subtitle={p.shields ? `${plural(p.shields, 'bouclier')} en réserve` : 'Bouclier de streak, disques à collectionner'} left={<Disc icon="bag" />} onPress={() => router.push('/shop')} />
+        <ListRow title="Mise sur toi" subtitle="Tes jetons, pas ton argent" left={<Disc icon="flag" />} onPress={() => router.push('/bet')} />
+      </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <Txt v="heading">Niveau {num(p.level)}</Txt>
@@ -45,9 +51,10 @@ export default function Rewards() {
       </Card>
       <Card>
         <Txt v="heading">Comment gagner</Txt>
-        <Txt>Séance d’au moins {r.minSets} séries : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
+        <Txt>Séance d’au moins {r.minSets} séries, ou de {r.minEnduranceSec / 60} minutes de cardio : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
         <Txt>Chaque exercice : {r.xp.exercise} XP et {r.coins.exercise} jetons. Chaque série : {r.xp.set} XP.</Txt>
         <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
+        <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons. Jour de repos actif : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
         <Txt c="muted">
           Le streak compte les semaines où tu atteins ton objectif ({plural(p.week.target, 'séance')}). Au-delà de{' '}
           {r.maxExercises} exercices et {r.maxSets} séries, une séance ne rapporte pas plus : inutile de forcer.

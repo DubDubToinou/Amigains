@@ -1,0 +1,287 @@
+# Dessin RepDB : exercices du catalogue qu'il montre fidèlement (associés à la main).
+archer-pull-ups: 3293
+archer-push-ups: 3294
+arnold-press: 287 2137
+assisted-pull-ups: 17
+back-extension: 489
+back-lever: 3297
+band-assisted-pull-ups: 970
+band-pull-through: 991
+banded-seated-hip-abduction: 3006
+banded-overhead-press: 997
+banded-squat: 1004
+banded-romanian-deadlift: 1009 1010 1023
+banded-pallof-press: 979
+barbell-ab-rollout: 84
+barbell-bulgarian-split-squat: 99
+barbell-calf-raise: 1372 108
+barbell-curl: 31
+barbell-front-raise: 41
+barbell-glute-bridge: 1409
+barbell-lunge: 54
+barbell-overhead-extension: 92
+barbell-preacher-curl: 70
+barbell-pullover: 73
+barbell-rear-delt-row: 76
+barbell-reverse-lunge: 78 77
+barbell-row: 27
+barbell-wrist-curl: 126 125
+battle-ropes: 128
+bear-crawl: 3360
+behind-the-neck-lat-pulldown: 205 1325
+behind-the-neck-press: 788
+behind-the-neck-pull-ups: 670 1367
+bench-dips: 129 1753
+bench-press: 25
+bent-arm-barbell-pullover: 1316
+bent-arm-ez-bar-pullover: 3010
+bent-over-db-row: 293
+bicep-curl: 294 416
+bicycle-crunch: 3
+bodyweight-calf-raise: 1373
+bulgarian-split-squat: 410
+burpees: 1160
+butterfly-stretch: 1494
+cable-crunch: 175
+cable-curl: 868
+cable-external-rotation: 235
+cable-fly: 227 188
+cable-front-raise: 162
+cable-hammer-curl: 165
+cable-lateral-raise: 178 192
+cable-overhead-tricep-extension: 194 1722 1724
+cable-pull-through: 196
+cable-reverse-fly: 154 225
+cable-tricep-kickback: 1728
+cable-upright-row: 246
+cable-wrist-curl: 247
+captains-chair-leg-raise: 2963 826
+chest-press-machine: 576 577
+chin-ups: 1326 674
+clap-push-ups: 1273
+clean: 648
+close-grip-barbell-curl: 106
+close-grip-bench-press: 30
+close-grip-db-bench-press: 296 1731
+close-grip-ez-bar-bench-press: 2432
+close-grip-ez-bar-curl: 446
+close-grip-incline-bench: 1719
+close-grip-lat-pulldown: 818 2616
+close-grip-pull-ups: 253 139
+close-grip-push-ups: 259
+cocoons: 260
+concentration-curl: 297
+cross-body-crunch: 262
+cross-body-hammer-curl: 298 1657
+crunches: 274 267
+db-bench-press: 289
+db-fly: 308
+db-goblet-squat: 1760
+db-lunge: 336
+db-overhead-carry: 3548
+db-preacher-curl: 372 402
+db-pullover: 375
+db-reverse-curl: 429 382 1654
+db-reverse-wrist-curl: 385 368
+db-shrug: 406
+db-skull-crusher: 351
+db-squat: 413
+dead-bug: 276
+deadlift: 32
+decline-bench-press: 301
+decline-bench-press-barbell: 33
+decline-crunch: 277
+decline-db-fly: 302
+decline-push-up: 279
+diamond-push-ups: 283
+dips: 251 1430 814
+donkey-calf-raise: 284
+double-kettlebell-jerk: 527
+double-kettlebell-overhead-press: 553
+double-kettlebell-push-press: 528
+double-kettlebell-row: 1345
+drag-curl: 38
+dumbbell-calf-raise: 417
+dumbbell-deadlift: 300
+dumbbell-farmers-walk: 2133
+dumbbell-front-raise: 309 310
+dumbbell-push-press: 1700
+dumbbell-reverse-fly: 383 378 380
+dumbbell-romanian-deadlift: 1459 432 434
+dumbbell-shoulder-press: 426
+dumbbell-side-bend: 407
+dumbbell-snatch: 3888
+dumbbell-tricep-extension: 430
+dumbbell-upright-row: 437 1765
+dumbbell-wrist-curl: 401
+elliptical-trainer: 2141 2331
+ez-bar-curl: 447
+ez-bar-overhead-extension: 453
+ez-bar-reverse-curl: 451
+ez-bar-reverse-grip-row: 1344
+ez-bar-spider-curl: 454 1628
+flutter-kicks: 459
+frog-stretch: 2571
+front-lever: 3296
+front-squat: 42 29
+glute-bridge: 3013
+good-morning: 44
+hack-squat: 743
+hack-squat-calf-raise: 1383
+hammer-curl: 312 313
+handstand-hold: 3302
+handstand-push-ups: 471
+hanging-leg-raise: 472 475
+hanging-pike: 473
+hex-bar-deadlift: 811
+high-knees: 3636
+hip-abduction: 597
+hip-adduction: 598
+human-flag: 3303
+inchworm: 1471 3698
+incline-bench-press: 47
+incline-db-curl: 318 317 315
+incline-db-press: 314
+incline-dumbbell-fly: 319
+incline-hammer-curl: 320
+incline-push-ups: 493 3785
+incline-treadmill-walk: 3666
+inverted-row: 499 497 2300
+jackknife-sit-up: 507
+jump-rope: 2612
+jump-squat: 514 513
+jumping-jacks: 3224
+kettlebell-pistol-squat: 544
+kettlebell-sumo-high-pull: 548
+kettlebell-swing: 549
+kettlebell-turkish-get-ups: 551
+kettlebell-windmills: 554 517
+knee-push-ups: 3211
+kneeling-hip-flexor-stretch: 1564
+lat-pulldown: 150 198 197 2330 579
+lateral-raise: 334
+leg-curl: 586
+leg-extension: 585
+leg-press: 739 1463 1464
+lunge: 3470
+lying-leg-raise: 865
+skull-crusher: 60 61
+machine-back-extension: 573
+machine-bicep-curl: 575
+machine-calf-raise: 605
+machine-chest-fly: 596
+machine-preacher-curl: 592 1614
+machine-reverse-fly: 602 601
+machine-seated-crunch: 595 1452 3760
+machine-shoulder-press: 603 869 2318 587
+machine-triceps-extension: 607
+medicine-ball-slam: 1354
+mountain-climbers: 630
+muscle-ups: 631
+neck-side-stretch: 1403
+neutral-grip-pull-ups: 651
+ohp: 1456 1457
+one-arm-dumbbell-shoulder-press: 360 361
+one-arm-kettlebell-floor-press: 1298
+one-arm-kettlebell-push-press: 540
+one-arm-kettlebell-row: 541
+one-arm-lat-pulldown: 3563 1347
+one-arm-seated-cable-row: 214
+overhead-squat: 69
+overhead-triceps-stretch: 643 817
+pendlay-row: 3017
+pistol-squat: 1759 1476
+planche: 3299
+planche-lean-floor: 3300
+plank: 2135
+plate-loaded-lateral-raise: 584
+plate-loaded-shrug: 604 580 1439
+plyo-lunge: 3582
+plyo-push-up: 1306
+preacher-hammer-curl: 370
+pull-up: 652
+push-up: 662
+rack-pull: 74
+reverse-crunches: 872
+reverse-curl: 80 110
+reverse-grip-bent-over-row: 118
+reverse-grip-lat-pulldown: 245 2736 673
+ring-dips: 677
+romanian-deadlift: 85 116
+rope-climb: 680
+running: 685 3656
+russian-twist: 687
+scapular-pull-ups: 688
+seated-barbell-overhead-press: 91
+seated-cable-row: 861 239 180
+seated-calf-raise: 594
+seated-dip-machine: 1451
+seated-dumbbell-curl: 391 1677
+seated-dumbbell-lateral-raise: 396 395
+seated-dumbbell-tricep-extension: 2188 2189
+seated-leg-curl: 599
+shrug: 95
+side-lying-hip-abduction: 710
+side-lying-hip-adduction: 3667
+single-arm-db-row: 292
+single-arm-hammer-curl: 1671
+single-arm-machine-shoulder-press: 590
+single-arm-tricep-pushdown: 1723 231
+single-leg-calf-raise: 1387
+single-leg-glute-bridge: 3645
+single-leg-press: 1425
+single-leg-romanian-deadlift: 1757
+sissy-squat: 1489
+sit-ups: 735 3679
+ski-erg: 2142
+smith-machine-bench-press: 748
+smith-machine-bent-over-row: 1359
+smith-machine-bulgarian-split: 768
+smith-machine-calf-raise: 773
+smith-machine-decline-bench-press: 753
+smith-machine-front-squat: 1433
+smith-machine-good-morning: 749
+smith-machine-incline-bench-press: 757
+smith-machine-reverse-grip-bent-over-row: 1361
+smith-machine-shoulder-press: 766
+smith-machine-shrug: 767
+smith-machine-squat: 770 3281
+smith-machine-upright-row: 775
+split-squat: 2368
+squat: 43 1461 1462 1435 1436
+stability-ball-knee-tuck: 650
+stability-ball-push-up-hands-on-ball: 656 655
+stair-climber: 2311
+standing-calf-stretch: 1398 1377 1407
+stationary-bike: 798 2138
+straight-arm-pulldown: 238
+straight-bar-dips: 2462
+sumo-deadlift: 117
+svend-press: 856
+t-bar-row: 606 3200
+thruster: 3305
+treadmill-running: 684
+tricep-kickback: 333 420
+tricep-pushdown: 201
+upright-row: 120 119 121
+v-bar-tricep-pushdown: 241
+v-sit: 3420
+walking-lunge: 1460
+wall-push-ups: 659 658
+weighted-dips: 1755 1767
+weighted-pull-up: 841
+wide-grip-bench-press: 122
+wide-grip-pull-ups: 1429
+wide-grip-push-ups: 1311
+wide-grip-seated-cable-row: 218
+wide-stance-leg-press: 740
+worlds-greatest-stretch: 1604
+wrist-roller: 859
+zercher-squat: 127 1545
+zottman-curl: 439
+ab-wheel-rollout: 857
+lying-quad-stretch: 613
+trx-row: 808 498
+side-plank: 705
+seated-db-press: 405 290
+upward-dog: 1366

@@ -3,12 +3,19 @@ import { useSyncExternalStore } from 'react';
 
 import { getExercise } from '@/data/catalog';
 import { OBJECTIVES, type Program } from '@/data/programs';
-import { dayKey } from '@/lib/format';
+import { addDays, dayKey } from '@/lib/format';
+import type { StepDone } from '@/lib/firsts';
 import { newId } from '@/lib/id';
+import { isEndurance, sideMeasure } from '@/lib/measures';
+import { adapt } from '@/lib/mood';
+import { activeTweak, FIXES, referenceWorkouts, variantOf } from '@/lib/plateau';
+import { accessories, prescription } from '@/lib/season';
 import type {
-  ActiveWorkout, BodyWeight, Goal, Routine, SetEntry, Settings, Workout, WorkoutExercise,
+  ActiveWorkout, Bet, BodyWeight, Bonus, Check, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
+  Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, Tweak, TweakKind, Waist, Workout,
+  WorkoutExercise,
 } from '@/lib/types';
-import { finishWorkout, isFilled, lastPerformance, weekStart } from '@/lib/workout';
+import { bestOf, finishWorkout, isFilled, lastPerformance, roundKg, weekStart } from '@/lib/workout';
 
 export type State = {
   ready: boolean;
@@ -25,12 +32,38 @@ export type State = {
   deleted: string[];
   /** Compte auquel se rapportent `synced` et `deleted`. */
   account: string | null;
+
+  // Tout ce qui suit reste sur le téléphone.
+  checks: Check[];
+  pauses: Pause[];
+  seasons: Season[];
+  tweaks: Tweak[];
+  steps: StepDone[];
+  rests: RestDay[];
+  purchases: Purchase[];
+  bets: Bet[];
+  bonuses: Bonus[];
+  /** Objectif montré à la cordée : un objectif local, ou la régularité (`semaine`). */
+  ropeGoal: string | null;
+  food: FoodSettings;
+  meals: Meal[];
+  favoriteMeals: string[];
+  supplements: Supplement[];
+  intakes: Intake[];
+  waists: Waist[];
+  evenings: Evening[];
+  photos: Photo[];
+  health: HealthDay[];
+  healthLinked: boolean;
 };
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, barKg: 20 },
+  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], ropeGoal: null,
+  food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
+  waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
 
 let state = initial;
@@ -111,25 +144,35 @@ const emptySet = (from?: Partial<SetEntry>): SetEntry => ({
   kind: 'work', kg: null, reps: null, seconds: null, ...from, id: newId(), done: false,
 });
 
-/** Prépare un exercice en reprenant les charges de la dernière fois. */
-function prepare(exerciseId: string, sets: number, reps: number, restSec: number): WorkoutExercise {
+/** Prépare un exercice en reprenant les charges de la dernière fois, ou celles du changement en cours. */
+function prepare(wantedId: string, sets: number, reps: number, restSec: number): WorkoutExercise {
+  const now = Date.now();
+  const tweak = activeTweak(state.tweaks, wantedId, now);
+  const exerciseId = tweak?.kind === 'variante' && tweak.swap ? tweak.swap : wantedId;
   const mode = getExercise(exerciseId)?.mode ?? 'reps';
-  const last = lastPerformance(state.workouts, exerciseId);
+  const side = sideMeasure(exerciseId, mode);
+  const known = referenceWorkouts(state.workouts, state.tweaks, exerciseId);
+  const last = lastPerformance(known, exerciseId);
+  if (tweak?.kind === 'souffle') sets = Math.max(1, Math.ceil(sets / 2));
+  const light = tweak?.kind === 'leger' && mode === 'reps';
   return {
     id: newId(), exerciseId, mode, restSec,
     sets: Array.from({ length: sets }, (_, i) => {
       const prev = last?.[Math.min(i, last.length - 1)];
       return emptySet({
-        kg: prev?.kg ?? null,
-        reps: mode === 'reps' ? reps : null,
+        kg: side !== 'kg' ? null : light && prev?.kg ? roundKg(prev.kg * 0.8) : (prev?.kg ?? null),
+        setting: prev?.setting ?? null,
+        reps: mode === 'reps' ? (light ? 12 : reps) : null,
         seconds: mode === 'time' ? (prev?.seconds ?? null) : null,
       });
     }),
   };
 }
 
-function start(title: string, exercises: WorkoutExercise[]) {
-  set({ active: { id: newId(), title, startedAt: Date.now(), exercises, rest: null, stopwatch: null } });
+function start(title: string, exercises: WorkoutExercise[], eased = false) {
+  set({
+    active: { id: newId(), title, startedAt: Date.now(), exercises, rest: null, stopwatch: null, ...(eased ? { eased } : null) },
+  });
 }
 
 export const startEmpty = () => start('Séance libre', []);
@@ -141,6 +184,52 @@ export function startProgram(p: Program) {
 
 export const startRoutine = (r: Routine) =>
   start(r.name, r.exercises.map((e) => prepare(e.exerciseId, e.sets, e.reps, e.restSec)));
+
+/** Séance de retour : trois exercices de la dernière séance, 3 séries à 90 % des charges. */
+export function startComeback() {
+  const last = state.workouts.find((w) => w.exercises.length);
+  if (!last) return startEmpty();
+  const { restSec, reps } = OBJECTIVES[state.settings.objective];
+  const ids = [...new Set(last.exercises.map((e) => e.exerciseId))].slice(0, 3);
+  start('Séance de retour', ids.map((id) => {
+    const e = prepare(id, 3, reps, restSec);
+    return { ...e, sets: e.sets.map((s) => ({ ...s, kg: s.kg && roundKg(s.kg * 0.9) })) };
+  }), true);
+}
+
+/** Séance de la semaine d'une saison : l'exercice principal prescrit, puis deux exercices voisins. */
+export function startSeason(s: Season, week: number) {
+  const max = Math.max(s.startKg, bestOf(state.workouts.filter((w) => w.startedAt >= s.start), s.exerciseId).e1rm);
+  const p = prescription(week, max);
+  const o = OBJECTIVES[state.settings.objective];
+  const main: WorkoutExercise = {
+    id: newId(), exerciseId: s.exerciseId, mode: 'reps', restSec: p.restSec,
+    sets: [
+      ...(p.kg > 30 ? [emptySet({ kind: 'warmup', kg: roundKg(p.kg * 0.5), reps: 8 })] : []),
+      ...(week === 12 ? [emptySet({ kind: 'warmup', kg: roundKg(p.kg * 0.8), reps: 2 })] : []),
+      ...Array.from({ length: p.sets }, () => emptySet({ kg: p.kg, reps: p.reps })),
+    ],
+  };
+  start(`Saison, semaine ${week}`, [main, ...accessories(s.exerciseId).map((id) => prepare(id, 3, o.reps, o.restSec))]);
+}
+
+/** Lance une séance avec un seul exercice, aux charges données. */
+export function startSingle(title: string, exerciseId: string, sets: number, reps: number, kg: number) {
+  const { restSec } = OBJECTIVES[state.settings.objective];
+  const e = prepare(exerciseId, sets, reps, restSec);
+  start(title, [{ ...e, sets: e.sets.map((s) => ({ ...s, kg, reps })) }]);
+}
+
+export const setGhost = (ghost: GhostPick | null) => patchActive(() => ({ ghost }));
+
+/** Enregistre la météo du corps et, si demandé, adapte la séance en cours. Renvoie les exercices mis de côté. */
+export function saveCheck(check: Check, apply: boolean): string[] {
+  set({ checks: [...state.checks.filter((c) => c.date !== check.date), check] });
+  if (!apply || !state.active) return [];
+  const { exercises, aside } = adapt(state.active, check);
+  set({ active: { ...state.active, exercises, eased: true } });
+  return aside;
+}
 
 const patchActive = (f: (a: ActiveWorkout) => Partial<ActiveWorkout>) => {
   if (state.active) set({ active: { ...state.active, ...f(state.active) } });
@@ -154,7 +243,7 @@ export const renameActive = (title: string) => patchActive(() => ({ title }));
 export function addExercises(ids: string[]) {
   const o = OBJECTIVES[state.settings.objective];
   patchActive((a) => ({
-    exercises: [...a.exercises, ...ids.map((id) => prepare(id, o.sets, o.reps, o.restSec))],
+    exercises: [...a.exercises, ...ids.map((id) => prepare(id, isEndurance(id) ? 1 : o.sets, o.reps, isEndurance(id) ? 0 : o.restSec))],
   }));
 }
 
@@ -180,7 +269,7 @@ export const toggleMode = (id: string) =>
 export const addSet = (id: string) =>
   patchExercise(id, (e) => {
     const last = e.sets.at(-1);
-    return { ...e, sets: [...e.sets, emptySet(last && { kg: last.kg, reps: last.reps, seconds: last.seconds })] };
+    return { ...e, sets: [...e.sets, emptySet(last && { kg: last.kg, reps: last.reps, seconds: last.seconds, setting: last.setting })] };
   });
 
 export const removeSet = (id: string, setId: string) =>
@@ -250,7 +339,7 @@ export function deleteWorkout(id: string) {
 
 export function mergeRemote(remote: Workout[]) {
   const known = new Set(state.workouts.map((w) => w.id));
-  const fresh = remote.filter((w) => !known.has(w.id) && !state.deleted.includes(w.id));
+  const fresh = remote.filter((w) => Array.isArray(w.exercises) && !known.has(w.id) && !state.deleted.includes(w.id));
   set({
     workouts: fresh.length ? newestFirst([...fresh, ...state.workouts]) : state.workouts,
     synced: [...new Set([...state.synced, ...remote.map((w) => w.id)])],
@@ -261,7 +350,7 @@ export function mergeRemote(remote: Workout[]) {
 export const markSynced = (ids: string[]) => set({ synced: [...new Set([...state.synced, ...ids])] });
 export const clearDeleted = (ids: string[]) => set({ deleted: state.deleted.filter((d) => !ids.includes(d)) });
 /** Après la suppression du compte : les séances locales redeviennent simplement locales. */
-export const forgetAccount = () => set({ synced: [], deleted: [], account: null });
+export const forgetAccount = () => set({ synced: [], deleted: [], account: null, ropeGoal: null });
 
 /**
  * Rattache le téléphone au compte connecté. Si une autre personne s'y connecte, les séances déjà
@@ -271,7 +360,7 @@ export function attachAccount(id: string) {
   if (state.account === id) return;
   const leaving = state.account ? state.synced : [];
   set({
-    account: id, synced: [], deleted: [],
+    account: id, synced: [], deleted: [], ropeGoal: null,
     workouts: leaving.length ? state.workouts.filter((w) => !leaving.includes(w.id)) : state.workouts,
   });
   if (leaving.length) void write(() => AsyncStorage.multiRemove(leaving.map((w) => WORKOUT + w)));
@@ -299,3 +388,128 @@ export function logWeight(kg: number) {
     ),
   });
 }
+
+export function logWaist(cm: number) {
+  const date = dayKey(Date.now());
+  set({ waists: [...state.waists.filter((w) => w.date !== date), { date, cm }].sort((a, b) => a.date.localeCompare(b.date)) });
+}
+
+// ---------------------------------------------------------------- Pause, saison, blocages, premières fois, repos
+
+/** Une seule pause à la fois : en commencer une termine la précédente. */
+export function startPause(to: string | null) {
+  const from = dayKey(Date.now());
+  endPause();
+  set({ pauses: [...state.pauses, { id: newId(), from, to }] });
+}
+/** La pause se termine la veille : aujourd'hui compte à nouveau. */
+export function endPause() {
+  const today = dayKey(Date.now());
+  set({
+    pauses: state.pauses.flatMap((p) => {
+      if (p.to !== null && p.to < today) return [p];
+      return p.from < today ? [{ ...p, to: addDays(today, -1) }] : [];
+    }),
+  });
+}
+
+export const startSeasonPlan = (exerciseId: string, startKg: number) =>
+  set({
+    seasons: [
+      ...state.seasons.map((s) => (s.endedAt ? s : { ...s, endedAt: Date.now() })),
+      { id: newId(), exerciseId, start: weekStart(Date.now()), startKg, endedAt: null },
+    ],
+  });
+export const endSeason = (id: string) =>
+  set({ seasons: state.seasons.map((s) => (s.id === id ? { ...s, endedAt: s.endedAt ?? Date.now() } : s)) });
+
+export function applyTweak(exerciseId: string, kind: TweakKind) {
+  const from = Date.now();
+  const tweak: Tweak = {
+    exerciseId, kind, from, until: from + FIXES[kind].days * 86400000, swap: kind === 'variante' ? variantOf(exerciseId) : null,
+  };
+  set({ tweaks: [tweak, ...state.tweaks.filter((t) => t.exerciseId !== exerciseId || t.until <= from)] });
+}
+/** Arrête le changement en cours, en gardant la trace de ce qui a déjà été fait. */
+export function stopTweak(exerciseId: string) {
+  const now = Date.now();
+  set({ tweaks: state.tweaks.map((t) => (t.exerciseId === exerciseId && t.until > now ? { ...t, until: now } : t)) });
+}
+
+export const toggleStep = (id: string) =>
+  set({
+    steps: state.steps.some((s) => s.id === id)
+      ? state.steps.filter((s) => s.id !== id)
+      : [...state.steps, { id, at: Date.now() }],
+  });
+
+export function logRest(kind: RestKind) {
+  const date = dayKey(Date.now());
+  set({ rests: [...state.rests.filter((r) => r.date !== date), { date, kind }] });
+}
+
+// ---------------------------------------------------------------- Jetons
+
+export const buy = (item: string, price: number) =>
+  set({ purchases: [...state.purchases, { id: newId(), item, price, at: Date.now() }] });
+/** Sans effet si ce bonus a déjà été reçu. */
+export function addBonus(id: string, coins: number) {
+  if (!state.bonuses.some((b) => b.id === id)) set({ bonuses: [...state.bonuses, { id, coins, at: Date.now() }] });
+}
+export const setRopeGoal = (ropeGoal: string | null) => set({ ropeGoal });
+export const addBet = (amount: number, target: number, deadline: string) =>
+  set({ bets: [...state.bets, { id: newId(), amount, target, at: Date.now(), deadline }] });
+
+// ---------------------------------------------------------------- Repas, compléments, soirée
+
+export const updateFood = (patch: Partial<FoodSettings>) => set({ food: { ...state.food, ...patch } });
+export const addMeal = (m: Pick<Meal, 'name' | 'protein' | 'kcal'>) =>
+  set({ meals: [...state.meals, { ...m, id: newId(), at: Date.now(), date: dayKey(Date.now()) }] });
+export const deleteMeal = (id: string) => set({ meals: state.meals.filter((m) => m.id !== id) });
+export const toggleFavoriteMeal = (name: string) =>
+  set({
+    favoriteMeals: state.favoriteMeals.includes(name)
+      ? state.favoriteMeals.filter((n) => n !== name)
+      : [...state.favoriteMeals, name],
+  });
+
+export const saveSupplement = (x: Supplement) =>
+  set({
+    supplements: state.supplements.some((s) => s.id === x.id)
+      ? state.supplements.map((s) => (s.id === x.id ? x : s))
+      : [...state.supplements, x],
+  });
+export const deleteSupplement = (id: string) =>
+  set({
+    supplements: state.supplements.filter((s) => s.id !== id),
+    intakes: state.intakes.filter((i) => i.supplementId !== id),
+  });
+/** Coche ou décoche la prise du jour ; le pot suit. */
+export function toggleIntake(id: string) {
+  const date = dayKey(Date.now());
+  const taken = state.intakes.some((i) => i.supplementId === id && i.date === date);
+  set({
+    intakes: taken
+      ? state.intakes.filter((i) => i.supplementId !== id || i.date !== date)
+      : [...state.intakes, { supplementId: id, date, at: Date.now() }],
+    supplements: state.supplements.map((s) =>
+      s.id === id && s.stock !== null ? { ...s, stock: Math.max(0, s.stock + (taken ? 1 : -1)) } : s,
+    ),
+  });
+}
+
+export function saveEvening(note: string) {
+  const date = dayKey(Date.now());
+  set({ evenings: [...state.evenings.filter((e) => e.date !== date), { date, note: note.trim() }] });
+}
+
+// ---------------------------------------------------------------- Photos, santé
+
+export const addPhoto = (p: Photo) => set({ photos: [...state.photos, p] });
+export const removePhoto = (id: string) => set({ photos: state.photos.filter((p) => p.id !== id) });
+
+export function saveHealth(days: HealthDay[]) {
+  const fresh = new Set(days.map((d) => d.date));
+  set({ health: [...state.health.filter((d) => !fresh.has(d.date)), ...days].sort((a, b) => a.date.localeCompare(b.date)).slice(-120) });
+}
+export const setHealthLinked = (healthLinked: boolean) => set(healthLinked ? { healthLinked } : { healthLinked, health: [] });

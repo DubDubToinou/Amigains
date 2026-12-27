@@ -22,7 +22,12 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.dubdubtoinou.amigains"
+      "package": "com.dubdubtoinou.amigains",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_RESTING_HEART_RATE"
+      ]
     },
     "web": {
       "output": "single",
@@ -46,7 +51,41 @@
           "icon": "./assets/images/android-icon-monochrome.png",
           "color": "#04502F"
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Amigains utilise la caméra pour ta photo du mois et pour lire les codes-barres.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Amigains ouvre ta galerie pour que tu choisisses une photo.",
+          "cameraPermission": "Amigains utilise la caméra pour ta photo du mois et pour lire les codes-barres.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Amigains lit tes pas, ton sommeil et ton cœur au repos pour adapter tes séances. Rien ne quitte ton téléphone.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      "react-native-health-connect"
     ],
     "experiments": {
       "typedRoutes": true,

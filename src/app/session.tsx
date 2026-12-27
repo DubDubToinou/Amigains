@@ -6,19 +6,22 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getExercise } from '@/data/catalog';
-import { clock, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
+import { clock, dateLabel, dayKey, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
 import { askPermission, syncRestAlert } from '@/lib/notify';
+import { findGhost, GHOSTS, race, type Ghost, type Unit } from '@/lib/ghost';
 import type { SetEntry, WorkoutExercise } from '@/lib/types';
-import { doneSetCount, lastPerformance, workoutVolume } from '@/lib/workout';
+import { isEndurance, parseMinutes, setText, sideMeasure } from '@/lib/measures';
+import { doneSetCount, lastPerformance, workoutVolume, workSets } from '@/lib/workout';
 import {
   addSet, adjustRest, discardActive, finishActive, getState, moveExercise, removeExercise, removeSet, renameActive,
-  setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
+  setGhost, setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
 } from '@/store/store';
 import { BarLoad } from '@/ui/barbell';
+import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
-import { Button, Card, Empty, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, Chip, Empty, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
 import { FONT, MAX_WIDTH, useColors } from '@/ui/theme';
 
 const buzz = (kind: 'set' | 'rest' | 'error') => {
@@ -32,20 +35,21 @@ const buzz = (kind: 'set' | 'rest' | 'error') => {
 
 /** Champ numérique qui garde la saisie telle quelle (« 82, ») tant qu'elle est en cours. */
 function NumInput({
-  value, onChange, label, integer,
-}: { value: number | null; onChange: (n: number | null) => void; label: string; integer?: boolean }) {
+  value, onChange, label, integer, minutes,
+}: { value: number | null; onChange: (n: number | null) => void; label: string; integer?: boolean; minutes?: boolean }) {
   const c = useColors();
+  const shown = value === null ? '' : minutes ? clock(value) : num(value);
   const [draft, setDraft] = useState<string | null>(null);
   return (
     <TextInput
-      accessibilityLabel={label} selectTextOnFocus maxLength={6} maxFontSizeMultiplier={1.4}
+      accessibilityLabel={label} selectTextOnFocus maxLength={minutes ? 8 : 6} maxFontSizeMultiplier={1.4}
       keyboardType={integer ? 'number-pad' : 'decimal-pad'} placeholder="–" placeholderTextColor={c.muted}
-      value={draft ?? (value === null ? '' : num(value))}
-      onFocus={() => setDraft(value === null ? '' : num(value))}
+      value={draft ?? shown}
+      onFocus={() => setDraft(value !== null && minutes ? num(value / 60) : shown)}
       onBlur={() => setDraft(null)}
       onChangeText={(t) => {
         setDraft(t);
-        const n = parseNum(t);
+        const n = minutes ? parseMinutes(t) : parseNum(t);
         onChange(n !== null && integer ? Math.round(n) : n);
       }}
       style={{
@@ -62,6 +66,8 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
   const running = watch?.setId === set.id;
   const now = useNow(running ? 250 : 60000);
   const time = ex.mode === 'time';
+  const long = time && isEndurance(ex.exerciseId);
+  const side = sideMeasure(ex.exerciseId, ex.mode);
   const name = set.kind === 'warmup' ? 'É' : String(index);
 
   const toggle = () => {
@@ -81,7 +87,11 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
         style={{ width: 34, height: 46, alignItems: 'center', justifyContent: 'center' }}>
         <Txt v="heading" c={set.kind === 'warmup' ? 'muted' : 'text'}>{name}</Txt>
       </Pressable>
-      <NumInput label={`Poids série ${index}`} value={set.kg} onChange={(v) => updateSet(ex.id, set.id, { kg: v })} />
+      {side === 'kg' ? (
+        <NumInput label={`Poids série ${index}`} value={set.kg} onChange={(v) => updateSet(ex.id, set.id, { kg: v })} />
+      ) : side ? (
+        <NumInput label={`${side.label} série ${index}`} value={set.setting ?? null} onChange={(v) => updateSet(ex.id, set.id, { setting: v })} />
+      ) : null}
       {time ? (
         running ? (
           <View style={{ flex: 1, alignItems: 'center' }}>
@@ -89,7 +99,7 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
           </View>
         ) : (
           <NumInput
-            integer label={`Secondes série ${index}`} value={set.seconds}
+            integer={!long} minutes={long} label={`${long ? 'Minutes' : 'Secondes'} série ${index}`} value={set.seconds}
             onChange={(v) => updateSet(ex.id, set.id, { seconds: v })}
           />
         )
@@ -120,34 +130,76 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
   );
 }
 
+const amount = (n: number, unit: Unit) =>
+  unit === 'kg' ? kg(Math.round(n)) : unit === 'reps' ? plural(n, 'répétition') : clock(n);
+
+/** Comparaison en direct avec une séance passée, à nombre de séries égal. */
+function GhostPanel({ ex, ghost }: { ex: WorkoutExercise; ghost: Ghost }) {
+  const c = useColors();
+  const done = workSets(ex);
+  const next = ex.sets.find((x) => !x.done && x.kind === 'work');
+  const r = race(done, next, ghost, ex.mode);
+  const top = Math.max(r.mine, r.ghostTotal, 1);
+  const theirs = ghost.sets[done.length];
+  const show = (s: SetEntry) => setText(ex.exerciseId, ex.mode, s);
+  return (
+    <View style={{ gap: 8, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
+      <Txt v="strong">
+        {!done.length ? `Ton fantôme du ${dateLabel(ghost.at)}`
+          : r.lead > 0 ? `Tu as ${amount(r.lead, r.unit)} d’avance`
+          : r.lead < 0 ? `Il a ${amount(-r.lead, r.unit)} d’avance` : 'Vous êtes à égalité'}
+      </Txt>
+      <Meter ratio={r.mine / top} color={c.goldFill} label="Toi aujourd’hui" />
+      <Meter ratio={r.ghost / top} color={c.bar} label="Ton fantôme" />
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt v="small">Toi : {amount(r.mine, r.unit)}</Txt>
+        <Txt v="small" c="muted">Fantôme : {amount(r.ghost, r.unit)}</Txt>
+      </Row>
+      <Txt v="small" c="muted">
+        {theirs ? `Sa série ${done.length + 1} : ${show(theirs)}. ` : done.length ? `Il a fini à ${amount(r.ghostTotal, r.unit)}. ` : ''}
+        {next && r.need ? `Il te faut ${r.unit === 'seconds' ? clock(r.need) : plural(r.need, 'répétition')}${r.unit === 'kg' && next.kg ? ` à ${kg(next.kg)}` : ''} pour passer devant.` : ''}
+      </Txt>
+    </View>
+  );
+}
+
 function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean; last: boolean }) {
   const c = useColors();
   const workouts = useStore((s) => s.workouts);
   const barKg = useStore((s) => s.settings.barKg);
+  const pick = useStore((s) => s.active?.ghost ?? null);
+  const startedAt = useStore((s) => s.active?.startedAt ?? 0);
+  const ghost = pick && findGhost(workouts, ex.exerciseId, ex.mode, pick, startedAt);
   const [open, setOpen] = useState(false);
   const info = getExercise(ex.exerciseId);
   const prev = lastPerformance(workouts, ex.exerciseId);
   const next = ex.sets.find((x) => !x.done) ?? ex.sets.at(-1);
   const barbell = info?.equipment === 'barre' && next?.kg;
+  const side = sideMeasure(ex.exerciseId, ex.mode);
+  const long = isEndurance(ex.exerciseId);
   let n = 0;
 
   return (
     <Card>
       <Row>
         <Pressable
-          accessibilityRole="link" accessibilityHint="Ouvre les explications" style={{ flex: 1 }}
+          accessibilityRole="link" accessibilityHint="Ouvre les explications"
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
           onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: ex.exerciseId } })}>
-          <Txt v="heading">{info?.name ?? 'Exercice'}</Txt>
-          <Txt v="small" c="muted">
-            {prev
-              ? `Dernière fois : ${prev
-                  .map((x) =>
-                    x.seconds !== null && ex.mode === 'time'
-                      ? clock(x.seconds)
-                      : x.kg ? `${num(x.kg)} × ${x.reps}` : String(x.reps ?? '–'))
-                  .join(', ')}`
-              : 'Première fois'}
-          </Txt>
+          <ExerciseThumb exercise={info} />
+          <View style={{ flex: 1 }}>
+            <Txt v="heading">{info?.name ?? 'Exercice'}</Txt>
+            <Txt v="small" c="muted">
+              {prev
+                ? `Dernière fois : ${prev
+                    .map((x) =>
+                      x.seconds !== null && ex.mode === 'time'
+                        ? setText(ex.exerciseId, 'time', x)
+                        : x.kg ? `${num(x.kg)} × ${x.reps}` : String(x.reps ?? '–'))
+                    .join(long ? ' ; ' : ', ')}`
+                : 'Première fois'}
+            </Txt>
+          </View>
         </Pressable>
         <IconButton icon="more" label="Options de l’exercice" onPress={() => setOpen(!open)} />
       </Row>
@@ -164,10 +216,12 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
           <Row style={{ flexWrap: 'wrap' }}>
             {first ? null : <IconButton icon="up" label="Monter l’exercice" onPress={() => moveExercise(ex.id, -1)} />}
             {last ? null : <IconButton icon="down" label="Descendre l’exercice" onPress={() => moveExercise(ex.id, 1)} />}
-            <Button
-              kind="plain" style={{ minHeight: 42, paddingVertical: 6 }}
-              label={ex.mode === 'reps' ? 'Mesurer en temps' : 'Compter en répétitions'} onPress={() => toggleMode(ex.id)}
-            />
+            {long ? null : (
+              <Button
+                kind="plain" style={{ minHeight: 42, paddingVertical: 6 }}
+                label={ex.mode === 'reps' ? 'Mesurer en temps' : 'Compter en répétitions'} onPress={() => toggleMode(ex.id)}
+              />
+            )}
             <Button
               kind="danger" icon="trash" label="Retirer" style={{ minHeight: 42, paddingVertical: 6 }}
               onPress={async () => {
@@ -180,12 +234,17 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
         </View>
       ) : null}
 
+      {ghost ? <GhostPanel ex={ex} ghost={ghost} /> : null}
+      {pick && !ghost ? (
+        <Txt v="small" c="muted">{pick === 'avant' ? 'Pas encore de séance assez ancienne pour cet exercice.' : 'Pas encore de fantôme pour cet exercice.'}</Txt>
+      ) : null}
+
       {barbell ? <BarLoad totalKg={barbell} barKg={barKg} /> : null}
 
       <Row style={{ gap: 6 }}>
         <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>N°</Txt>
-        <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>kg</Txt>
-        <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'time' ? 'Secondes' : 'Répétitions'}</Txt>
+        {side ? <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{side === 'kg' ? 'kg' : side.label}</Txt> : null}
+        <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'reps' ? 'Répétitions' : long ? 'Minutes' : 'Secondes'}</Txt>
         <View style={{ width: ex.mode === 'time' ? 140 : 94 }} />
       </Row>
       {ex.sets.map((x) => (
@@ -238,6 +297,9 @@ function Elapsed({ from }: { from: number }) {
 export default function Session() {
   const c = useColors();
   const active = useStore((s) => s.active);
+  const workouts = useStore((s) => s.workouts);
+  const checked = useStore((s) => s.checks).some((x) => active && x.date === dayKey(active.startedAt));
+  const hasPast = !!active?.exercises.some((e) => lastPerformance(workouts, e.exerciseId));
   const endsAt = active?.rest?.endsAt ?? null;
 
   useEffect(() => {
@@ -283,6 +345,20 @@ export default function Session() {
           </View>
         </Row>
       </Card>
+
+      {active.exercises.length && !doneSetCount(active) && !checked ? (
+        <Button kind="plain" icon="heart" label="Comment tu te sens ? Adapter la séance" onPress={() => router.push('/check')} />
+      ) : null}
+      {hasPast ? (
+        <Card>
+          <Txt v="strong">Séance fantôme : contre toi-même</Txt>
+          <Row style={{ flexWrap: 'wrap' }}>
+            {GHOSTS.map((g) => (
+              <Chip key={g.value} label={g.label} on={active.ghost === g.value} onPress={() => setGhost(active.ghost === g.value ? null : g.value)} />
+            ))}
+          </Row>
+        </Card>
+      ) : null}
 
       {active.exercises.length ? (
         active.exercises.map((e, i) => (

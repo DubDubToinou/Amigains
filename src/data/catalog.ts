@@ -54,7 +54,7 @@ export const getExercise = (id: string): Exercise | undefined => byId.get(id);
 export const exerciseName = (id: string) => byId.get(id)?.name ?? 'Exercice inconnu';
 
 export const normalize = (s: string) =>
-  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 const haystack = new Map(
   EXERCISES.map((e) => [

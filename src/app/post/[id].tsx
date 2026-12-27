@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { addComment, deleteComment, fetchComments, fetchPost, type Comment } from '@/lib/community';
+import { GOLD_COMMENT } from '@/lib/economy';
 import { ago } from '@/lib/format';
-import { useLoad, useNow } from '@/ui/hooks';
-import { Button, Card, Empty, Field, IconButton, Loading, Page, Row, Txt } from '@/ui/kit';
+import { buy } from '@/store/store';
+import { useLoad, useNow, useProgress } from '@/ui/hooks';
+import { Button, Card, Chip, Empty, Field, IconButton, Loading, Page, Row, Txt } from '@/ui/kit';
 import { attempt, Avatar, PostCard, SafetyMenu, WithAccount } from '@/ui/social';
 
 export default function PostScreen() {
@@ -16,6 +18,8 @@ export default function PostScreen() {
 function PostView({ id, me }: { id: string; me: string }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [gold, setGold] = useState(false);
+  const { coins } = useProgress();
   const { data, setData, error, reload } = useLoad(async () => {
     const [post, comments] = await Promise.all([fetchPost(id, me), fetchComments(id)]);
     return { post, comments };
@@ -34,12 +38,20 @@ function PostView({ id, me }: { id: string; me: string }) {
         </Card>
       ) : null}
       <Field label="Ton commentaire" value={text} onChangeText={setText} multiline maxLength={500} />
+      {post.author.id === me ? null : (
+        <Row>
+          <Chip label={`En or, ${GOLD_COMMENT} jetons`} on={gold} onPress={() => setGold(!gold && coins >= GOLD_COMMENT)} />
+          <Txt v="small" c="muted" style={{ flex: 1 }}>{coins >= GOLD_COMMENT ? 'Il reste en haut des commentaires.' : `Tu as ${coins} jetons.`}</Txt>
+        </Row>
+      )}
       <Button
         label="Envoyer" busy={busy} disabled={!text.trim()}
         onPress={async () => {
           setBusy(true);
-          if (await attempt(() => addComment(id, text))) {
+          if (await attempt(() => addComment(id, text, gold))) {
+            if (gold) buy('or', GOLD_COMMENT);
             setText('');
+            setGold(false);
             await reload();
           }
           setBusy(false);
@@ -58,7 +70,8 @@ function CommentRow({ comment, me, canDelete, onGone }: { comment: Comment; me: 
         <Avatar person={comment.author} size={32} />
         <View style={{ flex: 1 }}>
           <Txt v="small" c="muted">{comment.author.display_name}, {ago(Date.parse(comment.created_at), now)}</Txt>
-          <Txt>{comment.body}</Txt>
+          <Txt v={comment.gold ? 'strong' : 'body'}>{comment.body}</Txt>
+          {comment.gold ? <Txt v="label" c="gold">Encouragement en or</Txt> : null}
         </View>
         {canDelete ? (
           <IconButton

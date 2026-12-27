@@ -1,0 +1,39 @@
+import { dayKey } from './format';
+import { shiftDeadline } from './pause';
+import type { Bet, Pause, Workout } from './types';
+
+export type ShopItem = { id: string; kind: 'bouclier' | 'disques'; name: string; hint: string; price: number };
+
+export const SHOP: ShopItem[] = [
+  { id: 'bouclier', kind: 'bouclier', name: 'Bouclier de streak', hint: 'Protège une semaine manquée, tout seul', price: 200 },
+  { id: 'cuivre', kind: 'disques', name: 'Disques cuivre', hint: '', price: 150 },
+  { id: 'glacier', kind: 'disques', name: 'Disques glacier', hint: '', price: 150 },
+  { id: 'degrade', kind: 'disques', name: 'Disques dégradés', hint: '', price: 300 },
+  { id: 'neon', kind: 'disques', name: 'Disques néon', hint: '', price: 300 },
+];
+/** Un encouragement doré reste en haut des commentaires. */
+export const GOLD_COMMENT = 30;
+export const MAX_SHIELDS = 2;
+
+/** Couleurs des trois disques, du plus petit au plus grand. */
+export const PLATES: Record<string, [string, string, string]> = {
+  or: ['#F2C230', '#F2C230', '#F2C230'],
+  cuivre: ['#FF9A4D', '#FF9A4D', '#FF9A4D'],
+  glacier: ['#6FDCE3', '#6FDCE3', '#6FDCE3'],
+  degrade: ['#6FDCE3', '#2BD98A', '#F2C230'],
+  neon: ['#F2C230', '#FF7A6E', '#2BD98A'],
+};
+
+/** Fin d'un duel : le gagnant, et l'autre s'il a progressé. */
+export const DUEL_COINS = { win: 80, progress: 40 };
+
+export const STAKES = [50, 100, 150, 300];
+
+export type BetState = { status: 'running' | 'won' | 'lost'; done: number; deadline: string };
+
+/** Le pari est gagné dès que le compte y est, et perdu seulement une fois l'échéance passée. */
+export function betState(bet: Bet, sessions: Workout[], pauses: Pause[], today: string): BetState {
+  const deadline = shiftDeadline(bet.deadline, dayKey(bet.at), pauses, today);
+  const done = sessions.filter((w) => w.startedAt >= bet.at && dayKey(w.startedAt) <= deadline).length;
+  return { done, deadline, status: done >= bet.target ? 'won' : today > deadline ? 'lost' : 'running' };
+}

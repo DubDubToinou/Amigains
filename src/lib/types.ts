@@ -1,3 +1,5 @@
+import type { Zone } from '@/data/catalog';
+
 export type Objective = 'muscle' | 'force' | 'poids' | 'forme';
 
 export type SetEntry = {
@@ -6,6 +8,8 @@ export type SetEntry = {
   kg: number | null;
   reps: number | null;
   seconds: number | null;
+  /** Pente, résistance ou niveau de la machine. Absent des anciennes séances. */
+  setting?: number | null;
   done: boolean;
 };
 
@@ -23,13 +27,19 @@ export type Workout = {
   startedAt: number;
   endedAt: number;
   exercises: WorkoutExercise[];
+  /** Séance volontairement allégée : ses charges ne servent pas de référence ensuite. */
+  eased?: boolean;
 };
 
 export type ActiveWorkout = Omit<Workout, 'endedAt'> & {
   rest: { endsAt: number; totalSec: number } | null;
   /** Chronomètre en cours sur une série mesurée en temps. */
   stopwatch: { setId: string; startedAt: number } | null;
+  /** Séance passée affichée comme adversaire. */
+  ghost?: GhostPick | null;
 };
+
+export type GhostPick = 'avant' | 'derniere' | 'record';
 
 export type Routine = {
   id: string;
@@ -51,6 +61,28 @@ export type Goal = {
 
 export type BodyWeight = { date: string; kg: number };
 
+export type Level = 1 | 2 | 3;
+/** Réponses données avant une séance. 1 est la plus basse, 3 la plus haute. */
+export type Check = { date: string; sleep: Level; energy: Level; sore: Level; zones: Zone[] };
+
+/** Vacances, blessure, examens. `to` est le dernier jour inclus, `null` tant que la pause court. */
+export type Pause = { id: string; from: string; to: string | null };
+
+/** Bloc de 12 semaines autour d'un exercice. `start` est un lundi. */
+export type Season = { id: string; exerciseId: string; start: number; startKg: number; endedAt: number | null };
+
+export type TweakKind = 'leger' | 'variante' | 'souffle';
+/** Changement temporaire choisi pour débloquer un exercice. */
+export type Tweak = { exerciseId: string; kind: TweakKind; from: number; until: number; swap: string | null };
+
+export type RestKind = 'marche' | 'etirement' | 'sommeil';
+export type RestDay = { date: string; kind: RestKind };
+
+export type Purchase = { id: string; item: string; price: number; at: number };
+/** Jetons gagnés avec les autres. `id` empêche de les compter deux fois. */
+export type Bonus = { id: string; coins: number; at: number };
+export type Bet = { id: string; amount: number; target: number; at: number; deadline: string };
+
 export type Settings = {
   onboarded: boolean;
   objective: Objective;
@@ -60,4 +92,28 @@ export type Settings = {
   /** Rappel quand aucune séance n'a eu lieu depuis deux jours. */
   reminders: boolean;
   barKg: number;
+  /** Couleur des disques gagnés, achetée dans la boutique. */
+  plates: string;
 };
+
+export type Meal = { id: string; date: string; at: number; name: string; protein: number; kcal: number | null };
+export type FoodSettings = { proteinGoal: number | null; showKcal: boolean };
+
+/** `apres-seance` suit la séance du jour au lieu d'une heure fixe. */
+export type SupplementWhen = { type: 'heure'; hour: number; minute: number } | { type: 'apres-seance' };
+export type Supplement = {
+  id: string; name: string; dose: string; when: SupplementWhen;
+  /** Doses restantes dans le pot, si la personne veut être prévenue avant la fin. */
+  stock: number | null;
+};
+export type Intake = { supplementId: string; date: string; at: number };
+
+export type Waist = { date: string; cm: number };
+export type Evening = { date: string; note: string };
+
+export type Pose = 'face' | 'profil' | 'dos';
+/** `file` est un nom de fichier dans le dossier privé de l'application. */
+export type Photo = { id: string; date: string; pose: Pose; file: string };
+
+/** Mesures du jour lues sur la montre ou le téléphone, jamais envoyées. */
+export type HealthDay = { date: string; steps: number | null; sleepMin: number | null; restingHr: number | null };

@@ -2,14 +2,17 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseName, getExercise } from '@/data/catalog';
 import { useAuth } from '@/lib/auth';
 import { clock, dateLabel, duration, kg, num, plural, volumeLabel } from '@/lib/format';
-import { unlockedBy } from '@/lib/game';
+import { REWARDS, unlockedBy } from '@/lib/game';
+import { setText } from '@/lib/measures';
 import { doneSetCount, newRecords, workoutVolume } from '@/lib/workout';
 import { deleteWorkout, useStore } from '@/store/store';
+import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm } from '@/ui/dialogs';
 import { Coins } from '@/ui/game';
+import { useLife } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Empty, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
@@ -26,9 +29,10 @@ export default function WorkoutScreen() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const workouts = useStore((s) => s.workouts);
   const settings = useStore((s) => s.settings);
+  const life = useLife();
   const { session } = useAuth();
   const w = workouts.find((x) => x.id === id);
-  const won = useMemo(() => unlockedBy(id, workouts, settings), [id, workouts, settings]);
+  const won = useMemo(() => unlockedBy(id, workouts, settings, life), [id, workouts, settings, life]);
   if (!w || !won) return <Page><Empty title="Séance introuvable" text="Elle a peut-être été supprimée." /></Page>;
 
   const volume = workoutVolume(w);
@@ -60,7 +64,8 @@ export default function WorkoutScreen() {
             <Coins n={won.coins} />
           </Row>
         </Row>
-        {won.gain.xp ? null : <Txt c="muted">Valide au moins 3 séries pour qu’une séance rapporte de l’XP et des jetons.</Txt>}
+        {won.gain.xp ? null : <Txt c="muted">Valide au moins 3 séries ou 10 minutes de cardio pour qu’une séance rapporte de l’XP et des jetons.</Txt>}
+        {won.gain.comeback ? <Line icon="heart" color={c.accent} text="Bonus de retour" coins={REWARDS.coins.comeback} /> : null}
         {won.streak ? <Line icon="flame" color={c.streak} text={`Streak de ${plural(won.streak, 'semaine')}`} /> : null}
         {won.levelUp ? <Line icon="bolt" color={c.xp} text={`Niveau ${won.levelUp} atteint`} /> : null}
         {won.quests.map((q) => <Line key={q.id} icon="check" color={c.accent} text={`Quête : ${q.label}`} coins={q.coins} />)}
@@ -81,6 +86,7 @@ export default function WorkoutScreen() {
         </Card>
       ) : null}
 
+      <Button kind="plain" icon="camera" label="Ma photo de séance" onPress={() => router.push({ pathname: '/photo-session/[id]', params: { id: w.id } })} />
       <Button
         label="Partager avec la communauté" kind={fresh ? 'primary' : 'plain'}
         onPress={() =>
@@ -91,13 +97,14 @@ export default function WorkoutScreen() {
 
       {w.exercises.map((e) => (
         <Card key={e.id} style={{ gap: 6 }}>
-          <Txt v="heading">{exerciseName(e.exerciseId)}</Txt>
+          <Row>
+            <ExerciseThumb exercise={getExercise(e.exerciseId)} size={44} />
+            <Txt v="heading" style={{ flex: 1 }}>{exerciseName(e.exerciseId)}</Txt>
+          </Row>
           {e.sets.map((s, i) => (
             <Txt key={s.id}>
               {s.kind === 'warmup' ? 'Échauffement' : `Série ${e.sets.slice(0, i + 1).filter((x) => x.kind === 'work').length}`} :{' '}
-              {[s.kg ? kg(s.kg) : null, e.mode === 'time' ? clock(s.seconds ?? 0) : plural(s.reps ?? 0, 'répétition')]
-                .filter(Boolean)
-                .join(' × ')}
+              {setText(e.exerciseId, e.mode, s)}
             </Txt>
           ))}
         </Card>
@@ -116,7 +123,7 @@ export default function WorkoutScreen() {
   );
 }
 
-function Line({ icon, color, text, coins }: { icon: 'flame' | 'bolt' | 'check' | 'medal' | 'trophy'; color: string; text: string; coins?: number }) {
+function Line({ icon, color, text, coins }: { icon: 'heart' | 'flame' | 'bolt' | 'check' | 'medal' | 'trophy'; color: string; text: string; coins?: number }) {
   return (
     <Row>
       <Icon name={icon} size={20} color={color} />

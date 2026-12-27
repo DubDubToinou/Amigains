@@ -7,6 +7,7 @@ import { clock, dateLabel, kg, plural } from '@/lib/format';
 import { bestOf, exerciseHistory } from '@/lib/workout';
 import { toggleFavorite, useStore } from '@/store/store';
 import { Bars } from '@/ui/charts';
+import { ExerciseVisual } from '@/ui/exercise-visual';
 import { Button, Card, Empty, IconButton, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
 
@@ -43,6 +44,7 @@ export default function ExerciseScreen() {
         }}
       />
       <Txt v="title">{e.name}</Txt>
+      <ExerciseVisual exercise={e} />
       <Card>
         <Row style={{ flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 12 }}>
           <Fact label="Muscle principal" value={e.muscle[0].toUpperCase() + e.muscle.slice(1)} />
