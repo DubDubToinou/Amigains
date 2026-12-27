@@ -30,7 +30,8 @@ export function morningReminders(d: MorningData, now: number): Planned[] {
     if (m.kind === 'pause' || m.kind === 'fait') return [];
     return [{
       id: `matin:${day}`, at: time, url: '/morning', title: `Objectif du jour : ${m.goal}`,
-      body: [m.state, ...m.habits.slice(0, 1), m.advice].join(' '),
+      // La question d'abord : c'est elle qui invite à ouvrir le bilan.
+      body: [...(d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.advice].join(' '),
     }];
   });
 }

@@ -106,6 +106,8 @@ export type Settings = {
   eveningReminder: boolean;
   /** Bilan de la semaine, le dimanche soir. */
   weeklyReview: boolean;
+  /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
+  notificationsAsked?: boolean;
   barKg: number;
   /** Couleur des disques gagnés, achetée dans la boutique. */
   plates: string;

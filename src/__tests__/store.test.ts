@@ -80,3 +80,9 @@ test('changer de compte ne transfère pas les séances de l’ancien', () => {
   expect(store.getState().workouts.map((w) => w.id)).toEqual([local]);
   expect(store.getState().synced).toEqual([]);
 });
+
+test('notifications actives au départ, bilan à 8 h', () => {
+  expect(store.getState().settings).toMatchObject({
+    morning: { hour: 8, minute: 0 }, reminders: true, eveningReminder: true, weeklyReview: true,
+  });
+});

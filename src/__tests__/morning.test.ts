@@ -55,7 +55,7 @@ test('les matins sont programmés un par un, jamais en pause ni une fois la séa
   const list = morningReminders(data({ workouts: on(20, 21) }), at(21, 20));
   expect(list.map((n) => n.id)).toEqual([22, 23, 24, 25, 26, 27].map((d) => `matin:2026-12-${d}`));
   expect(list[0]).toMatchObject({ at: at(22), title: 'Objectif du jour : Récupérer', url: '/morning' });
-  expect(list[0].body).toContain('Séance faite hier');
+  expect(list[0].body).toMatch(/^Quelle est ta météo du jour .*Séance faite hier/);
   const pauses = [{ id: 'p', from: '2026-12-21', to: '2026-12-24' }];
   expect(morningReminders(data({ pauses }), at(21, 7)).map((n) => n.id.slice(-2))).toEqual(['25', '26', '27']);
   expect(morningReminders(data({ workouts: [workout(day(21, 6), [three()])] }), at(21, 7))[0].id).toBe('matin:2026-12-22');
@@ -71,7 +71,7 @@ test('aucune donnée de santé dans une notification, elle reste dans l’app', 
   expect(morningFor(d, at(21)).body).toContain('On fait court');
   expect(morningFor(d, at(22)).body).toContain('5 h 12');
   const text = JSON.stringify([...morningReminders(d, at(21, 7)), ...weeklyReminder(d, at(21, 7)), ...trainingReminder(d, at(21, 7))].map((n) => [n.title, n.body]));
-  expect(text).not.toMatch(/sommeil|nuit|énergie|courbature|poids|81|météo|kg|5 h 12/i);
+  expect(text).not.toMatch(/sommeil|nuit|énergie|courbature|poids|81|allég|kg|5 h 12/i);
 });
 
 test('soirée, semaine et rappel de séance', () => {

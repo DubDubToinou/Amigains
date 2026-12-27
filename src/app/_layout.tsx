@@ -139,6 +139,7 @@ export default function RootLayout() {
           <Stack.Screen name="post-new" options={{ title: 'Publier', presentation: 'modal' }} />
           <Stack.Screen name="post/[id]" options={{ title: 'Publication' }} />
           <Stack.Screen name="user/[id]" options={{ title: 'Profil' }} />
+          <Stack.Screen name="invite" options={{ title: 'Inviter des amis' }} />
           <Stack.Screen name="people" options={{ title: 'Trouver des amis' }} />
           <Stack.Screen name="challenge-new" options={{ title: 'Nouveau défi', presentation: 'modal' }} />
           <Stack.Screen name="challenge/[id]" options={{ title: 'Défi' }} />

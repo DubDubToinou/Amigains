@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 import { PROGRAMS } from '@/data/programs';
-import { dateLabel } from '@/lib/format';
+import { dateLabel, dayKey } from '@/lib/format';
 import { morningFor, type MorningAction } from '@/lib/morning';
 import { PROFILES } from '@/lib/profile';
 import { getState, startProgram, startRoutine, useStore } from '@/store/store';
@@ -27,11 +27,20 @@ export default function MorningScreen() {
   const p = useProgress();
   const active = useStore((s) => s.active);
   const morning = useStore((s) => s.settings.morning);
+  const checks = useStore((s) => s.checks);
+  const ask = m.kind !== 'pause' && !checks.some((x) => x.date === dayKey(now));
 
   return (
     <Page>
       <Txt v="title">Ton bilan du jour</Txt>
       <Txt c="muted">{dateLabel(now)}</Txt>
+      {ask ? (
+        <Card>
+          <Txt v="heading">Quelle est ta météo du jour ?</Txt>
+          <Txt c="muted">Ta nuit, ton énergie, tes courbatures. Ton objectif et tes défis s’adaptent à ta réponse.</Txt>
+          <Button label="Donner ma météo" icon="heart" onPress={() => router.push('/check')} />
+        </Card>
+      ) : null}
       <GlossCard>
         <Txt v="small" c="onGlossMuted">Objectif du jour, {PROFILES[m.profile].toLowerCase()}</Txt>
         <Txt v="title" c="onGloss">{m.goal}</Txt>
@@ -41,7 +50,7 @@ export default function MorningScreen() {
         <Button label={`Reprendre : ${active.title}`} icon="play" onPress={() => router.push('/session')} />
       ) : (
         <Button
-          label={m.action.type === 'open' ? m.action.label : 'Commencer la séance'} icon={m.action.type === 'open' ? undefined : 'play'}
+          kind={ask ? 'plain' : 'primary'} label={m.action.type === 'open' ? m.action.label : 'Commencer la séance'} icon={m.action.type === 'open' ? undefined : 'play'}
           onPress={() => run(m.action)}
         />
       )}
@@ -49,10 +58,7 @@ export default function MorningScreen() {
         <Txt v="heading">Où tu en es</Txt>
         <WeekBar done={p.week.done} target={p.week.target} />
         <Txt>{m.state}</Txt>
-        <ListRow
-          title={m.body ? 'Ta forme' : 'Comment tu te sens ?'} subtitle={m.body ?? 'Nuit, énergie, courbatures : trois réponses'}
-          left={<Disc icon="heart" />} onPress={() => router.push('/check')}
-        />
+        {m.body ? <ListRow title="Ta météo du jour" subtitle={m.body} left={<Disc icon="heart" />} onPress={() => router.push('/check')} /> : null}
       </Card>
       {m.kind === 'pause' ? null : <QuestList title="Défis du jour" quests={p.quests.filter((q) => q.period === 'day')} />}
       {m.habits.length ? (

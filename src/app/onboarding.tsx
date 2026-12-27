@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Platform } from 'react-native';
 
 import type { Objective } from '@/lib/types';
 import { setWeeklyTarget, updateSettings } from '@/store/store';
@@ -20,6 +21,12 @@ export default function Onboarding() {
       <Txt c="muted">
         Chaque séance ajoute un disque. Une semaine chargée prolonge ton streak, et tes jours de repos ne le cassent pas.
       </Txt>
+      {Platform.OS === 'web' ? null : (
+        <Txt c="muted">
+          Chaque matin à 8 h, je te demande ta météo du jour et je te donne ton objectif. Ton téléphone va te demander ton accord,
+          et tout se règle ou se coupe dans les réglages.
+        </Txt>
+      )}
       <Button
         label="Commencer"
         onPress={() => {

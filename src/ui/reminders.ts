@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
 import type { MorningData } from '@/lib/morning';
-import { syncTopic } from '@/lib/notify';
+import { askPermission, syncTopic } from '@/lib/notify';
 import { eveningReminders, morningReminders, trainingReminder, weeklyReminder } from '@/lib/reminders';
 import { supplementReminders } from '@/lib/supplements';
-import { useStore } from '@/store/store';
+import { updateSettings, useStore } from '@/store/store';
 import { useLife } from '@/ui/hooks';
 
 /** Ce que regarde le bilan du matin. */
@@ -31,6 +31,13 @@ export function useReminders() {
   const intakes = useStore((s) => s.intakes);
   const data = useMorningData();
   const [visit, setVisit] = useState(0);
+  const { onboarded, notificationsAsked } = data.settings;
+  // Les notifications sont actives au départ, mais le téléphone exige un accord : demandé une fois, après l'accueil.
+  useEffect(() => {
+    if (!ready || !onboarded || notificationsAsked) return;
+    updateSettings({ notificationsAsked: true });
+    void askPermission().then((ok) => { if (ok) setVisit((n) => n + 1); }).catch(() => {});
+  }, [ready, onboarded, notificationsAsked]);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') setVisit((n) => n + 1); });
     return () => sub.remove();

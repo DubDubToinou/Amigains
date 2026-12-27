@@ -10,6 +10,7 @@ const ICONS = {
   stats: both('chart.bar.fill', 'bar_chart'),
   goals: both('target', 'target'),
   community: both('person.2.fill', 'group'),
+  invite: both('person.badge.plus', 'person_add'),
   profile: both('person.crop.circle.fill', 'account_circle'),
   flame: both('flame.fill', 'local_fire_department'),
   coin: both('circle.circle.fill', 'toll'),
