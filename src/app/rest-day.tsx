@@ -7,6 +7,7 @@ import type { RestKind } from '@/lib/types';
 import { weekStart } from '@/lib/workout';
 import { logRest, useStore } from '@/store/store';
 import { Disc, Info } from '@/ui/blocks';
+import { useCoinGains } from '@/ui/coin-burst';
 import { Coins } from '@/ui/game';
 import { useNow } from '@/ui/hooks';
 import { Icon, type IconName } from '@/ui/icons';
@@ -23,6 +24,7 @@ const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] 
 export default dailyScreen(RestDayScreen);
 
 function RestDayScreen() {
+  useCoinGains();
   const c = useColors();
   const today = dayKey(useNow(60000));
   const workouts = useStore((s) => s.workouts);

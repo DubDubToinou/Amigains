@@ -67,6 +67,14 @@
         }
       ],
       [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Amigains utilise la caméra pour ta photo du mois et pour lire les codes-barres.",

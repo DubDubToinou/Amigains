@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { exerciseName, getExercise } from '@/data/catalog';
@@ -7,9 +7,14 @@ import { savedName, tr } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { clock, dateLabel, duration, kg, num, plural, volumeLabel } from '@/lib/format';
 import { REWARDS, unlockedBy } from '@/lib/game';
+import { newId } from '@/lib/id';
 import { setText } from '@/lib/measures';
+import { routinesFull, usePremium } from '@/lib/premium';
+import { worthRoutine } from '@/lib/routine-from';
 import { doneSetCount, newRecords, workoutVolume } from '@/lib/workout';
 import { deleteWorkout, useStore } from '@/store/store';
+import { Info } from '@/ui/blocks';
+import { celebrateCoins } from '@/ui/coin-burst';
 import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm } from '@/ui/dialogs';
 import { Coins } from '@/ui/game';
@@ -27,17 +32,25 @@ const Big = ({ value, label }: { value: string; label: string }) => (
 
 export default function WorkoutScreen() {
   const c = useColors();
-  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
+  /** `fresh` : la séance vient de se terminer. `free` : elle a été faite sans programme. */
+  const { id, fresh, free } = useLocalSearchParams<{ id: string; fresh?: string; free?: string }>();
   const workouts = useStore((s) => s.workouts);
   const settings = useStore((s) => s.settings);
+  const routines = useStore((s) => s.routines);
+  const { locked } = usePremium();
+  const [declined, setDeclined] = useState(false);
   const life = useLife();
   const { session } = useAuth();
   const w = workouts.find((x) => x.id === id);
   const won = useMemo(() => unlockedBy(id, workouts, settings, life), [id, workouts, settings, life]);
+  const coins = fresh ? (won?.coins ?? 0) : 0;
+  useEffect(() => celebrateCoins(coins), [coins]);
   if (!w || !won) return <Page><Empty title={tr('Séance introuvable')} text={tr('Elle a peut-être été supprimée.')} /></Page>;
 
   const volume = workoutVolume(w);
   const records = newRecords(w, workouts);
+  // Trois programmes au plus en gratuit : inutile de proposer ce qui ne pourra pas être enregistré.
+  const offerRoutine = !!free && !declined && !routinesFull(routines.length, locked) && worthRoutine(w, routines);
 
   return (
     <Page>
@@ -83,6 +96,18 @@ export default function WorkoutScreen() {
             />
           ))}
         </Card>
+      ) : null}
+
+      {offerRoutine ? (
+        <Info icon="exercises" title={tr('En faire un programme ?')} text={tr('Retrouve ces exercices, séries et temps de repos en un geste. Tu pourras tout ajuster avant d’enregistrer.')}>
+          <Row>
+            <Button kind="plain" label={tr('Non merci')} style={{ flex: 1 }} onPress={() => setDeclined(true)} />
+            <Button
+              kind="plain" icon="plus" label={tr('Créer')} style={{ flex: 1 }}
+              onPress={() => router.push({ pathname: '/routine/[id]', params: { id: newId(), from: w.id } })}
+            />
+          </Row>
+        </Info>
       ) : null}
 
       <Button kind="plain" icon="camera" label={tr('Partager en photo ou en story')} onPress={() => router.push({ pathname: '/photo-session/[id]', params: { id: w.id } })} />

@@ -3,11 +3,13 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, TextInput, View } from 'react-native';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getExercise } from '@/data/catalog';
 import { savedName, tr } from '@/i18n';
 import { clock, dateLabel, dayKey, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
+import { doubtfulDuration } from '@/lib/duration';
 import { askPermission, syncRestAlert } from '@/lib/notify';
 import { findGhost, GHOSTS, race, type Ghost, type Unit } from '@/lib/ghost';
 import type { SetEntry, WorkoutExercise } from '@/lib/types';
@@ -19,6 +21,7 @@ import {
   setGhost, setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
 } from '@/store/store';
 import { BarLoad } from '@/ui/barbell';
+import { DurationCheck } from '@/ui/duration-check';
 import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
@@ -26,13 +29,10 @@ import { Icon } from '@/ui/icons';
 import { Button, Card, Chip, Empty, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
 import { FONT, MAX_WIDTH, useColors } from '@/ui/theme';
 
-const buzz = (kind: 'set' | 'rest' | 'error') => {
+const buzz = (kind: 'set' | 'error') => {
   if (Platform.OS === 'web') return;
   if (kind === 'set') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  else
-    void Haptics.notificationAsync(
-      kind === 'rest' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error,
-    );
+  else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 };
 
 /** Champ numérique qui garde la saisie telle quelle (« 82, ») tant qu'elle est en cours. */
@@ -80,55 +80,73 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
     notice(time ? tr('Durée manquante') : tr('Répétitions manquantes'), tr('Renseigne la série avant de la valider.'));
   };
 
+  const remove = () => removeSet(ex.id, set.id);
+  // Le lecteur d'écran supprime par le menu d'actions, sans faire le geste.
+  const removable = {
+    accessibilityActions: [{ name: 'delete', label: tr('Supprimer la série {0}', index) }],
+    onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => { if (e.nativeEvent.actionName === 'delete') remove(); },
+  };
+
   return (
-    <Row style={{ gap: 6, borderRadius: 10, backgroundColor: set.done ? c.doneSoft : undefined }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={tr('{0}. Toucher pour changer le type', set.kind === 'warmup' ? tr('Échauffement') : tr('Série {0}', index))}
-        onPress={() => updateSet(ex.id, set.id, { kind: set.kind === 'warmup' ? 'work' : 'warmup' })}
-        style={{ width: 34, height: 46, alignItems: 'center', justifyContent: 'center' }}>
-        <Txt v="heading" c={set.kind === 'warmup' ? 'muted' : 'text'}>{name}</Txt>
-      </Pressable>
-      {side === 'kg' ? (
-        <NumInput label={tr('Poids série {0}', index)} value={set.kg} onChange={(v) => updateSet(ex.id, set.id, { kg: v })} />
-      ) : side ? (
-        <NumInput label={tr('{0} série {1}', side.label, index)} value={set.setting ?? null} onChange={(v) => updateSet(ex.id, set.id, { setting: v })} />
-      ) : null}
-      {time ? (
-        running ? (
-          <View style={{ flex: 1, alignItems: 'center' }}>
-            <Txt v="heading" c="accent">{clock((now - watch.startedAt) / 1000)}</Txt>
-          </View>
+    <Swipeable
+      overshootRight={false} dragOffsetFromRight={-20} containerStyle={{ borderRadius: 10 }}
+      renderRightActions={() => (
+        // Caché derrière la ligne tant qu'elle n'a pas glissé : le lecteur d'écran passe par le menu d'actions.
+        <Pressable
+          accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          accessibilityRole="button" accessibilityLabel={tr('Supprimer la série {0}', index)} onPress={remove}
+          style={{ width: 104, alignItems: 'center', justifyContent: 'center', backgroundColor: c.danger }}>
+          <Txt v="strong" style={{ color: c.surface }}>{tr('Supprimer')}</Txt>
+        </Pressable>
+      )}>
+      <Row style={{ gap: 6, backgroundColor: set.done ? c.doneSoft : c.surface }}>
+        <Pressable
+          {...removable} accessibilityRole="button"
+          accessibilityLabel={tr('{0}. Toucher pour changer le type', set.kind === 'warmup' ? tr('Échauffement') : tr('Série {0}', index))}
+          onPress={() => updateSet(ex.id, set.id, { kind: set.kind === 'warmup' ? 'work' : 'warmup' })}
+          style={{ width: 34, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+          <Txt v="heading" c={set.kind === 'warmup' ? 'muted' : 'text'}>{name}</Txt>
+        </Pressable>
+        {side === 'kg' ? (
+          <NumInput label={tr('Poids série {0}', index)} value={set.kg} onChange={(v) => updateSet(ex.id, set.id, { kg: v })} />
+        ) : side ? (
+          <NumInput label={tr('{0} série {1}', side.label, index)} value={set.setting ?? null} onChange={(v) => updateSet(ex.id, set.id, { setting: v })} />
+        ) : null}
+        {time ? (
+          running ? (
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <Txt v="heading" c="accent">{clock((now - watch.startedAt) / 1000)}</Txt>
+            </View>
+          ) : (
+            <NumInput
+              integer={!long} minutes={long} label={tr('{0} série {1}', long ? tr('Minutes') : tr('Secondes'), index)} value={set.seconds}
+              onChange={(v) => updateSet(ex.id, set.id, { seconds: v })}
+            />
+          )
         ) : (
           <NumInput
-            integer={!long} minutes={long} label={tr('{0} série {1}', long ? tr('Minutes') : tr('Secondes'), index)} value={set.seconds}
-            onChange={(v) => updateSet(ex.id, set.id, { seconds: v })}
+            integer label={tr('Répétitions série {0}', index)} value={set.reps}
+            onChange={(v) => updateSet(ex.id, set.id, { reps: v })}
           />
-        )
-      ) : (
-        <NumInput
-          integer label={tr('Répétitions série {0}', index)} value={set.reps}
-          onChange={(v) => updateSet(ex.id, set.id, { reps: v })}
-        />
-      )}
-      {time ? (
-        <IconButton
-          icon={running ? 'stop' : 'play'} color={c.text}
-          label={running ? tr('Arrêter le chronomètre') : tr('Lancer le chronomètre')}
-          onPress={() => toggleStopwatch(ex.id, set.id)}
-        />
-      ) : null}
-      <Pressable
-        accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel={tr('Valider la série {0}', index)}
-        onPress={toggle}
-        style={{
-          width: 48, height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-          backgroundColor: set.done ? c.accent : c.line,
-        }}>
-        <Icon name="check" size={22} color={set.done ? c.onAccent : c.muted} />
-      </Pressable>
-      <IconButton icon="close" size={16} label={tr('Supprimer la série {0}', index)} onPress={() => removeSet(ex.id, set.id)} />
-    </Row>
+        )}
+        {time ? (
+          <IconButton
+            icon={running ? 'stop' : 'play'} color={c.text}
+            label={running ? tr('Arrêter le chronomètre') : tr('Lancer le chronomètre')}
+            onPress={() => toggleStopwatch(ex.id, set.id)}
+          />
+        ) : null}
+        <Pressable
+          {...removable} accessibilityRole="checkbox" accessibilityState={{ checked: set.done }} accessibilityLabel={tr('Valider la série {0}', index)}
+          onPress={toggle}
+          style={{
+            width: 48, height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: set.done ? c.accent : c.line,
+          }}>
+          <Icon name="check" size={22} color={set.done ? c.onAccent : c.muted} />
+        </Pressable>
+      </Row>
+    </Swipeable>
   );
 }
 
@@ -201,6 +219,7 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
                     .join(long ? ' ; ' : ', '))
                 : tr('Première fois')}
             </Txt>
+            <Txt v="small" c="muted">{tr('Repos : {0}', ex.restSec ? clock(ex.restSec) : tr('aucun'))}</Txt>
           </View>
         </Pressable>
         <IconButton icon="more" label={tr('Options de l’exercice')} onPress={() => setOpen(!open)} />
@@ -233,6 +252,7 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
               }}
             />
           </Row>
+          <Txt v="small" c="muted">{tr('Pour supprimer une série, glisse sa ligne vers la gauche.')}</Txt>
         </View>
       ) : null}
 
@@ -247,7 +267,7 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
         <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>{tr('N°')}</Txt>
         {side ? <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{side === 'kg' ? 'kg' : side.label}</Txt> : null}
         <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'reps' ? tr('Répétitions') : long ? tr('Minutes') : tr('Secondes')}</Txt>
-        <View style={{ width: ex.mode === 'time' ? 140 : 94 }} />
+        <View style={{ width: ex.mode === 'time' ? 94 : 48 }} />
       </Row>
       {ex.sets.map((x) => (
         <SetRow key={x.id} ex={ex} set={x} index={x.kind === 'work' ? ++n : n} />
@@ -263,15 +283,8 @@ function RestBar() {
   const rest = useStore((s) => s.active?.rest);
   const now = useNow(250);
   const left = rest ? Math.ceil((rest.endsAt - now) / 1000) : 0;
-  const over = !!rest && left <= 0;
 
-  useEffect(() => {
-    if (!over) return;
-    buzz('rest');
-    stopRest();
-  }, [over]);
-
-  if (!rest || over) return null;
+  if (!rest || left <= 0) return null; // `useRestEnd` termine le repos et sonne.
   return (
     <View style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.line, paddingBottom: bottom }}>
       <View style={{ padding: 14, gap: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}>
@@ -304,6 +317,7 @@ export default function Session() {
   const checked = useStore((s) => s.checks).some((x) => active && x.date === dayKey(active.startedAt));
   const hasPast = !!active?.exercises.some((e) => lastPerformance(workouts, e.exerciseId));
   const endsAt = active?.rest?.endsAt ?? null;
+  const [doubt, setDoubt] = useState<ReturnType<typeof doubtfulDuration>>(null);
 
   useEffect(() => {
     if (getState().active) void askPermission().catch(() => {});
@@ -320,12 +334,17 @@ export default function Session() {
   if (!active) return null;
 
   const left = active.exercises.reduce((n, e) => n + e.sets.filter((s) => !s.done).length, 0);
+  const save = (minutes: number | null) => {
+    const id = finishActive(minutes);
+    if (id) router.replace({ pathname: '/workout/[id]', params: { id, fresh: '1', ...(active.free ? { free: '1' } : null) } });
+  };
   const finish = async () => {
     if (!doneSetCount(active)) return notice(tr('Aucune série validée'), tr('Coche au moins une série avant de terminer.'));
     if (left && !(await confirm(tr('Terminer la séance ?'), tr('{0} ne seront pas gardées.', plural(left, 'série non validée', 'séries non validées')), tr('Terminer'))))
       return;
-    const id = finishActive();
-    if (id) router.replace({ pathname: '/workout/[id]', params: { id, fresh: '1' } });
+    const odd = doubtfulDuration(active, Date.now());
+    if (odd) setDoubt(odd);
+    else save(null);
   };
   const drop = async () => {
     if (!(await confirm(tr('Abandonner la séance ?'), tr('Rien ne sera enregistré.'), tr('Abandonner')))) return;
@@ -333,6 +352,7 @@ export default function Session() {
     router.dismissTo('/');
   };
 
+  if (doubt) return <DurationCheck {...doubt} onSave={save} onBack={() => setDoubt(null)} />;
   return (
     <Page footer={<RestBar />}>
       <Card>
