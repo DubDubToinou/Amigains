@@ -16,7 +16,7 @@ const TEXT: [keyof Colors, keyof Colors][] = [
   ['muted', 'bg'], ['muted', 'surface'], ['muted', 'sunken'],
   ['accent', 'surface'], ['accent', 'bg'], ['danger', 'surface'], ['danger', 'bg'], ['gold', 'surface'],
   ['streak', 'surface'], ['xp', 'surface'],
-  ['onAccent', 'accent'], ['onGloss', 'glossTop'], ['onGlossMuted', 'glossTop'], ['onGlossMuted', 'glossBottom'], ['onGloss', 'glossBottom'], ['onGold', 'goldFill'],
+  ['onAccent', 'accent'], ['onGloss', 'gloss'], ['onGlossMuted', 'gloss'], ['onGlossAccent', 'gloss'], ['onGold', 'goldFill'],
 ];
 
 test.each([['clair', light], ['sombre', dark]])('contrastes du thème %s', (_name, c) => {

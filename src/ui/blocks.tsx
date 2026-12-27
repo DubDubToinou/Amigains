@@ -6,17 +6,18 @@ import { Icon, type IconName } from './icons';
 import { Card, Row, Txt } from './kit';
 import { useColors, type Colors } from './theme';
 
-/** Pastille ronde avec une icône ou une initiale. */
-export function Disc({ icon, text, size = 40, bg, fg }: { icon?: IconName; text?: string; size?: number; bg?: string; fg?: string }) {
+/** Icône ou initiale en tête de ligne. Le fond rond n'apparaît que si on le demande. */
+export function Disc({ icon, text, size = 28, bg, fg }: { icon?: IconName; text?: string; size?: number; bg?: string; fg?: string }) {
   const c = useColors();
-  const color = fg ?? c.accent;
+  const color = fg ?? c.muted;
+  const plain = !bg && !text;
   return (
     <View
       style={{
         width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: bg ?? c.sunken,
+        backgroundColor: plain ? undefined : bg ?? c.sunken,
       }}>
-      {icon ? <Icon name={icon} size={size * 0.52} color={color} /> : null}
+      {icon ? <Icon name={icon} size={plain ? 24 : size * 0.6} color={color} /> : null}
       {text ? <Txt v="heading" style={{ color, fontSize: size * 0.46, lineHeight: size * 0.6 }}>{text}</Txt> : null}
     </View>
   );
@@ -30,7 +31,7 @@ export function Info({ icon, title, text, color, children }: {
   return (
     <Card style={{ gap: 8 }}>
       <Row>
-        <Icon name={icon} size={22} color={c[color ?? 'accent']} />
+        <Icon name={icon} size={22} color={c[color ?? 'muted']} />
         <Txt v="strong" style={{ flex: 1 }}>{title}</Txt>
       </Row>
       {text ? <Txt c="muted">{text}</Txt> : null}
@@ -39,10 +40,10 @@ export function Info({ icon, title, text, color, children }: {
   );
 }
 
-/** Chiffre et légende, à poser côte à côte. `gloss` pour la carte brillante. */
+/** Chiffre et légende, à poser côte à côte. `gloss` sur l'aplat vert. */
 export const Figure = ({ value, label, gloss }: { value: string; label: string; gloss?: boolean }) => (
   <View style={{ flex: 1 }}>
-    <Txt v="title" c={gloss ? 'onGloss' : 'text'} numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 24, lineHeight: 29 }}>{value}</Txt>
+    <Txt v="title" c={gloss ? 'onGloss' : 'text'} numberOfLines={1} adjustsFontSizeToFit>{value}</Txt>
     <Txt v="small" c={gloss ? 'onGlossMuted' : 'muted'}>{label}</Txt>
   </View>
 );
@@ -64,18 +65,18 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
           <View style={{ alignItems: 'center', gap: 4, paddingBottom: 4 }}>
             <View
               style={{
-                width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+                width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: x.state === 'done' ? c.accent : x.state === 'final' ? c.goldFill : x.state === 'now' ? c.bg : c.line,
-                borderWidth: x.state === 'now' ? 4 : 0, borderColor: c.accent,
+                borderWidth: x.state === 'now' ? 3 : 0, borderColor: c.accent,
               }}>
-              {x.state === 'done' ? <Icon name="check" size={18} color={c.onAccent} /> : null}
-              {x.state === 'final' ? <Icon name="flag" size={18} color={c.onGold} /> : null}
+              {x.state === 'done' ? <Icon name="check" size={15} color={c.onAccent} /> : null}
+              {x.state === 'final' ? <Icon name="flag" size={15} color={c.onGold} /> : null}
             </View>
             {i < items.length - 1 ? (
-              <View style={{ width: 4, flex: 1, minHeight: 16, borderRadius: 2, backgroundColor: x.state === 'done' ? c.accent : c.line }} />
+              <View style={{ width: 2, flex: 1, minHeight: 16, backgroundColor: x.state === 'done' ? c.accent : c.line }} />
             ) : null}
           </View>
-          <View style={{ flex: 1, paddingTop: 5, paddingBottom: 14 }}>
+          <View style={{ flex: 1, paddingTop: 2, paddingBottom: 14 }}>
             <Txt v="strong">{x.title}</Txt>
             {x.text ? <Txt v="small" c="muted">{x.text}</Txt> : null}
           </View>
@@ -132,10 +133,10 @@ export function Choice<T extends string | number>({ label, options, value, onCha
               key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${label} : ${o.label}`}
               onPress={() => onChange(o.value)}
               style={{
-                flex: 1, minHeight: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
-                backgroundColor: on ? c.accent : c.sunken,
+                flex: 1, minHeight: 46, borderRadius: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
+                backgroundColor: on ? c.text : c.sunken,
               }}>
-              <Txt v="label" style={{ color: on ? c.onAccent : c.text, textAlign: 'center' }}>{o.label}</Txt>
+              <Txt v="label" style={{ color: on ? c.bg : c.text, textAlign: 'center' }}>{o.label}</Txt>
             </Pressable>
           );
         })}

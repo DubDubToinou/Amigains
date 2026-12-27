@@ -28,10 +28,20 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Gabarito
+## Barlow et Barlow Condensed
 
-Police de l’application, distribuée par `@expo-google-fonts/gabarito`.
-Licence SIL Open Font License 1.1 : Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+Polices de l’application, distribuées par `@expo-google-fonts/barlow` et `@expo-google-fonts/barlow-condensed`.
+Licence SIL Open Font License 1.1 : Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+## Phosphor Icons
+
+Les icônes (`src/ui/icon-paths.ts`) viennent de <https://github.com/phosphor-icons/core>.
+MIT License, Copyright (c) 2023 Phosphor Icons. Le texte de la licence est celui reproduit plus haut.
+
+## react-native-body-highlighter
+
+La planche anatomique (`src/data/anatomy.ts`) vient de <https://github.com/HichamELBSI/react-native-body-highlighter>.
+MIT License, Copyright (c) 2022 ELABBASSI Hicham. Le texte de la licence est celui reproduit plus haut.
 
 ## Aliments
 

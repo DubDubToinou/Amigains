@@ -48,7 +48,7 @@ function RestDayScreen() {
         <Pressable
           key={k.value} accessibilityRole="radio" disabled={trained} accessibilityState={{ checked: mine?.kind === k.value, disabled: trained }}
           onPress={() => logRest(k.value)}
-          style={{ borderRadius: 14, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.surface, opacity: trained ? 0.5 : 1, borderWidth: 2, borderColor: mine?.kind === k.value ? c.accent : 'transparent' }}>
+          style={{ borderRadius: 6, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.sunken, opacity: trained ? 0.5 : 1, borderWidth: 2, borderColor: mine?.kind === k.value ? c.accent : 'transparent' }}>
           <ListRow
             title={k.title} subtitle={k.text} left={<Disc icon={k.icon} />}
             right={mine?.kind === k.value ? <Icon name="check" color={c.accent} /> : <Row><Coins n={REWARDS.coins.rest} /></Row>}

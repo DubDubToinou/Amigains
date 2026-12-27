@@ -32,9 +32,8 @@ export function Bars({ data, title, dots }: { data: Bar[]; title: string; dots?:
                 width: 12, height: 12, borderRadius: 6, marginBottom: (d.value / max) * 96,
                 backgroundColor: c.accent, opacity: d.key === current.key ? 1 : 0.45,
               } : {
-                width: '60%', maxWidth: 22, height: d.value ? Math.max(4, (d.value / max) * 112) : 0,
-                borderTopLeftRadius: 4, borderTopRightRadius: 4,
-                backgroundColor: c.accent, opacity: d.key === current.key ? 1 : 0.45,
+                width: '70%', maxWidth: 30, height: d.value ? Math.max(4, (d.value / max) * 112) : 0,
+                backgroundColor: d.key === current.key ? c.accent : c.bar,
               }}
             />
           </Pressable>

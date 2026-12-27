@@ -1,7 +1,7 @@
-import { Gabarito_400Regular } from '@expo-google-fonts/gabarito/400Regular';
-import { Gabarito_600SemiBold } from '@expo-google-fonts/gabarito/600SemiBold';
-import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
-import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
+import { Barlow_500Medium } from '@expo-google-fonts/barlow/500Medium';
+import { Barlow_600SemiBold } from '@expo-google-fonts/barlow/600SemiBold';
+import { Barlow_700Bold } from '@expo-google-fonts/barlow/700Bold';
+import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider, type Href } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -31,7 +31,7 @@ const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '
 export default function RootLayout() {
   const dark = useColorScheme() === 'dark';
   const c = useColors();
-  const [fonts, fontError] = useFonts({ Gabarito_400Regular, Gabarito_600SemiBold, Gabarito_700Bold, Gabarito_800ExtraBold });
+  const [fonts, fontError] = useFonts({ Barlow_500Medium, Barlow_600SemiBold, Barlow_700Bold, BarlowCondensed_600SemiBold });
   const ready = useStore((s) => s.ready);
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
@@ -83,7 +83,7 @@ export default function RootLayout() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerTitleStyle: { fontFamily: FONT.heading, fontSize: 20 },
+          headerTitleStyle: { fontFamily: FONT.strong, fontSize: 17 },
           headerBackButtonDisplayMode: 'minimal',
           headerShadowVisible: false,
         }}>

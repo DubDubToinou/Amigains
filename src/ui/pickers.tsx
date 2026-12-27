@@ -14,7 +14,7 @@ export function ObjectivePicker({ value, onChange, without }: { value: Objective
         <Pressable
           key={o} accessibilityRole="radio" accessibilityState={{ checked: o === value }} onPress={() => onChange(o)}
           style={{
-            backgroundColor: c.surface, borderRadius: 12, padding: 14, borderWidth: 2,
+            backgroundColor: c.sunken, borderRadius: 6, padding: 14, borderWidth: 2,
             borderColor: o === value ? c.accent : 'transparent',
           }}>
           <Txt v="strong">{OBJECTIVES[o].label}</Txt>

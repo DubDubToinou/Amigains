@@ -41,7 +41,7 @@ export default function Goals() {
       <Txt v="title">Objectifs</Txt>
       {paused ? (
         <Card style={{ paddingVertical: 8 }}>
-          <ListRow title="Tes objectifs sont en pause" subtitle="Tes dates et ton streak t’attendent" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
+          <ListRow title="Tes objectifs sont en pause" subtitle="Tes dates et ta régularité sont conservées" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
         </Card>
       ) : null}
       {goals.map((g) => {
@@ -72,14 +72,14 @@ export default function Goals() {
         );
       })}
       {goals.length ? null : (
-        <Empty title="Donne-toi un cap" text="Un poids à soulever, un nombre de séances, un volume ou un poids de corps : la progression se met à jour toute seule." />
+        <Empty title="Aucun objectif" text="Un poids à soulever, un nombre de séances, un volume ou un poids de corps : la progression suit tes séances." />
       )}
       <Button icon="plus" label="Ajouter un objectif" onPress={() => router.push('/goal-new')} />
 
       <Card>
         <ListRow
           title="Ma saison" left={<Disc icon="flag" />} onPress={() => router.push('/season')}
-          subtitle={season ? (week > SEASON_WEEKS ? 'Terminée, ton film est prêt' : `Semaine ${week} sur ${SEASON_WEEKS}`) : '12 semaines, un seul grand objectif'}
+          subtitle={season ? (week > SEASON_WEEKS ? 'Terminée, le bilan est prêt' : `Semaine ${week} sur ${SEASON_WEEKS}`) : '12 semaines, un objectif'}
         />
         <ListRow
           title="Mes premières fois" left={<Disc icon="medal" />} onPress={() => router.push('/firsts')}
@@ -90,7 +90,7 @@ export default function Goals() {
         )}
       </Card>
 
-      <QuestList title="Quêtes de la semaine" quests={p.quests.filter((q) => q.period === 'week')} />
+      <QuestList title="Défis de la semaine" quests={p.quests.filter((q) => q.period === 'week')} />
       <QuestList title="Défi du mois" quests={p.quests.filter((q) => q.period === 'month')} />
 
       <Card>

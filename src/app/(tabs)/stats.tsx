@@ -13,7 +13,7 @@ import { Disc } from '@/ui/blocks';
 import { BodyMap, Scale } from '@/ui/body';
 import { Bars } from '@/ui/charts';
 import { useNow, useProgress } from '@/ui/hooks';
-import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, Empty, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { bestLabel } from '@/ui/labels';
 import { PeriodPicker } from '@/ui/premium';
 import { heatColor, useColors } from '@/ui/theme';
@@ -57,7 +57,7 @@ export default function Stats() {
         <Txt v="title">Statistiques</Txt>
         <Empty
           title="Rien à mesurer pour l’instant"
-          text="Termine une séance : tes totaux, les zones travaillées et tes records s’afficheront ici."
+          text="Tes totaux, les zones travaillées et tes records apparaissent après ta première séance."
           action={<Button label="Choisir un programme" onPress={() => router.push('/')} />}
         />
       </Page>
@@ -78,18 +78,18 @@ export default function Stats() {
       <Txt v="title">Statistiques</Txt>
       <PeriodPicker value={period} onChange={setPeriod} />
 
-      <GlossCard>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>
+      <View style={{ gap: 14 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 20 }}>
           {figures.map(([value, label, delta]) => (
             <View key={label} style={{ width: '33.3%', paddingRight: 4 }}>
-              <Txt v="title" c="onGloss" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 24, lineHeight: 29 }}>{value}</Txt>
-              <Txt v="small" c="onGlossMuted">{label}</Txt>
-              {delta ? <Txt v="label" c="onGloss">{delta}</Txt> : null}
+              <Txt v="title" numberOfLines={1} adjustsFontSizeToFit>{value}</Txt>
+              <Txt v="small" c="muted">{label}</Txt>
+              {delta ? <Txt v="label">{delta}</Txt> : null}
             </View>
           ))}
         </View>
-        {before ? <Txt v="small" c="onGlossMuted">Écarts par rapport à la période précédente de même durée.</Txt> : null}
-      </GlossCard>
+        {before ? <Txt v="small" c="muted">Écarts avec la période précédente.</Txt> : null}
+      </View>
 
       <Card>
         <Txt v="heading">Zones travaillées</Txt>
@@ -118,13 +118,13 @@ export default function Stats() {
         </Txt>
         <View
           accessible accessibilityLabel={`${plural(days.flat().filter((d) => d).length, 'jour')} d’entraînement en ${WEEKS} semaines`}
-          style={{ flexDirection: 'row', gap: 4 }}>
+          style={{ flexDirection: 'row', gap: 3 }}>
           {days.map((col, i) => (
-            <View key={i} style={{ flex: 1, gap: 4 }}>
+            <View key={i} style={{ flex: 1, gap: 3 }}>
               {col.map((d, j) => (
                 <View
                   key={j}
-                  style={{ aspectRatio: 1, borderRadius: 4, backgroundColor: d === null ? 'transparent' : heatColor(c, d / maxDay) }}
+                  style={{ aspectRatio: 1, borderRadius: 2, backgroundColor: d === null ? 'transparent' : heatColor(c, d / maxDay) }}
                 />
               ))}
             </View>
@@ -158,13 +158,13 @@ export default function Stats() {
       <Card>
         {plateaus.map((x) => (
           <ListRow
-            key={x.exerciseId} title={`Tu cales au ${exerciseName(x.exerciseId).toLowerCase()}`} subtitle="Trois façons d’en sortir" left={<Disc icon="trend" />}
+            key={x.exerciseId} title={`${exerciseName(x.exerciseId)} : pas de progrès récent`} subtitle="Trois ajustements à essayer" left={<Disc icon="trend" />}
             onPress={() => router.push({ pathname: '/plateau/[id]', params: { id: x.exerciseId } })}
           />
         ))}
-        <ListRow title="Ce qui te réussit" subtitle="Sommeil, horaires, repos et force" left={<Disc icon="bulb" />} onPress={() => router.push('/insights')} />
+        <ListRow title="Mes habitudes" subtitle="Sommeil, horaires, repos et force" left={<Disc icon="bulb" />} onPress={() => router.push('/insights')} />
         <ListRow title="Mes photos" subtitle="Photo du mois, avant et après" left={<Disc icon="image" />} onPress={() => router.push('/photos')} />
-        <ListRow title="Finesse en douceur" subtitle="La tendance, pas la balance du matin" left={<Disc icon="heart" />} onPress={() => router.push('/slim')} />
+        <ListRow title="Finesse" subtitle="Tendance du poids et du tour de taille" left={<Disc icon="heart" />} onPress={() => router.push('/slim')} />
       </Card>
 
       <Button kind="plain" label="Historique des séances" onPress={() => router.push('/history')} />

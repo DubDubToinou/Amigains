@@ -68,7 +68,7 @@ export default function WorkoutScreen() {
         {won.gain.comeback ? <Line icon="heart" color={c.accent} text="Bonus de retour" coins={REWARDS.coins.comeback} /> : null}
         {won.streak ? <Line icon="flame" color={c.streak} text={`Streak de ${plural(won.streak, 'semaine')}`} /> : null}
         {won.levelUp ? <Line icon="bolt" color={c.xp} text={`Niveau ${won.levelUp} atteint`} /> : null}
-        {won.quests.map((q) => <Line key={q.id} icon="check" color={c.accent} text={`Quête : ${q.label}`} coins={q.coins} />)}
+        {won.quests.map((q) => <Line key={q.id} icon="check" color={c.accent} text={`Défi : ${q.label}`} coins={q.coins} />)}
         {won.badges.map((b) => <Line key={b.id} icon="medal" color={c.gold} text={`Badge : ${b.label}`} coins={b.coins} />)}
       </Card>
 

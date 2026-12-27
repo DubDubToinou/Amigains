@@ -16,7 +16,7 @@ export function duration(ms: number): string {
 /** Nombre à la française, une ou deux décimales au plus : 1 250,5 */
 export function num(n: number): string {
   const [int, dec] = String(Math.round(n * 100) / 100).split('.');
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   return dec ? `${grouped},${dec}` : grouped;
 }
 

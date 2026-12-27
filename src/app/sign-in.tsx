@@ -56,7 +56,7 @@ export default function SignIn() {
           <Pressable
             key={p.id} accessibilityRole="button" disabled={!!busy} onPress={() => run(p.id, () => signInWith(p.id))}
             style={({ pressed }) => ({
-              minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
+              minHeight: 50, borderRadius: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
               borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || (busy && busy !== p.id) ? 0.6 : 1,
             })}>
             <Txt v="strong" style={{ color: p.fg }}>{busy === p.id ? 'Connexion…' : `Continuer avec ${p.label}`}</Txt>

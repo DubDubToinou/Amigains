@@ -53,7 +53,7 @@ export function Avatar({ person, size = 42 }: { person: Person; size?: number })
   return (
     <View
       style={{
-        width: size, height: size, borderRadius: size / 2, backgroundColor: c.glossBottom, alignItems: 'center', justifyContent: 'center',
+        width: size, height: size, borderRadius: size / 2, backgroundColor: c.gloss, alignItems: 'center', justifyContent: 'center',
       }}>
       <Txt v="heading" style={{ color: c.onGloss, fontSize: size * 0.48, lineHeight: size * 0.6 }}>
         {person.display_name.slice(0, 1).toUpperCase()}
@@ -70,7 +70,7 @@ export function SafetyMenu({
 }: { type: ReportTarget; id: string; authorId: string | null; onHidden: () => void }) {
   const c = useColors();
   return (
-    <View style={{ gap: 6, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
+    <View style={{ gap: 6, backgroundColor: c.sunken, borderRadius: 6, padding: 12 }}>
       <Txt v="strong">Signaler</Txt>
       {REASONS.map((r) => (
         <Pressable
@@ -97,7 +97,7 @@ export function SafetyMenu({
 export function SharedWorkoutView({ w }: { w: SharedWorkout }) {
   const c = useColors();
   return (
-    <View style={{ backgroundColor: c.sunken, borderRadius: 12, padding: 12, gap: 6 }}>
+    <View style={{ borderLeftWidth: 2, borderColor: c.line, paddingLeft: 14, gap: 6 }}>
       <Txt v="heading">{w.title}</Txt>
       <Txt v="small" c="muted">
         {[duration(w.durationSec * 1000), plural(w.sets, 'série'), w.volumeKg ? volumeLabel(w.volumeKg) : null]
@@ -157,7 +157,7 @@ export function PostCard({
       {menu ? <SafetyMenu type="post" id={post.id} authorId={post.author.id} onHidden={onGone} /> : null}
       {post.body ? <Txt>{post.body}</Txt> : null}
       {post.photoUrl ? (
-        <Image source={{ uri: post.photoUrl, cacheKey: post.photo! }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" accessibilityLabel={`Photo publiée par ${post.author.display_name}`} />
+        <Image source={{ uri: post.photoUrl, cacheKey: post.photo! }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 6 }} contentFit="cover" accessibilityLabel={`Photo publiée par ${post.author.display_name}`} />
       ) : null}
       {post.audience === 'friends' ? <Txt v="small" c="muted">Visible par ses amis seulement</Txt> : null}
       {post.workout ? <SharedWorkoutView w={post.workout} /> : null}
@@ -186,21 +186,15 @@ function Action({ icon, color, n, label, onPress }: {
 
 export function RankRow({ rank, person, me, value, sub }: { rank: number; person: Person; me: string; value: string; sub?: string }) {
   const c = useColors();
-  const medal = ['#F2C230', '#A9B8B0', '#C08A55'][rank - 1];
   const mine = person.id === me;
   return (
     <Pressable
       accessibilityRole="link" onPress={() => router.push({ pathname: '/user/[id]', params: { id: person.id } })}
       style={{
-        flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 12,
+        flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 6,
         backgroundColor: mine ? c.sunken : undefined,
       }}>
-      <View
-        style={{
-          width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: medal,
-        }}>
-        <Txt v="heading" style={medal ? { color: c.onGold } : undefined}>{rank}</Txt>
-      </View>
+      <Txt v="title" c={rank === 1 ? 'gold' : rank <= 3 ? 'text' : 'muted'} style={{ width: 26, fontSize: 26 }}>{rank}</Txt>
       <Avatar person={person} size={36} />
       <View style={{ flex: 1 }}>
         <Txt v="strong">{person.display_name}{mine ? ' (toi)' : ''}</Txt>

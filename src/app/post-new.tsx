@@ -29,7 +29,7 @@ export default function PostNew() {
               multiline maxLength={1000} style={{ minHeight: 100, textAlignVertical: 'top' }} />
             {photo ? (
               <>
-                <Image source={{ uri: photo }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 14 }} contentFit="contain" accessibilityLabel="Photo à publier" />
+                <Image source={{ uri: photo }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 6 }} contentFit="contain" accessibilityLabel="Photo à publier" />
                 <Button kind="plain" label="Retirer la photo" onPress={() => setPhoto(null)} />
               </>
             ) : null}

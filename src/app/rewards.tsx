@@ -46,7 +46,7 @@ export default function Rewards() {
         <Meter ratio={p.levelXp / p.levelSpan} label={`Niveau ${p.level}`} />
       </Card>
       <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={of('day')} />
-      <QuestList title="Quêtes de la semaine" quests={of('week')} />
+      <QuestList title="Défis de la semaine" quests={of('week')} />
       <QuestList title="Défi du mois" quests={of('month')} />
       <Card>
         <Txt v="heading">Badges : {num(p.badges.filter((b) => b.done).length)} sur {num(p.badges.length)}</Txt>

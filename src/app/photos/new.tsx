@@ -68,7 +68,7 @@ export default function NewPhoto() {
     }
   };
 
-  const frame = { height: HEIGHT, borderRadius: 14, overflow: 'hidden' as const, backgroundColor: '#0C2118' };
+  const frame = { height: HEIGHT, borderRadius: 6, overflow: 'hidden' as const, backgroundColor: '#0C2118' };
   return (
     <Page>
       <Row style={{ flexWrap: 'wrap' }}>
@@ -92,7 +92,7 @@ export default function NewPhoto() {
               )}
               {count === null ? null : <Txt v="hero" style={{ position: 'absolute', color: '#FFFFFF', fontSize: 110, lineHeight: 120 }}>{count}</Txt>}
             </View>
-            <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, borderRadius: 12, padding: 10, backgroundColor: '#06140E' }}>
+            <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, borderRadius: 6, padding: 10, backgroundColor: '#06140E' }}>
               <Txt v="label" style={{ color: '#EDF7F1', textAlign: 'center' }}>
                 {last ? `Place-toi dans ta photo du ${dayLabel(last.date)}` : pose === 'profil' ? 'Tiens-toi droit, bras le long du corps' : 'Place-toi dans la silhouette'}
               </Txt>

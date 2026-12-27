@@ -1,32 +1,32 @@
 import { useColorScheme } from 'react-native';
 
 /**
- * Charte « Émeraude » : verts profonds et brillants, or pour les récompenses.
- * Les contrastes texte/fond sont vérifiés dans src/__tests__/theme.test.ts.
+ * Charte « Fonte » : fonds neutres, un seul vert vif pour agir, un vert profond en aplat pour la surface mise en avant.
+ * L'or ne sert qu'aux récompenses. Les contrastes texte/fond sont vérifiés dans src/__tests__/theme.test.ts.
  */
 export const light = {
-  bg: '#E6F0EA', surface: '#FFFFFF', sunken: '#EFF6F2', line: '#C5D8CD',
-  text: '#0A1F15', muted: '#4C6458',
-  /** Vert d'action : icônes, liens, jauges, graphiques. */
+  bg: '#FFFFFF', surface: '#FFFFFF', sunken: '#F0F2EF', line: '#DADFDA',
+  text: '#121513', muted: '#5C655F',
+  /** Vert d'action : boutons, sélection, jauges, graphiques. */
   accent: '#067344', onAccent: '#FFFFFF',
-  /** Dégradé brillant des boutons et des grandes surfaces, du haut vers le bas. */
-  glossTop: '#087546', glossBottom: '#04502F', onGloss: '#FFFFFF', onGlossMuted: '#CBEBDA', glossLine: '#3FB583',
-  doneSoft: '#D3EFE0', gold: '#8A6100', goldFill: '#F2C230', onGold: '#0A1F15',
-  streak: '#C2500A', xp: '#0B6B78', danger: '#B3261E',
-  bar: '#7F9689',
+  /** Aplat de la surface mise en avant, une par écran au plus. `glossLine` y trace les filets. */
+  gloss: '#0A3F29', onGloss: '#FFFFFF', onGlossMuted: '#A9C9B8', glossLine: '#2F6B4F', onGlossAccent: '#2BD98A',
+  doneSoft: '#E4F3EA', gold: '#7E5B0A', goldFill: '#D9B044', onGold: '#121513',
+  streak: '#A8480F', xp: '#3F5F66', danger: '#B3261E',
+  bar: '#8D968F',
   /** Intensité, de « jamais travaillé » à « le plus travaillé ». */
-  heat0: '#E3ECE7', heat1: '#B5E0C9', heat2: '#6CC79B', heat3: '#1E9A63', heat4: '#04502F',
+  heat0: '#E2E6E2', heat1: '#B9DCC8', heat2: '#74C29C', heat3: '#1E9A63', heat4: '#04502F',
 };
 export type Colors = typeof light;
 export const dark: Colors = {
-  bg: '#06140E', surface: '#0C2118', sunken: '#143326', line: '#23493A',
-  text: '#EDF7F1', muted: '#9CBBAA',
-  accent: '#2BD98A', onAccent: '#06140E',
-  glossTop: '#087546', glossBottom: '#04502F', onGloss: '#FFFFFF', onGlossMuted: '#CBEBDA', glossLine: '#3FB583',
-  doneSoft: '#0F4A31', gold: '#F2C230', goldFill: '#F2C230', onGold: '#0A1F15',
-  streak: '#FF9A4D', xp: '#6FDCE3', danger: '#FF7A6E',
-  bar: '#5E7D6E',
-  heat0: '#173528', heat1: '#17583D', heat2: '#168457', heat3: '#1FB573', heat4: '#6DF5B4',
+  bg: '#101311', surface: '#101311', sunken: '#1B1F1C', line: '#2B312D',
+  text: '#F0F2EF', muted: '#98A19B',
+  accent: '#2BD98A', onAccent: '#0B120E',
+  gloss: '#0A3F29', onGloss: '#FFFFFF', onGlossMuted: '#A9C9B8', glossLine: '#2F6B4F', onGlossAccent: '#2BD98A',
+  doneSoft: '#15291F', gold: '#D9B044', goldFill: '#D9B044', onGold: '#121513',
+  streak: '#E8965A', xp: '#9CB8BD', danger: '#F0857B',
+  bar: '#6C756F',
+  heat0: '#2A302C', heat1: '#1C4D36', heat2: '#1B7A52', heat3: '#22AD70', heat4: '#4BE3A0',
 };
 
 export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
@@ -35,13 +35,13 @@ export const heatColor = (c: Colors, ratio: number) =>
   ratio <= 0 ? c.heat0 : ratio <= 0.25 ? c.heat1 : ratio <= 0.5 ? c.heat2 : ratio <= 0.75 ? c.heat3 : c.heat4;
 
 /**
- * Gabarito partout. Chaque graisse est une police à part : ne pas utiliser `fontWeight`,
- * Android afficherait un faux gras ou la police du système.
+ * Barlow pour lire, Barlow Condensed pour les titres et les chiffres. Chaque graisse est une police à part :
+ * ne pas utiliser `fontWeight`, Android afficherait un faux gras ou la police du système.
  */
 export const FONT = {
-  regular: 'Gabarito_400Regular',
-  strong: 'Gabarito_600SemiBold',
-  heading: 'Gabarito_700Bold',
-  display: 'Gabarito_800ExtraBold',
+  regular: 'Barlow_500Medium',
+  strong: 'Barlow_600SemiBold',
+  heading: 'Barlow_700Bold',
+  display: 'BarlowCondensed_600SemiBold',
 } as const;
 export const MAX_WIDTH = 640;

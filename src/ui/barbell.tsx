@@ -56,21 +56,21 @@ export function WeekBar({ done, target, onGloss, skin }: { done: number; target:
   return (
     <View
       accessible accessibilityLabel={`${done} séances sur ${target} cette semaine`}
-      style={{ flexDirection: 'row', alignItems: 'center', height: 76 }}>
-      <View style={{ width: 18, height: 10, backgroundColor: bar, borderRadius: 2 }} />
-      <View style={{ width: 7, height: 28, backgroundColor: bar, borderRadius: 2, marginRight: 4 }} />
+      style={{ flexDirection: 'row', alignItems: 'center', height: 64 }}>
+      <View style={{ width: 16, height: 8, backgroundColor: bar }} />
+      <View style={{ width: 5, height: 22, backgroundColor: bar, marginRight: 3 }} />
       {Array.from({ length: slots }, (_, i) => (
         <View
           key={i}
           style={[
-            { width: 20, height: 74, borderRadius: 5, marginRight: 4 },
+            { width: 15, height: 64, borderRadius: 2, marginRight: 3 },
             i < done
               ? { backgroundColor: colors[i % 3] }
-              : { borderWidth: 2, borderStyle: 'dashed', borderColor: bar },
+              : { borderWidth: 1, borderColor: bar },
           ]}
         />
       ))}
-      <View style={{ flex: 1, height: 14, backgroundColor: bar, borderRadius: 3 }} />
+      <View style={{ flex: 1, height: 6, backgroundColor: bar }} />
     </View>
   );
 }

@@ -38,7 +38,7 @@ function Scan() {
   return (
     <Page>
       {!permission ? <Loading /> : permission.granted ? (
-        <View style={{ height: 340, borderRadius: 14, overflow: 'hidden' }}>
+        <View style={{ height: 340, borderRadius: 6, overflow: 'hidden' }}>
           <CameraView
             style={{ flex: 1 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
             onBarcodeScanned={busy ? undefined : (r) => void look(r.data)}

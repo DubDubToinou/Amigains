@@ -10,7 +10,7 @@ import { IconButton, Txt } from './kit';
 
 /** Fond commun à tous les dessins, le même en clair et en sombre. */
 const BACK = '#E6FBF2';
-const INK = '#067344';
+const INK = '#121513';
 
 /** Vignette : le mouvement s'il est dessiné, sinon le muscle travaillé. */
 export function ExerciseThumb({ exercise: e, size = 56 }: { exercise: Exercise | undefined; size?: number }) {
@@ -20,7 +20,7 @@ export function ExerciseThumb({ exercise: e, size = 56 }: { exercise: Exercise |
     <View
       accessible={false}
       style={{
-        width: size, height: size, borderRadius: 12, overflow: 'hidden', backgroundColor: BACK,
+        width: size, height: size, borderRadius: 6, overflow: 'hidden', backgroundColor: BACK,
         alignItems: 'center', justifyContent: 'center',
       }}>
       {source ? (
@@ -53,7 +53,7 @@ export function ExerciseVisual({ exercise: e }: { exercise: Exercise }) {
 
   if (!poses && !muscle) return null;
   return (
-    <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: BACK, alignItems: 'center' }}>
+    <View style={{ borderRadius: 6, overflow: 'hidden', backgroundColor: BACK, alignItems: 'center' }}>
       {poses ? (
         <View accessible accessibilityRole="image" accessibilityLabel={`Démonstration : ${e.name}`} style={{ width: '100%', maxWidth: 340, aspectRatio: 1 }}>
           {/* Les deux images restent montées, pour que le passage de l'une à l'autre soit immédiat. */}

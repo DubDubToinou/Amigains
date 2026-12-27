@@ -41,7 +41,7 @@ export function ExerciseList({
         <View
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, paddingHorizontal: 12,
-            backgroundColor: c.surface, borderRadius: 12, borderWidth: 1, borderColor: c.line,
+            backgroundColor: c.sunken, borderRadius: 6,
           }}>
           <Icon name="search" size={20} color={c.muted} />
           <TextInput
@@ -90,9 +90,8 @@ export function ExerciseList({
               accessibilityRole="button" accessibilityState={selected ? { selected: on } : undefined}
               onPress={() => onPress(item)}
               style={({ pressed }) => ({
-                flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 10, paddingVertical: 8,
-                marginBottom: 6, borderRadius: 12, borderWidth: 2, opacity: pressed ? 0.6 : 1,
-                backgroundColor: c.surface, borderColor: on ? c.accent : c.surface,
+                flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10,
+                borderBottomWidth: 1, borderColor: c.line, opacity: pressed ? 0.6 : 1,
               })}>
               <ExerciseThumb exercise={item} />
               <View style={{ flex: 1 }}>

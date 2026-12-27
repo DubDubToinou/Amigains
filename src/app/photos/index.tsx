@@ -31,7 +31,7 @@ export default function Photos() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {list.map((p) => (
             <Card key={p.id} style={{ width: '47%', flexGrow: 1, padding: 8, gap: 4 }}>
-              <Image source={{ uri: photoUri(p.file) }} style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 10 }} contentFit="cover" accessibilityLabel={`Photo du ${dayLabel(p.date)}`} />
+              <Image source={{ uri: photoUri(p.file) }} style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 6 }} contentFit="cover" accessibilityLabel={`Photo du ${dayLabel(p.date)}`} />
               <Row style={{ justifyContent: 'space-between' }}>
                 <View style={{ flex: 1 }}>
                   <Txt v="label">{dayLabel(p.date)}</Txt>

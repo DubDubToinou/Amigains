@@ -113,7 +113,7 @@ function Current({ s, index, now }: { s: Season; index: number; now: number }) {
             <View
               key={i} accessible accessibilityLabel={`Semaine ${i + 1}${ok ? ', rythme tenu' : i + 1 === week ? ', en cours' : ''}`}
               style={{
-                flexBasis: '14%', flexGrow: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+                flexBasis: '14%', flexGrow: 1, height: 44, borderRadius: 6, alignItems: 'center', justifyContent: 'center',
                 backgroundColor: ok ? c.goldFill : c.sunken, borderWidth: i + 1 === week ? 3 : 0, borderColor: c.accent,
               }}>
               <Txt v="strong" style={{ color: ok ? c.onGold : c.text }}>{i + 1}</Txt>

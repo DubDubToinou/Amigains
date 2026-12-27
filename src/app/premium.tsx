@@ -118,7 +118,7 @@ function Offers() {
               return (
                 <Pressable
                   key={o.id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPicked(o.id)}
-                  style={{ borderRadius: 14, padding: 16, borderWidth: 2, borderColor: on ? c.accent : c.line, backgroundColor: c.surface }}>
+                  style={{ borderRadius: 6, padding: 16, borderWidth: 2, borderColor: on ? c.accent : c.line, backgroundColor: c.sunken }}>
                   <Row>
                     <View style={{ flex: 1 }}>
                       <Txt v="strong">{NAMES[o.kind]}</Txt>

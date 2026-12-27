@@ -66,7 +66,7 @@ export default function PhotoSession() {
 
   return (
     <Page>
-      <View ref={view} collapsable={false} style={{ height: 480, borderRadius: 14, overflow: 'hidden', backgroundColor: '#04502F' }}>
+      <View ref={view} collapsable={false} style={{ height: 480, borderRadius: 6, overflow: 'hidden', backgroundColor: '#04502F' }}>
         {photo ? (
           <Image source={{ uri: photo }} style={{ position: 'absolute', inset: 0 }} contentFit="cover" accessibilityLabel="Ta photo" />
         ) : (

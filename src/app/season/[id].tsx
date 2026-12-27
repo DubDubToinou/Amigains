@@ -55,8 +55,8 @@ export default function SeasonFilm() {
 
   return (
     <Page>
-      <View ref={view} collapsable={false} style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: c.glossBottom }}>
-        <LinearGradient colors={[c.glossTop, c.glossBottom, '#04391F']} style={{ height: 460, padding: 24, justifyContent: 'space-between' }}>
+      <View ref={view} collapsable={false} style={{ borderRadius: 6, overflow: 'hidden', backgroundColor: c.gloss }}>
+        <LinearGradient colors={[c.gloss, '#06291A']} style={{ height: 460, padding: 24, justifyContent: 'space-between' }}>
           <Row style={{ gap: 5 }}>
             {slides.map((x, i) => (
               <View key={x.small} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= at ? c.goldFill : c.glossLine }} />

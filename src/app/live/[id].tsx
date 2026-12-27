@@ -32,7 +32,7 @@ function here(a: ActiveWorkout | null) {
   return {
     current, next,
     state: {
-      exercise_id: current?.exerciseId ?? '', last_set: last ? setText(last.s, last.e).replace(/\u202f/g, ' ') : '',
+      exercise_id: current?.exerciseId ?? '', last_set: last ? setText(last.s, last.e).replace(/\u00a0/g, ' ') : '',
       sets_done: current?.sets.filter((s) => s.done).length ?? 0, sets_total: current?.sets.length ?? 0,
     },
   };

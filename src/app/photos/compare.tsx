@@ -70,7 +70,7 @@ export default function Compare() {
       ) : null}
 
       {sharing ? (
-        <View ref={view} collapsable={false} style={{ backgroundColor: '#04502F', borderRadius: 14, overflow: 'hidden' }}>
+        <View ref={view} collapsable={false} style={{ backgroundColor: '#04502F', borderRadius: 6, overflow: 'hidden' }}>
           <View style={{ flexDirection: 'row' }}>
             {[a, b].map((p) => (
               <View key={p.id} style={{ flex: 1, height: 300, overflow: 'hidden' }}>
@@ -167,7 +167,7 @@ function Slider({ a, b }: { a: Photo; b: Photo }) {
       accessibilityValue={{ min: 0, max: 100, now: width ? Math.round((cut / width) * 100) : 50 }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 0.1 : -0.1)}
-      style={{ height: 420, borderRadius: 14, overflow: 'hidden', backgroundColor: '#0C2118' }}>
+      style={{ height: 420, borderRadius: 6, overflow: 'hidden', backgroundColor: '#0C2118' }}>
       {/* `pointerEvents` : le doigt doit toujours être mesuré par rapport au cadre entier. */}
       <View pointerEvents="none" style={{ flex: 1 }}>
         <Image source={{ uri: photoUri(b.file) }} style={{ position: 'absolute', width, height: 420 }} contentFit="cover" />

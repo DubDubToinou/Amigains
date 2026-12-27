@@ -36,7 +36,7 @@ describe('catalogue', () => {
 test('formats', () => {
   expect(clock(75)).toBe('1:15');
   expect(clock(3700)).toBe('1:01:40');
-  expect(num(1250.5)).toBe('1\u202f250,5');
+  expect(num(1250.5)).toBe('1\u00a0250,5');
   expect(parseNum('82,5')).toBe(82.5);
   expect(parseNum('')).toBeNull();
   expect(parseNum('abc')).toBeNull();

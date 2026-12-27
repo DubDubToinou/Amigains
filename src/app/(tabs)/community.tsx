@@ -68,7 +68,7 @@ function Feed({ me }: { me: string }) {
       {!data && !error ? <Loading /> : null}
       {data?.length === 0 ? (
         <Empty
-          title={scope === 'all' ? 'Ouvre le bal' : 'Rien pour l’instant'}
+          title={scope === 'all' ? 'Aucune publication' : 'Rien pour l’instant'}
           text={scope === 'all' ? 'Personne n’a encore publié. Partage ta dernière séance.' : 'Abonne-toi à d’autres sportifs pour voir leurs séances ici.'}
           action={scope === 'following' ? <Button kind="plain" label="Trouver des amis" onPress={() => router.push('/people')} /> : undefined}
         />
@@ -112,7 +112,7 @@ function Together({ me }: { me: string }) {
     <>
       {data.cheers.length ? (
         <Card>
-          <Txt v="heading">On pense à toi</Txt>
+          <Txt v="heading">Encouragements</Txt>
           {data.cheers.slice(0, 3).map((x) => (
             <ListRow key={x.id} title={cheerText(x.message)} subtitle={`${x.from.display_name}, ${ago(Date.parse(x.created_at), now)}`} left={<Avatar person={x.from} size={38} />} />
           ))}
@@ -121,7 +121,7 @@ function Together({ me }: { me: string }) {
       <Card style={{ paddingVertical: 8 }}>
         <ListRow
           title={rope ? rope.name : 'La cordée'} left={<Disc icon="mountain" />} onPress={() => router.push('/rope')}
-          subtitle={rope ? `${climb(rope.members).pct} % de la montée, à ${plural(rope.members.filter((m) => m.joined).length, 'personne')}` : invited ? 'Tu as une invitation' : 'Chacun son objectif, un seul sommet'}
+          subtitle={rope ? `${climb(rope.members).pct} % de la montée, à ${plural(rope.members.filter((m) => m.joined).length, 'personne')}` : invited ? 'Tu as une invitation' : 'Un objectif commun, à plusieurs'}
         />
       </Card>
       <Card>
@@ -157,7 +157,7 @@ function Together({ me }: { me: string }) {
             />
           );
         })}
-        {duels.length ? null : <Txt c="muted">On compare les progrès, pas les kilos : tout le monde peut gagner.</Txt>}
+        {duels.length ? null : <Txt c="muted">Le classement porte sur la progression, pas sur les charges.</Txt>}
       </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
@@ -173,7 +173,7 @@ function Together({ me }: { me: string }) {
         {legs.length ? null : <Txt c="muted">Un programme qui passe d’ami en ami, avec un conseil à chaque fois.</Txt>}
       </Card>
       <Card style={{ paddingVertical: 8 }}>
-        <ListRow title="Ma salle" subtitle="Les gens d’ici, et quelqu’un pour t’assurer" left={<Disc icon="pin" />} onPress={() => router.push('/gym')} />
+        <ListRow title="Ma salle" subtitle="Les membres de ta salle, une parade si besoin" left={<Disc icon="pin" />} onPress={() => router.push('/gym')} />
         <ListRow title="Mon cercle" subtitle="Dix personnes, le même objectif" left={<Disc icon="community" />} onPress={() => router.push('/circle')} />
       </Card>
     </>

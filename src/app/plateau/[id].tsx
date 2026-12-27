@@ -53,7 +53,7 @@ export default function PlateauScreen() {
           {kinds.map((k) => (
             <Pressable
               key={k} accessibilityRole="radio" accessibilityState={{ checked: k === picked }} onPress={() => setPicked(k)}
-              style={{ borderRadius: 14, padding: 16, gap: 6, backgroundColor: c.surface, borderWidth: 2, borderColor: k === picked ? c.accent : 'transparent' }}>
+              style={{ borderRadius: 6, padding: 16, gap: 6, backgroundColor: c.sunken, borderWidth: 2, borderColor: k === picked ? c.accent : 'transparent' }}>
               <Row>
                 <Icon name={k === 'leger' ? 'bolt' : k === 'variante' ? 'swap' : 'moon'} size={22} color={c.accent} />
                 <Txt v="strong" style={{ flex: 1 }}>{FIXES[k].title}</Txt>

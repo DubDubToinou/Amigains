@@ -1,30 +1,30 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { num } from '@/lib/format';
+import { num, plural } from '@/lib/format';
 import type { Badge, Quest } from '@/lib/game';
 
 import { Icon, type IconName } from './icons';
 import { Card, Meter, Row, Txt } from './kit';
 import { useColors } from './theme';
 
-function Stat({ icon, color, value, label }: { icon: IconName; color: string; value: string; label: string }) {
-  return (
-    <View accessible accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Icon name={icon} size={22} color={color} />
-      <Txt v="heading">{value}</Txt>
-    </View>
-  );
-}
+const Stat = ({ value, unit, gloss }: { value: number; unit: string; gloss?: boolean }) => (
+  <Txt v="small" c={gloss ? 'onGlossMuted' : 'muted'}>
+    <Txt v="strong" c={gloss ? 'onGloss' : 'text'}>{num(value)}</Txt> {unit}
+  </Txt>
+);
 
-export function Wallet({ streak, coins, level }: { streak: number; coins: number; level: number }) {
-  const c = useColors();
+/** Régularité, jetons et niveau, en toutes lettres. `gloss` sur l'aplat vert. */
+export function Wallet({ streak, coins, level, gloss }: { streak: number; coins: number; level: number; gloss?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityHint="Ouvre les récompenses" onPress={() => router.push('/rewards')}>
-      <Row style={{ gap: 14 }}>
-        <Stat icon="flame" color={streak ? c.streak : c.bar} value={num(streak)} label={`Streak de ${streak} semaines`} />
-        <Stat icon="coin" color={c.gold} value={num(coins)} label={`${coins} jetons`} />
-        <Stat icon="bolt" color={c.xp} value={num(level)} label={`Niveau ${level}`} />
+    <Pressable
+      accessibilityRole="button" accessibilityHint="Ouvre les récompenses" onPress={() => router.push('/rewards')}
+      accessibilityLabel={`Streak de ${plural(streak, 'semaine')}, ${plural(coins, 'jeton')}, niveau ${level}`}
+      style={{ flex: 1, minHeight: 40, justifyContent: 'center' }}>
+      <Row style={{ gap: 16, flexWrap: 'wrap' }}>
+        <Stat gloss={gloss} value={streak} unit={streak >= 2 ? 'semaines' : 'semaine'} />
+        <Stat gloss={gloss} value={coins} unit={coins >= 2 ? 'jetons' : 'jeton'} />
+        <Txt v="small" c={gloss ? 'onGlossMuted' : 'muted'}>Niveau <Txt v="strong" c={gloss ? 'onGloss' : 'text'}>{num(level)}</Txt></Txt>
       </Row>
     </Pressable>
   );
@@ -33,9 +33,9 @@ export function Wallet({ streak, coins, level }: { streak: number; coins: number
 export function Coins({ n }: { n: number }) {
   const c = useColors();
   return (
-    <View accessible accessibilityLabel={`${n} jetons`} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-      <Txt v="strong">+{num(n)}</Txt>
-      <Icon name="coin" size={18} color={c.gold} />
+    <View accessible accessibilityLabel={`${n} jetons`} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      <Txt v="label" c="muted">+{num(n)}</Txt>
+      <Icon name="coin" size={16} color={c.gold} />
     </View>
   );
 }
@@ -47,16 +47,15 @@ export function QuestList({ title, quests, note }: { title: string; quests: Ques
       <Txt v="heading">{title}</Txt>
       {note ? <Txt v="small" c="muted">{note}</Txt> : null}
       {quests.map((q) => (
-        <View key={q.id} style={{ gap: 6 }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Txt style={{ flex: 1 }}>{q.label}</Txt>
-            {q.done ? <Icon name="check" size={20} color={c.gold} /> : null}
+        <View key={q.id} style={{ gap: 8 }}>
+          <Row style={{ alignItems: 'baseline' }}>
+            <Txt c={q.done ? 'muted' : 'text'} style={{ flex: 1 }}>{q.label}</Txt>
+            {q.done ? <Icon name="check" size={16} color={c.accent} /> : (
+              <Txt v="small" c="muted">{num(Math.floor(q.current))} sur {num(q.target)}</Txt>
+            )}
             <Coins n={q.coins} />
           </Row>
-          <Meter ratio={q.current / q.target} color={q.done ? c.goldFill : c.accent} label={q.label} />
-          {q.target > 1 ? (
-            <Txt v="small" c="muted">{num(Math.floor(q.current))} sur {num(q.target)}</Txt>
-          ) : null}
+          {q.done || !q.current ? null : <Meter ratio={q.current / q.target} label={q.label} />}
         </View>
       ))}
     </Card>

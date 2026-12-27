@@ -127,7 +127,7 @@ function Breath({ onDone }: { onDone: () => void }) {
   return (
     <GlossCard>
       <View style={{ height: 220, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View style={{ position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: c.glossLine, opacity: 0.55, transform: [{ scale }] }} />
+        <Animated.View style={{ position: 'absolute', width: 210, height: 210, borderRadius: 105, backgroundColor: c.gloss, opacity: 0.55, transform: [{ scale }] }} />
         <View style={{ width: 126, height: 126, borderRadius: 63, backgroundColor: '#2BD98A', alignItems: 'center', justifyContent: 'center' }}>
           <Txt v="heading" style={{ color: '#06140E' }}>{inhale ? 'Inspire' : 'Expire'}</Txt>
           <Txt v="title" style={{ color: '#06140E' }}>{left}</Txt>
