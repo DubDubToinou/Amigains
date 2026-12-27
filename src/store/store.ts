@@ -336,7 +336,7 @@ export function deleteWorkout(id: string) {
 
 export function mergeRemote(remote: Workout[]) {
   const known = new Set(state.workouts.map((w) => w.id));
-  const fresh = remote.filter((w) => !known.has(w.id) && !state.deleted.includes(w.id));
+  const fresh = remote.filter((w) => Array.isArray(w.exercises) && !known.has(w.id) && !state.deleted.includes(w.id));
   set({
     workouts: fresh.length ? newestFirst([...fresh, ...state.workouts]) : state.workouts,
     synced: [...new Set([...state.synced, ...remote.map((w) => w.id)])],

@@ -50,7 +50,6 @@ function LiveView({ id, me }: { id: string; me: string }) {
   const [live, setLive] = useState<Live | null>(null);
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const turn = useRef(0);
 
   const sync = useCallback(async (message: CheerKind | null = null) => {
@@ -69,6 +68,22 @@ function LiveView({ id, me }: { id: string; me: string }) {
   }, [id]);
 
   const ended = live?.status === 'ended';
+  const open = live?.status === 'open';
+
+  // Une série validée ici ou dans l'écran de séance lance le repos commun. S'il court déjà, on ne le relance pas.
+  const done = active?.exercises.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0) ?? 0;
+  const counted = useRef(done);
+  const restUntil = useRef(0);
+  useEffect(() => {
+    const more = done > counted.current;
+    counted.current = done;
+    if (!more || !open) return;
+    const seconds = here(getState().active).current?.restSec || 90;
+    void attempt(async () => {
+      if (Date.now() > restUntil.current) await restTogether(id, seconds);
+      await sync();
+    });
+  }, [done, open, id, sync]);
   useEffect(() => {
     if (ended) return;
     let stop = false;
@@ -91,7 +106,10 @@ function LiveView({ id, me }: { id: string; me: string }) {
   const endsAt = live?.rest_ends_at ? Date.parse(live.rest_ends_at) - offset : null;
   const left = endsAt ? Math.max(0, Math.ceil((endsAt - now) / 1000)) : 0;
   const resting = left > 0 && !ended;
-  useEffect(() => syncRestAlert(endsAt && !ended ? endsAt : null), [endsAt, ended]);
+  useEffect(() => {
+    restUntil.current = endsAt ?? 0;
+    syncRestAlert(endsAt && !ended ? endsAt : null);
+  }, [endsAt, ended]);
   const wasResting = useRef(false);
   useEffect(() => {
     if (wasResting.current && !resting && Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -106,7 +124,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
   const { current, next, state } = here(active);
   const fresh = theirs?.message && theirs.message_at && Date.parse(live.now) - Date.parse(theirs.message_at) < 60000 ? theirs.message : null;
 
-  const finishSet = async () => {
+  const finishSet = () => {
     if (!current || !next) return router.push('/session');
     const r = toggleSet(current.id, next.id);
     if (!r.ok) {
@@ -114,12 +132,6 @@ function LiveView({ id, me }: { id: string; me: string }) {
       return router.push('/session');
     }
     stopRest(); // Le repos partagé remplace celui de la séance.
-    setBusy(true);
-    await attempt(async () => {
-      if (live.status === 'open' && !resting) await restTogether(id, current.restSec || 90);
-      await sync();
-    });
-    setBusy(false);
   };
 
   return (
@@ -145,7 +157,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
               <Avatar person={x.person} size={34} />
               <Txt v="strong" style={{ flex: 1 }} numberOfLines={1}>{x.who}</Txt>
             </Row>
-            <Txt v="heading">{x.s?.last_set || 'Prêt'}</Txt>
+            <Txt v="heading">{x.s?.last_set || 'Au départ'}</Txt>
             <Txt v="small" c="muted" numberOfLines={2}>{x.s?.exercise_id ? exerciseName(x.s.exercise_id) : 'Pas encore d’exercice'}</Txt>
             {x.s?.sets_total ? <Meter ratio={x.s.sets_done / x.s.sets_total} label={`${x.s.sets_done} séries sur ${x.s.sets_total}`} /> : null}
           </Card>
@@ -158,7 +170,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
         <>
           {active ? (
             <Button
-              busy={busy} label={next ? 'Ma série est faite' : active.exercises.length ? 'Toutes tes séries sont faites' : 'Choisir mes exercices'}
+              label={next ? 'Ma série est faite' : active.exercises.length ? 'Toutes tes séries sont faites' : 'Choisir mes exercices'}
               onPress={next ? finishSet : () => router.push('/session')}
             />
           ) : (

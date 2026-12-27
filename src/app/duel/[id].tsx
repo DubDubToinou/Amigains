@@ -97,7 +97,7 @@ function DuelView({ id, me }: { id: string; me: string }) {
       <Card>
         <Txt v="heading">Ce qui se joue</Txt>
         <ListRow title="Le gagnant" right={<Coins n={DUEL_COINS.win} />} />
-        <ListRow title="L’autre" subtitle="Récompensé s’il a progressé" right={<Coins n={DUEL_COINS.progress} />} />
+        <ListRow title="L’autre" subtitle="S’il y a eu du progrès" right={<Coins n={DUEL_COINS.progress} />} />
         {over && paid ? <Txt v="label" c="gold">Tes {num(reward)} jetons sont dans ton porte-monnaie.</Txt> : null}
       </Card>
       <CheerRow to={other.id} name={other.display_name} />

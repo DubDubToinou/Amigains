@@ -15,12 +15,13 @@ npx expo start
 
 Scanne le QR code avec Expo Go, ou appuie sur `w` pour un aperçu dans le navigateur. La connexion sociale demande une
 version de développement (`npx eas-cli@latest build --profile development`), car Expo Go ne connaît pas l'adresse de
-retour `amigains://`.
+retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a besoin aussi.
 
 ## Activer les comptes et la communauté
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
-2. Dans **SQL Editor**, exécute `supabase/migrations/0001_communaute.sql`.
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql` puis
+   `0002_ensemble.sql`. Le second crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -50,12 +51,22 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 - **Streak** : semaines consécutives où l'objectif hebdomadaire est atteint. Il est hebdomadaire et non quotidien pour
   que les jours de repos ne soient jamais pénalisés.
 - **XP et niveaux** : gagnés par séance, exercice, série et record, avec un plafond par séance.
-- **Jetons** : gagnés par séance, exercice, record, quête et badge. Rien ne les dépense pour l'instant.
+- **Jetons** : gagnés par séance, exercice, record, quête, badge, retour, jour de repos et duel. Ils servent dans la
+  boutique, pour les mises sur soi et pour les encouragements en or. Ils ne s'achètent pas.
 - **Quêtes** : trois par jour, trois par semaine et un défi par mois, tirés de façon stable selon la date.
 - **Classement** : XP de la semaine, du mois ou de l'année entre amis, c'est-à-dire entre personnes abonnées l'une à l'autre.
 
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
+
+## Ce qui reste sur le téléphone
+
+Repas, compléments, météo du corps, tour de taille, photos du mois et mesures de la montre ne sont jamais envoyés, même
+avec un compte. Une photo ne part en ligne que si la personne la publie, une par une. La cordée ne reçoit qu'une phrase et
+un pourcentage, un duel seulement un pourcentage de progrès.
+
+L'application ne recommande aucun complément, rappelle la limite française de 3 g de créatine par jour, et ne récompense
+jamais un repas sauté ni une perte de poids.
 
 ## Charte graphique
 
@@ -75,14 +86,19 @@ Les droits d'accès de la base se testent sur un Postgres vide :
 
 ```bash
 createdb sc_test
-psql -d sc_test -f supabase/tests/stub_supabase.sql -f supabase/migrations/0001_communaute.sql -f supabase/tests/rls.sql
+psql -d sc_test -f supabase/tests/stub_supabase.sql \
+  -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
+  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql
 ```
 
 ## Avant une publication sur les magasins
 
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
-- Politique de confidentialité et adresse de contact publiques.
+- Politique de confidentialité et adresse de contact publiques. Elle doit couvrir les données de santé lues sur la
+  montre ; Google demande en plus une déclaration pour Health Connect.
+- Open Food Facts demande que chaque application s'identifie : voir l'en-tête envoyé par `src/lib/food.ts`.
 - Modération : les signalements arrivent dans la table `reports`, les mots refusés sont dans `banned_words`.
+  Les cercles réunissent des inconnus : il faut quelqu'un pour lire les signalements avant de les ouvrir à tous.
 - L'identifiant `com.dubdubtoinou.amigains` (`app.json`) ne peut plus changer après la première publication.
 
 ## Catalogue

@@ -14,7 +14,7 @@ import { useColors } from '@/ui/theme';
 
 const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] = [
   { value: 'marche', icon: 'walk', title: 'J’ai marché', text: 'Trente minutes ou plus, à ton allure' },
-  { value: 'etirement', icon: 'stretch', title: 'Je me suis étiré', text: 'Dix minutes suffisent' },
+  { value: 'etirement', icon: 'stretch', title: 'J’ai fait des étirements', text: 'Dix minutes suffisent' },
   { value: 'sommeil', icon: 'moon', title: 'J’ai bien dormi', text: 'Sept heures ou plus la nuit dernière' },
 ];
 

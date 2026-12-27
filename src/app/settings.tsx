@@ -69,7 +69,7 @@ export default function Settings() {
             const ok = await confirm(
               'Tout effacer ?',
               session
-                ? 'Séances, objectifs, photos et réglages seront effacés de ce téléphone et tu seras déconnecté. Les séances sauvegardées sur ton compte restent en ligne.'
+                ? 'Séances, objectifs, photos et réglages seront effacés de ce téléphone et ton compte sera déconnecté. Les séances sauvegardées sur ton compte restent en ligne.'
                 : 'Séances, objectifs, photos et réglages seront perdus définitivement.',
               'Tout effacer',
             );

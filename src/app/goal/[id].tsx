@@ -60,7 +60,7 @@ export default function GoalScreen() {
         <Meter ratio={r.ratio} color="#FFFFFF" label={t.title} />
         <Txt c="onGlossMuted">
           {r.reached ? 'Objectif atteint. Bravo.'
-            : 'start' in goal && goal.start ? `Tu es parti de ${t.value(goal.start)}. ${Math.round(r.ratio * 100)} % du chemin est fait.`
+            : 'start' in goal && goal.start ? `Départ à ${t.value(goal.start)}. ${Math.round(r.ratio * 100)} % du chemin est fait.`
             : `${Math.round(r.ratio * 100)} % du chemin est fait.`}
         </Txt>
       </GlossCard>

@@ -213,7 +213,7 @@ function Ranking({ me, period }: { me: string; period: RankPeriod }) {
       <Txt v="small" c="muted">
         {data.length > 1
           ? reset
-          : 'Tu es seul pour l’instant. Vous apparaissez ici dès que vous vous abonnez l’un à l’autre.'}
+          : 'Personne d’autre pour l’instant. Vous apparaissez ici dès que vous vous abonnez l’un à l’autre.'}
       </Txt>
     </Card>
   );

@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { exerciseName } from '@/data/catalog';
 import { dayKey, plural } from '@/lib/format';
@@ -40,9 +41,9 @@ function RelayView({ id, me }: { id: string; me: string }) {
       <GlossCard>
         <Txt v="title" c="onGloss">{relay.title}</Txt>
         <Txt c="onGlossMuted">
-          {before.length ? `Terminé par ${plural(before.length, 'personne')} avant toi` : 'Tu ouvres la chaîne'}
+          {before.length ? `Passé par ${plural(before.length, 'personne')} avant toi` : 'Tu ouvres la chaîne'}
         </Txt>
-        <Row style={{ flexWrap: 'wrap' }}>{runners.slice(0, 6).map((l) => (l.runner ? <Avatar key={l.id} person={l.runner} /> : null))}</Row>
+        <Row style={{ flexWrap: 'wrap' }}>{runners.slice(0, 6).map((l) => (l.runner ? <View key={l.id} style={{ borderWidth: 2, borderColor: c.onGloss, borderRadius: 24 }}><Avatar person={l.runner} /></View> : null))}</Row>
       </GlossCard>
       {mine.status === 'offered' ? (
         <>

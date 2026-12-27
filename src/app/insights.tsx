@@ -21,7 +21,8 @@ export default function Insights() {
   const workouts = useStore((s) => s.workouts);
   const checks = useStore((s) => s.checks);
   const { ready, list } = useMemo(() => insights(workouts, checks), [workouts, checks]);
-  const clear = list[0] && Math.abs(list[0].a.score - list[0].b.score) >= 2 ? list[0] : null;
+  // Un lien en faveur des nuits courtes reste visible, mais n'est jamais mis en avant comme un conseil.
+  const clear = list.find((i) => Math.abs(i.a.score - i.b.score) >= 2 && (i.id !== 'sommeil' || i.a.score > i.b.score)) ?? null;
 
   return (
     <Page>
