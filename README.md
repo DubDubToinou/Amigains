@@ -36,6 +36,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
    | Apple | Apple (ajouter aussi l'identifiant `com.dubdubtoinou.amigains`) | developer.apple.com |
 
    Un réseau laissé inactif n'a pas de bouton dans l'application : Google seul suffit pour commencer.
+   Supabase n'annonce pas l'état de X : une fois X activé, ajoute `EXPO_PUBLIC_X_SIGN_IN=1` pour afficher son bouton.
 
 6. Pour la connexion par e-mail, ajoute `{{ .Token }}` au modèle **Magic Link** afin que le message contienne le code.
    Le service d'envoi fourni par Supabase [n'écrit qu'aux membres du projet](https://supabase.com/docs/guides/auth/auth-smtp),

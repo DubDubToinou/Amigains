@@ -24,7 +24,9 @@ export async function enabledNetworks(): Promise<Record<string, boolean> | null>
   if (!url || !key) return null;
   try {
     const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
-    return r.ok ? ((await r.json()) as { external?: Record<string, boolean> }).external ?? null : null;
+    const external = r.ok ? ((await r.json()) as { external?: Record<string, boolean> }).external : null;
+    // Supabase n'annonce pas X : « twitter » est l'ancienne connexion, que l'app n'utilise pas.
+    return external ? { ...external, x: process.env.EXPO_PUBLIC_X_SIGN_IN === '1' } : null;
   } catch {
     return null;
   }

@@ -31,7 +31,7 @@ export default function SignIn() {
   const [networks, setNetworks] = useState<Record<string, boolean> | null>(null);
   useEffect(() => { void enabledNetworks().then(setNetworks); }, []);
   // Un réseau pas encore activé dans Supabase mènerait à une erreur : son bouton disparaît.
-  const providers = PROVIDERS.filter((p) => networks?.[p.id] !== false);
+  const providers = PROVIDERS.filter((p) => !networks || networks[p.id]);
   const byEmail = networks?.email !== false;
   const [oldEnough, setOldEnough] = useState(false);
 
