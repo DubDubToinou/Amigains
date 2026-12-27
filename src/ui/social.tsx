@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { tr } from '@/i18n';
 import { useAuth } from '@/lib/auth';
@@ -18,6 +19,7 @@ import { confirm, notice } from './dialogs';
 import { useNow } from './hooks';
 import { Icon } from './icons';
 import { Button, Card, Empty, IconButton, Loading, Row, Txt } from './kit';
+import { PostPhotos } from './post-photos';
 import { useColors } from './theme';
 
 /** Affiche `children` avec l'identifiant de la personne connectée, sinon invite à se connecter. */
@@ -75,7 +77,7 @@ export function Avatar({ person, size = 42 }: { person: Person; size?: number })
   );
 }
 
-const REASONS = ['Spam', 'Harcèlement ou haine', 'Contenu choquant', 'Conseil dangereux'];
+const REASONS = ['Spam', 'Harcèlement ou haine', 'Nudité ou contenu sexuel', 'Contenu choquant', 'Conseil dangereux'];
 
 /** Signaler et bloquer, exigés par les magasins d'applications pour tout contenu publié par les membres. */
 export function SafetyMenu({
@@ -170,30 +172,40 @@ export function PostCard({
       </Row>
       {menu ? <SafetyMenu type="post" id={post.id} authorId={post.author.id} onHidden={onGone} /> : null}
       {post.body ? <Txt>{post.body}</Txt> : null}
-      {post.photoUrl ? (
-        <Image source={{ uri: post.photoUrl, cacheKey: post.photo! }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" accessibilityLabel={tr('Photo publiée par {0}', post.author.display_name)} />
-      ) : null}
+      {post.photos.length ? <PostPhotos photos={post.photos} author={post.author.display_name} /> : null}
       {post.audience === 'friends' ? <Txt v="small" c="muted">{tr('Visible par ses amis seulement')}</Txt> : null}
       {post.workout ? <SharedWorkoutView w={post.workout} /> : null}
-      <Row style={{ gap: 20 }}>
-        <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.accent : c.muted} n={post.likes}
+      {open && post.likes ? (
+        <Pressable accessibilityRole="link" style={{ minHeight: 40, justifyContent: 'center' }} onPress={() => router.push({ pathname: '/likes/[id]', params: { id: post.id } })}>
+          <Txt v="label">{tr('Aimé par {0}', plural(post.likes, 'personne'))}</Txt>
+        </Pressable>
+      ) : null}
+      <Row style={{ gap: 24 }}>
+        <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.accent : c.muted} n={post.likes} text={tr('J’aime')}
           label={post.liked ? tr('Retirer mon j’aime') : tr('J’aime')} onPress={like} />
-        <Action icon="comment" color={c.muted} n={post.comments} label={tr('Commentaires')}
+        <Action icon="comment" color={c.muted} n={post.comments} text={open ? tr('Commentaires') : tr('Commenter')} label={tr('Commentaires')}
           onPress={open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
       </Row>
     </Card>
   );
 }
 
-function Action({ icon, color, n, label, onPress }: {
-  icon: 'heart' | 'heartOn' | 'comment'; color: string; n: number; label: string; onPress?: () => void;
+/** Cœur plein : la police d'icônes d'Android et du web n'a que le contour. */
+const FullHeart = ({ size, color }: { size: number; color: string }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Path fill={color} d="M12 21l-1.45-1.3C5.4 15.1 2 12 2 8.2 2 5.2 4.4 3 7.3 3c1.8 0 3.5.8 4.7 2.2C13.2 3.8 14.9 3 16.7 3 19.6 3 22 5.2 22 8.2c0 3.8-3.4 6.9-8.55 11.5L12 21z" />
+  </Svg>
+);
+
+export function Action({ icon, color, n, label, text, size = 22, onPress }: {
+  icon: 'heart' | 'heartOn' | 'comment'; color: string; n: number; label: string; text?: string; size?: number; onPress?: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={`${label}, ${n}`} onPress={onPress} disabled={!onPress} hitSlop={6}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40 }}>
-      <Icon name={icon} size={22} color={color} />
-      <Txt v="small">{n}</Txt>
+      {icon === 'heartOn' ? <FullHeart size={size} color={color} /> : <Icon name={icon} size={size} color={color} />}
+      <Txt v="small">{text ? `${text}${n ? ` ${n}` : ''}` : n || ''}</Txt>
     </Pressable>
   );
 }
