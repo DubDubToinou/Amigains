@@ -35,9 +35,12 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
    | LinkedIn | LinkedIn (OIDC) | linkedin.com/developers |
    | Apple | Apple (ajouter aussi l'identifiant `com.dubdubtoinou.amigains`) | developer.apple.com |
 
-   Un réseau laissé inactif n'a pas de bouton dans l'application. L'e-mail seul suffit pour commencer.
+   Un réseau laissé inactif n'a pas de bouton dans l'application : Google seul suffit pour commencer.
 
 6. Pour la connexion par e-mail, ajoute `{{ .Token }}` au modèle **Magic Link** afin que le message contienne le code.
+   Le service d'envoi fourni par Supabase [n'écrit qu'aux membres du projet](https://supabase.com/docs/guides/auth/auth-smtp),
+   deux fois par heure. Avant d'ouvrir l'application à d'autres, branche ton propre serveur d'envoi (SMTP) ou désactive
+   **Email** dans **Providers** : la connexion par e-mail disparaît alors de l'écran.
 
 **Instagram** n'est pas proposé pour se connecter : Meta a
 [fermé en décembre 2024](https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api)

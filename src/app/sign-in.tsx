@@ -26,6 +26,7 @@ export default function SignIn() {
   useEffect(() => { void enabledNetworks().then(setNetworks); }, []);
   // Un réseau pas encore activé dans Supabase mènerait à une erreur : son bouton disparaît.
   const providers = PROVIDERS.filter((p) => networks?.[p.id] !== false);
+  const byEmail = networks?.email !== false;
 
   if (!supabase)
     return (
@@ -67,12 +68,16 @@ export default function SignIn() {
           </Pressable>
         ))}
       </View>
-      <Txt v="heading">{providers.length ? 'Ou par e-mail' : 'Par e-mail'}</Txt>
-      <Field
-        label="Adresse e-mail" value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
-        autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"
-      />
-      {sent ? (
+      {byEmail ? (
+        <>
+          <Txt v="heading">{providers.length ? 'Ou par e-mail' : 'Par e-mail'}</Txt>
+          <Field
+            label="Adresse e-mail" value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
+            autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"
+          />
+        </>
+      ) : null}
+      {!byEmail ? null : sent ? (
         <>
           <Field
             label="Code reçu par e-mail" value={code} onChangeText={setCode} keyboardType="number-pad"
