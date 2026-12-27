@@ -2,6 +2,19 @@ import type { Plurals } from '.';
 
 /** Traductions anglaises, rangées sous le texte français du code. */
 export const EN: Record<string, string> = {
+  // Fin de séance : durée, programme
+  'Cette durée est-elle juste ?': 'Is this length right?',
+  'Le chrono indique {0}, avec un long moment sans série. Tu as peut-être oublié de terminer ta séance.': 'The timer says {0}, with a long stretch without a set. You may have forgotten to finish your workout.',
+  'Le chrono indique {0}, c’est peu pour toutes ces séries. Tu les as peut-être notées après coup.': 'The timer says {0}, which is short for all these sets. You may have logged them afterwards.',
+  'Durée proposée': 'Suggested length',
+  'Enregistrer {0}': 'Save {0}',
+  'Garder {0}': 'Keep {0}',
+  'Continuer la séance': 'Continue the workout',
+  'En faire un programme ?': 'Turn it into a program?',
+  'Retrouve ces exercices, séries et temps de repos en un geste. Tu pourras tout ajuster avant d’enregistrer.': 'Get these exercises, sets and rest times back in one tap. You can adjust everything before saving.',
+  'Non merci': 'No thanks',
+  'Créer': 'Create',
+  'Pour supprimer une série, glisse sa ligne vers la gauche.': 'To delete a set, swipe its row to the left.',
   // Confidentialité
   'Politique de confidentialité': 'Privacy policy',
   'Lire la politique de confidentialité': 'Read the privacy policy',

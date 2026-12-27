@@ -2,9 +2,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
 import { exerciseName, getExercise } from '@/data/catalog';
+import { OBJECTIVES } from '@/data/programs';
 import { savedName, tr } from '@/i18n';
 import { clock, num } from '@/lib/format';
 import { routinesFull, usePremium } from '@/lib/premium';
+import { routineItems } from '@/lib/routine-from';
 import type { Routine } from '@/lib/types';
 import { setDraft, useDraft } from '@/store/draft';
 import { deleteRoutine, getState, saveRoutine, useStore } from '@/store/store';
@@ -30,15 +32,20 @@ function Stepper({ label, value, onStep }: { label: string; value: string; onSte
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 export default function RoutineScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  /** `from` : séance dont le nouveau programme reprend les exercices. */
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
   const exists = useStore((s) => s.routines.some((r) => r.id === id));
   const { locked } = usePremium();
   const draft = useDraft();
 
   useEffect(() => {
-    setDraft(getState().routines.find((r) => r.id === id) ?? { id, name: '', exercises: [] });
+    const { routines, workouts, settings } = getState();
+    const w = workouts.find((x) => x.id === from);
+    setDraft(routines.find((r) => r.id === id) ?? {
+      id, name: w && w.title !== 'Séance libre' ? w.title : '', exercises: w ? routineItems(w, OBJECTIVES[settings.objective].reps) : [],
+    });
     return () => setDraft(null);
-  }, [id]);
+  }, [id, from]);
 
   if (!draft) return <Page>{null}</Page>;
   const patch = (i: number, p: Partial<Item>) =>

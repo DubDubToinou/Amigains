@@ -9,6 +9,7 @@ import { tr } from '@/i18n';
 import { ago, clock, dayKey } from '@/lib/format';
 import { saveEvening, useStore } from '@/store/store';
 import { Disc } from '@/ui/blocks';
+import { useCoinGains } from '@/ui/coin-burst';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Field, GlossCard, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
@@ -21,6 +22,7 @@ type Step = 'accueil' | 'souffle' | 'etirements' | 'note' | 'fin';
 export default dailyScreen(Evening);
 
 function Evening() {
+  useCoinGains();
   const now = useNow(60000);
   const c = useColors();
   const [step, setStep] = useState<Step>('accueil');

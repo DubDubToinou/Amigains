@@ -8,12 +8,14 @@ import { trackStates } from '@/lib/firsts';
 import { plural } from '@/lib/format';
 import { toggleStep, useStore } from '@/store/store';
 import { Info, Timeline } from '@/ui/blocks';
+import { useCoinGains } from '@/ui/coin-burst';
 import { confirm } from '@/ui/dialogs';
 import { Icon } from '@/ui/icons';
 import { Button, Card, GlossCard, Meter, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
 
 export default function Firsts() {
+  useCoinGains();
   const c = useColors();
   const params = useLocalSearchParams<{ track?: string }>();
   const workouts = useStore((s) => s.workouts);

@@ -165,6 +165,16 @@ séance, soirée, semaine, compléments, amis).
 
 Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
 
+## Fin du repos et fin de séance
+
+- **Fin du repos** : `useRestEnd` (`src/ui/rest-end.ts`) joue un son et deux vibrations, quel que soit l'écran ouvert. Le son se
+  mélange à la musique et se tait en mode silencieux. Téléphone verrouillé, c'est la notification qui sonne et vibre.
+  « Passer » ne déclenche rien. Le son `assets/sounds/fin-repos.wav` a été créé pour l'application.
+- **Durée douteuse** (`src/lib/duration.ts`) : plus de 30 minutes sans série validée, ou trop peu de temps pour les séries
+  notées. L'application propose alors une durée avant d'enregistrer. Les heures de validation ne quittent pas le téléphone.
+- **Programme tiré d'une séance libre** (`src/lib/routine-from.ts`) : proposé à partir de 3 exercices et 8 séries, sauf séance
+  allégée, programme semblable (trois quarts des exercices en commun) ou limite gratuite atteinte.
+
 ## Noter l'application
 
 La fenêtre de notation d'Apple ou de Google s'ouvre sur l'accueil à partir de la deuxième ouverture, puis une fois par mois,

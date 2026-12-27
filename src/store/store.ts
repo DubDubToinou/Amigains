@@ -7,7 +7,7 @@ import { OBJECTIVES, type Program } from '@/data/programs';
 import { setLanguage } from '@/i18n';
 import { purchaseId, readLook, unpaid, type ToPay } from '@/lib/avatar';
 import { currentPlan, withPlan } from '@/lib/daily';
-import { addDays, dayKey } from '@/lib/format';
+import { addDays, dayKey, dayStart } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
 import { newId } from '@/lib/id';
 import { isEndurance, sideMeasure } from '@/lib/measures';
@@ -208,13 +208,13 @@ function prepare(wantedId: string, sets: number, reps: number, restSec: number):
   };
 }
 
-function start(title: string, exercises: WorkoutExercise[], eased = false) {
+function start(title: string, exercises: WorkoutExercise[], extra: Pick<ActiveWorkout, 'eased' | 'free'> = {}) {
   set({
-    active: { id: newId(), title, startedAt: Date.now(), exercises, rest: null, stopwatch: null, ...(eased ? { eased } : null) },
+    active: { id: newId(), title, startedAt: Date.now(), exercises, rest: null, stopwatch: null, marks: [], ...extra },
   });
 }
 
-export const startEmpty = () => start('Séance libre', []);
+export const startEmpty = () => start('Séance libre', [], { free: true });
 
 export function startProgram(p: Program) {
   const o = OBJECTIVES[state.settings.objective];
@@ -233,7 +233,7 @@ export function startComeback() {
   start('Séance de retour', ids.map((id) => {
     const e = prepare(id, 3, reps, restSec);
     return { ...e, sets: e.sets.map((s) => ({ ...s, kg: s.kg && roundKg(s.kg * 0.9) })) };
-  }), true);
+  }), { eased: true });
 }
 
 /** Séance de la semaine d'une saison : l'exercice principal prescrit, puis deux exercices voisins. */
@@ -333,6 +333,7 @@ export function toggleSet(id: string, setId: string): { ok: boolean; restSec: nu
   }
   if (!isFilled(s, e.mode)) return { ok: false, restSec: null };
   updateSet(id, setId, { done: true });
+  patchActive((a) => ({ marks: [...(a.marks ?? []), { at: Date.now(), sec: e.mode === 'time' ? (s.seconds ?? 0) : 0 }] }));
   if (!e.restSec) return { ok: true, restSec: null };
   startRest(e.restSec);
   return { ok: true, restSec: e.restSec };
@@ -359,10 +360,21 @@ export function toggleStopwatch(id: string, setId: string) {
   } else patchActive(() => ({ stopwatch: { setId, startedAt: Date.now() }, rest: null }));
 }
 
-/** Termine la séance. Renvoie son identifiant, ou `null` si aucune série n'a été validée. */
-export function finishActive(): string | null {
-  const done = state.active && finishWorkout(state.active, Date.now());
+/**
+ * Termine la séance. Renvoie son identifiant, ou `null` si aucune série n'a été validée.
+ * `minutes` remplace la durée du chrono quand la personne l'a corrigée.
+ */
+export function finishActive(minutes: number | null = null): string | null {
+  const now = Date.now();
+  const done = state.active && finishWorkout(state.active, now);
   if (!done) return null;
+  if (minutes) {
+    const ms = minutes * 60000;
+    // Séance notée après coup : elle a commencé plus tôt, mais le même jour et après la séance précédente.
+    const floor = Math.max(dayStart(dayKey(done.startedAt)), state.workouts[0]?.endedAt ?? 0);
+    done.startedAt = Math.min(done.startedAt, Math.max(floor, now - ms));
+    done.endedAt = done.startedAt + ms;
+  }
   set({ ...keepPlan(dayKey(done.startedAt)), active: null, workouts: newestFirst([done, ...state.workouts]) });
   void saveWorkouts([done]);
   return done.id;

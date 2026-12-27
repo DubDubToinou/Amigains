@@ -10,6 +10,7 @@ import { syncWorkouts } from '@/lib/sync';
 import { answerDuel, deleteDuel, duelEnd, duelLeft, fetchDuel } from '@/lib/together';
 import { addBonus, useStore } from '@/store/store';
 import { Info } from '@/ui/blocks';
+import { useCoinGains } from '@/ui/coin-burst';
 import { confirm } from '@/ui/dialogs';
 import { Coins } from '@/ui/game';
 import { useLoad, useNow } from '@/ui/hooks';
@@ -24,6 +25,7 @@ export default function DuelScreen() {
 }
 
 function DuelView({ id, me }: { id: string; me: string }) {
+  useCoinGains();
   const c = useColors();
   const today = dayKey(useNow(60000));
   const paid = useStore((s) => s.bonuses).some((b) => b.id === `duel:${id}`);

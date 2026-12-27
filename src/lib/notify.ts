@@ -6,11 +6,13 @@ import { localized, tr } from '@/i18n';
 import type { Planned } from './reminders';
 
 const REST = 'repos';
+/** Android fige les réglages d'un canal à sa création : pour les changer, il faut un nouvel identifiant. */
+const REST_CHANNEL = 'fin-repos';
 const supported = Platform.OS !== 'web';
 
 /** Un canal Android par sujet : la personne peut aussi les couper un par un dans son téléphone. */
 const CHANNELS = localized({
-  [REST]: 'Fin du repos',
+  [REST_CHANNEL]: 'Fin du repos',
   rappel: "Rappels d'entraînement",
   complement: 'Rappels de compléments',
   matin: 'Bilan du matin',
@@ -18,7 +20,7 @@ const CHANNELS = localized({
   semaine: 'Bilan de la semaine',
   amis: 'Inviter un ami',
 });
-export type Topic = Exclude<keyof typeof CHANNELS, typeof REST>;
+export type Topic = Exclude<keyof typeof CHANNELS, typeof REST_CHANNEL>;
 
 if (supported) {
   Notifications.setNotificationHandler({
@@ -36,8 +38,12 @@ export async function askPermission(): Promise<boolean> {
     // Android n'affiche la demande qu'une fois un canal créé.
     for (const [id, name] of Object.entries(CHANNELS))
       await Notifications.setNotificationChannelAsync(id, {
-        name, importance: id === REST ? Notifications.AndroidImportance.HIGH : Notifications.AndroidImportance.DEFAULT,
+        name,
+        ...(id === REST_CHANNEL
+          ? { importance: Notifications.AndroidImportance.HIGH, enableVibrate: true, vibrationPattern: [0, 400, 200, 400] }
+          : { importance: Notifications.AndroidImportance.DEFAULT }),
       });
+    await Notifications.deleteNotificationChannelAsync('repos');
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
@@ -64,7 +70,7 @@ export function syncRestAlert(endsAt: number | null) {
   void (async () => {
     await Notifications.cancelScheduledNotificationAsync(REST);
     if (endsAt && endsAt > Date.now() && (await isAllowed()))
-      await schedule({ id: REST, at: endsAt, title: tr('Repos terminé'), body: tr('C\'est reparti pour la série suivante.') }, REST);
+      await schedule({ id: REST, at: endsAt, title: tr('Repos terminé'), body: tr('C\'est reparti pour la série suivante.') }, REST_CHANNEL);
   })().catch(failed);
 }
 
