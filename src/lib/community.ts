@@ -1,4 +1,5 @@
 import type { RecordItem } from './workout';
+import { newId } from './id';
 import { db } from './supabase';
 
 export type Person = { id: string; username: string; display_name: string };
@@ -11,10 +12,12 @@ export type SharedWorkout = {
 };
 
 export type Post = {
-  id: string; body: string; workout: SharedWorkout | null; created_at: string;
+  id: string; body: string; workout: SharedWorkout | null; created_at: string; audience: 'all' | 'friends'; photo: string | null;
+  /** Adresse temporaire de la photo, valable une heure. */
+  photoUrl?: string;
   author: Person; likes: number; comments: number; liked: boolean;
 };
-export type Comment = { id: string; body: string; created_at: string; author: Person };
+export type Comment = { id: string; body: string; gold: boolean; created_at: string; author: Person };
 
 export type Metric = 'sessions' | 'volume' | 'minutes';
 export type Challenge = {
@@ -26,7 +29,7 @@ export type FriendRank = { user_id: string; username: string; display_name: stri
 
 const PERSON = 'id, username, display_name';
 
-function ok<T>(r: { data: T; error: { message: string } | null }): NonNullable<T> {
+export function ok<T>(r: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (r.error) throw r.error;
   return r.data as NonNullable<T>;
 }
@@ -35,6 +38,8 @@ function ok<T>(r: { data: T; error: { message: string } | null }): NonNullable<T
 export function errorText(e: unknown): string {
   const { message = '', code = '' } = (e ?? {}) as { message?: string; code?: string };
   if (message.includes('contenu_refuse')) return 'Ce texte contient un mot refusé. Modifie-le puis réessaie.';
+  if (message.includes('complet')) return 'Le groupe est complet : cinq personnes au plus.';
+  if (code === '42501') return 'Cette action n’est plus possible. Reviens en arrière et réessaie.';
   if (code === '23505') return 'Déjà fait, ou ce nom est déjà pris.';
   if (code === '23514') return 'Une des valeurs saisies n’est pas acceptée.';
   if (/network|fetch/i.test(message)) return 'Pas de connexion. Vérifie ton réseau puis réessaie.';
@@ -42,7 +47,7 @@ export function errorText(e: unknown): string {
   return 'Une erreur est survenue. Réessaie dans un instant.';
 }
 
-const POST = `id, body, workout, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;
+const POST = `id, body, workout, audience, photo, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;
 type Row = Omit<Post, 'likes' | 'comments' | 'liked'> & { likes: { count: number }[]; comments: { count: number }[] };
 
 async function withLikes(rows: Row[], me: string): Promise<Post[]> {
@@ -51,8 +56,15 @@ async function withLikes(rows: Row[], me: string): Promise<Post[]> {
     await db().from('likes').select('post_id').eq('user_id', me).in('post_id', rows.map((r) => r.id)),
   ) as { post_id: string }[];
   const liked = new Set(mine.map((l) => l.post_id));
+  const paths = rows.flatMap((r) => r.photo ?? []);
+  const urls = new Map<string | null, string>();
+  if (paths.length) {
+    // Sans adresse, la publication s'affiche quand même, sans sa photo.
+    const { data } = await db().storage.from('photos').createSignedUrls(paths, 3600);
+    for (const x of data ?? []) if (x.signedUrl) urls.set(x.path, x.signedUrl);
+  }
   return rows.map((r) => ({
-    ...r, likes: r.likes[0]?.count ?? 0, comments: r.comments[0]?.count ?? 0, liked: liked.has(r.id),
+    ...r, photoUrl: r.photo ? urls.get(r.photo) : undefined, likes: r.likes[0]?.count ?? 0, comments: r.comments[0]?.count ?? 0, liked: liked.has(r.id),
   }));
 }
 
@@ -77,9 +89,39 @@ export async function fetchPost(id: string, me: string): Promise<Post | null> {
   return (await withLikes(rows, me))[0] ?? null;
 }
 
-export const createPost = async (body: string, workout: SharedWorkout | null) =>
-  ok(await db().from('posts').insert({ body: body.trim(), workout }).select('id').single());
-export const deletePost = async (id: string) => ok(await db().from('posts').delete().eq('id', id).select('id'));
+export type Audience = Post['audience'];
+export async function createPost(
+  me: string, p: { body: string; workout: SharedWorkout | null; photoUri: string | null; audience: Audience },
+) {
+  let photo: string | null = null;
+  if (p.photoUri) {
+    photo = `${me}/${newId()}.jpg`;
+    const bytes = await (await fetch(p.photoUri)).arrayBuffer();
+    const { error } = await db().storage.from('photos').upload(photo, bytes, { contentType: 'image/jpeg' });
+    if (error) throw error;
+  }
+  const r = await db().from('posts').insert({ body: p.body.trim(), workout: p.workout, audience: p.audience, photo }).select('id').single();
+  if (r.error && photo) await db().storage.from('photos').remove([photo]); // Pas de photo orpheline en ligne.
+  return ok(r);
+}
+export async function deletePost(p: Pick<Post, 'id' | 'photo'>) {
+  if (p.photo) {
+    const { error } = await db().storage.from('photos').remove([p.photo]);
+    if (error) throw error;
+  }
+  return ok(await db().from('posts').delete().eq('id', p.id).select('id'));
+}
+/** Efface toutes mes photos en ligne, avant la suppression du compte. */
+export async function deleteMyPhotos(me: string) {
+  for (;;) {
+    const { data, error } = await db().storage.from('photos').list(me, { limit: 100 });
+    if (error) throw error;
+    if (!data.length) return;
+    const gone = await db().storage.from('photos').remove(data.map((f) => `${me}/${f.name}`));
+    if (gone.error) throw gone.error;
+    if (!gone.data?.length) throw new Error('photos');
+  }
+}
 
 export const setLike = async (postId: string, me: string, liked: boolean) => {
   const { error } = liked
@@ -92,13 +134,14 @@ export const fetchComments = async (postId: string) =>
   ok(
     await db()
       .from('comments')
-      .select(`id, body, created_at, author:profiles!comments_author_id_fkey(${PERSON})`)
+      .select(`id, body, gold, created_at, author:profiles!comments_author_id_fkey(${PERSON})`)
       .eq('post_id', postId)
+      .order('gold', { ascending: false })
       .order('created_at')
       .limit(200),
   ) as unknown as Comment[];
-export const addComment = async (postId: string, body: string) =>
-  ok(await db().from('comments').insert({ post_id: postId, body: body.trim() }).select('id').single());
+export const addComment = async (postId: string, body: string, gold = false) =>
+  ok(await db().from('comments').insert({ post_id: postId, body: body.trim(), gold }).select('id').single());
 export const deleteComment = async (id: string) =>
   ok(await db().from('comments').delete().eq('id', id).select('id'));
 
@@ -160,7 +203,8 @@ export const unblockAll = async (me: string) => {
   if (error) throw error;
 };
 
-export type ReportTarget = 'post' | 'comment' | 'profile' | 'challenge';
+export type ReportTarget =
+  | 'post' | 'comment' | 'profile' | 'challenge' | 'rope' | 'relay_tip' | 'gym' | 'gym_request' | 'circle_message';
 export const report = async (target_type: ReportTarget, target_id: string, reason: string) => {
   const { error } = await db().from('reports').insert({ target_type, target_id, reason });
   if (error && error.code !== '23505') throw error;

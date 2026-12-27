@@ -77,6 +77,8 @@ export type RestKind = 'marche' | 'etirement' | 'sommeil';
 export type RestDay = { date: string; kind: RestKind };
 
 export type Purchase = { id: string; item: string; price: number; at: number };
+/** Jetons gagnés avec les autres. `id` empêche de les compter deux fois. */
+export type Bonus = { id: string; coins: number; at: number };
 export type Bet = { id: string; amount: number; target: number; at: number; deadline: string };
 
 export type Settings = {

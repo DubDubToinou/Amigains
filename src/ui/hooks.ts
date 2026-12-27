@@ -21,9 +21,10 @@ export function useLife(): Life {
   const purchases = useStore((s) => s.purchases);
   const bets = useStore((s) => s.bets);
   const rests = useStore((s) => s.rests);
+  const bonuses = useStore((s) => s.bonuses);
   const steps = useStore((s) => s.steps);
   const weights = useStore((s) => s.weights);
-  return useMemo(() => ({ pauses, purchases, bets, rests, steps, weights }), [pauses, purchases, bets, rests, steps, weights]);
+  return useMemo(() => ({ pauses, purchases, bets, rests, bonuses, steps, weights }), [pauses, purchases, bets, rests, bonuses, steps, weights]);
 }
 
 /** Progression du jour. Recalculée quand l'historique ou l'objectif change, et au changement de jour. */

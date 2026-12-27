@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Platform, Share, Switch } from 'react-native';
 
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
-import { fetchBlocks, unblockAll } from '@/lib/community';
+import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
 import { dropAllPhotos } from '@/lib/photo-files';
 import { askPermission } from '@/lib/notify';
@@ -105,7 +105,7 @@ export default function Settings() {
               );
               if (!ok) return;
               setBusy(true);
-              if (await attempt(deleteAccount)) {
+              if (await attempt(async () => { await deleteMyPhotos(session.user.id); await deleteAccount(); })) {
                 forgetAccount();
                 router.dismissTo('/');
               }

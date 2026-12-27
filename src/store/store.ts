@@ -10,7 +10,7 @@ import { adapt } from '@/lib/mood';
 import { activeTweak, FIXES, referenceWorkouts, variantOf } from '@/lib/plateau';
 import { accessories, prescription } from '@/lib/season';
 import type {
-  ActiveWorkout, Bet, BodyWeight, Check, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
+  ActiveWorkout, Bet, BodyWeight, Bonus, Check, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
   Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, Tweak, TweakKind, Waist, Workout,
   WorkoutExercise,
 } from '@/lib/types';
@@ -41,6 +41,9 @@ export type State = {
   rests: RestDay[];
   purchases: Purchase[];
   bets: Bet[];
+  bonuses: Bonus[];
+  /** Objectif montré à la cordée : un objectif local, ou la régularité (`semaine`). */
+  ropeGoal: string | null;
   food: FoodSettings;
   meals: Meal[];
   favoriteMeals: string[];
@@ -57,7 +60,7 @@ const initial: State = {
   ready: false,
   settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
-  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [],
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], ropeGoal: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
@@ -344,7 +347,7 @@ export function mergeRemote(remote: Workout[]) {
 export const markSynced = (ids: string[]) => set({ synced: [...new Set([...state.synced, ...ids])] });
 export const clearDeleted = (ids: string[]) => set({ deleted: state.deleted.filter((d) => !ids.includes(d)) });
 /** Après la suppression du compte : les séances locales redeviennent simplement locales. */
-export const forgetAccount = () => set({ synced: [], deleted: [], account: null });
+export const forgetAccount = () => set({ synced: [], deleted: [], account: null, ropeGoal: null });
 
 /**
  * Rattache le téléphone au compte connecté. Si une autre personne s'y connecte, les séances déjà
@@ -354,7 +357,7 @@ export function attachAccount(id: string) {
   if (state.account === id) return;
   const leaving = state.account ? state.synced : [];
   set({
-    account: id, synced: [], deleted: [],
+    account: id, synced: [], deleted: [], ropeGoal: null,
     workouts: leaving.length ? state.workouts.filter((w) => !leaving.includes(w.id)) : state.workouts,
   });
   if (leaving.length) void write(() => AsyncStorage.multiRemove(leaving.map((w) => WORKOUT + w)));
@@ -446,6 +449,11 @@ export function logRest(kind: RestKind) {
 
 export const buy = (item: string, price: number) =>
   set({ purchases: [...state.purchases, { id: newId(), item, price, at: Date.now() }] });
+/** Sans effet si ce bonus a déjà été reçu. */
+export function addBonus(id: string, coins: number) {
+  if (!state.bonuses.some((b) => b.id === id)) set({ bonuses: [...state.bonuses, { id, coins, at: Date.now() }] });
+}
+export const setRopeGoal = (ropeGoal: string | null) => set({ ropeGoal });
 export const addBet = (amount: number, target: number, deadline: string) =>
   set({ bets: [...state.bets, { id: newId(), amount, target, at: Date.now(), deadline }] });
 

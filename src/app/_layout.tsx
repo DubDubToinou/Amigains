@@ -13,13 +13,14 @@ import { onAuth } from '@/lib/auth';
 import { dayKey } from '@/lib/format';
 import { syncReminder, syncSupplements } from '@/lib/notify';
 import { isPaused } from '@/lib/pause';
+import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
 import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const sync = () => void syncWorkouts().catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(pushRopeProgress).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 export default function RootLayout() {
   const dark = useColorScheme() === 'dark';
@@ -108,6 +109,15 @@ export default function RootLayout() {
           <Stack.Screen name="photo-session/[id]" options={{ title: 'Photo de séance' }} />
           <Stack.Screen name="shop" options={{ title: 'Boutique' }} />
           <Stack.Screen name="bet" options={{ title: 'Mise sur toi' }} />
+          <Stack.Screen name="rope" options={{ title: 'Ma cordée' }} />
+          <Stack.Screen name="duel/new" options={{ title: 'Nouveau duel', presentation: 'modal' }} />
+          <Stack.Screen name="duel/[id]" options={{ title: 'Duel' }} />
+          <Stack.Screen name="live/new" options={{ title: 'S’entraîner à deux', presentation: 'modal' }} />
+          <Stack.Screen name="live/[id]" options={{ title: 'Séance à deux' }} />
+          <Stack.Screen name="relay/new" options={{ title: 'Nouveau relais', presentation: 'modal' }} />
+          <Stack.Screen name="relay/[id]" options={{ title: 'Le relais' }} />
+          <Stack.Screen name="gym" options={{ title: 'Ma salle' }} />
+          <Stack.Screen name="circle" options={{ title: 'Mon cercle' }} />
           <Stack.Screen name="health" options={{ title: 'Ma montre' }} />
           <Stack.Screen name="profile" options={{ title: 'Profil' }} />
           <Stack.Screen name="zone/[id]" options={{ title: 'Zone' }} />

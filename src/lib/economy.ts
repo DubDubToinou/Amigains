@@ -24,6 +24,9 @@ export const PLATES: Record<string, [string, string, string]> = {
   neon: ['#F2C230', '#FF7A6E', '#2BD98A'],
 };
 
+/** Fin d'un duel : le gagnant, et l'autre s'il a progressé. */
+export const DUEL_COINS = { win: 80, progress: 40 };
+
 export const STAKES = [50, 100, 150, 300];
 
 export type BetState = { status: 'running' | 'won' | 'lost'; done: number; deadline: string };

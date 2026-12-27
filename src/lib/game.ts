@@ -13,7 +13,7 @@ import { dayKey, daysBetween, dayTime } from './format';
 import { trackStates, type StepDone } from './firsts';
 import { weekPaused } from './pause';
 import { targetFor } from './targets';
-import type { Bet, BodyWeight, Pause, Purchase, RestDay, Settings, Workout } from './types';
+import type { Bet, BodyWeight, Bonus, Pause, Purchase, RestDay, Settings, Workout } from './types';
 import { nextWeek, weekStart, workoutVolume, workSets } from './workout';
 
 export const REWARDS = {
@@ -34,9 +34,9 @@ export type Gain = { xp: number; coins: number; records: number; comeback: boole
 
 /** Ce que la personne a fait en dehors des séances et qui compte dans le jeu. */
 export type Life = {
-  pauses: Pause[]; purchases: Purchase[]; bets: Bet[]; rests: RestDay[]; steps: StepDone[]; weights: BodyWeight[];
+  pauses: Pause[]; purchases: Purchase[]; bets: Bet[]; rests: RestDay[]; bonuses: Bonus[]; steps: StepDone[]; weights: BodyWeight[];
 };
-const NO_LIFE: Life = { pauses: [], purchases: [], bets: [], rests: [], steps: [], weights: [] };
+const NO_LIFE: Life = { pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [] };
 
 /** Une séance compte à partir de trois séries validées. */
 export const isSession = (w: Workout) => w.exercises.reduce((n, e) => n + workSets(e).length, 0) >= REWARDS.minSets;
@@ -324,7 +324,7 @@ export function computeProgress(
 
   for (const t of trackStates(workouts, life.weights, life.steps))
     coins += t.done.filter(Boolean).length * STEP_COINS + (t.finished ? FIRST_COINS : 0);
-  coins += restCoins(life.rests, days);
+  coins += restCoins(life.rests, days) + life.bonuses.reduce((n, b) => n + b.coins, 0);
 
   const spent = life.purchases.reduce((n, x) => n + x.price, 0);
   const bets = life.bets.reduce((n, b) => {

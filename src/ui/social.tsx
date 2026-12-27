@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -146,7 +147,7 @@ export function PostCard({
             icon="trash" label="Supprimer la publication"
             onPress={async () => {
               if ((await confirm('Supprimer cette publication ?', 'Ses commentaires seront supprimés aussi.', 'Supprimer')) &&
-                (await attempt(() => deletePost(post.id)))) onGone();
+                (await attempt(() => deletePost(post)))) onGone();
             }}
           />
         ) : (
@@ -155,6 +156,10 @@ export function PostCard({
       </Row>
       {menu ? <SafetyMenu type="post" id={post.id} authorId={post.author.id} onHidden={onGone} /> : null}
       {post.body ? <Txt>{post.body}</Txt> : null}
+      {post.photoUrl ? (
+        <Image source={{ uri: post.photoUrl, cacheKey: post.photo! }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" accessibilityLabel={`Photo publiée par ${post.author.display_name}`} />
+      ) : null}
+      {post.audience === 'friends' ? <Txt v="small" c="muted">Visible par ses amis seulement</Txt> : null}
       {post.workout ? <SharedWorkoutView w={post.workout} /> : null}
       <Row style={{ gap: 20 }}>
         <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.accent : c.muted} n={post.likes}
