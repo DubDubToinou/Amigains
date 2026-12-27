@@ -4,17 +4,19 @@
  * Tout est recalculé à partir de l'historique des séances. Rien à synchroniser en plus,
  * et supprimer une séance retire ce qu'elle avait rapporté.
  */
-import { getExercise, isMachine, type Zone } from '@/data/catalog';
+import { exerciseName, getExercise, isMachine, type Zone } from '@/data/catalog';
 
 import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
 
 import { betState } from './economy';
-import { dayKey, daysBetween, dayTime } from './format';
+import { dayKey, daysBetween, dayTime, num, plural } from './format';
 import { trackStates, type StepDone } from './firsts';
-import { enduranceSec, sideMeasure } from './measures';
+import { enduranceSec, isEndurance, sideMeasure } from './measures';
 import { weekPaused } from './pause';
 import { targetFor } from './targets';
-import type { Bet, BodyWeight, Bonus, Pause, Purchase, RestDay, Settings, Workout } from './types';
+import type {
+  Bet, BodyWeight, Bonus, Check, DailyQuest, DayPlan, Evening, Pause, Purchase, RestDay, Settings, Workout,
+} from './types';
 import { nextWeek, weekStart, workoutVolume, workSets } from './workout';
 
 export const REWARDS = {
@@ -38,8 +40,13 @@ export type Gain = { xp: number; coins: number; records: number; comeback: boole
 /** Ce que la personne a fait en dehors des séances et qui compte dans le jeu. */
 export type Life = {
   pauses: Pause[]; purchases: Purchase[]; bets: Bet[]; rests: RestDay[]; bonuses: Bonus[]; steps: StepDone[]; weights: BodyWeight[];
+  checks: Check[]; evenings: Evening[];
+  /** Défis adaptés, jour par jour. Un jour sans plan garde les défis d'origine. */
+  plans: DayPlan[];
 };
-const NO_LIFE: Life = { pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [] };
+const NO_LIFE: Life = {
+  pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [], checks: [], evenings: [], plans: [],
+};
 
 /** Une séance compte à partir de trois séries validées. */
 export const isSession = (w: Workout) =>
@@ -48,10 +55,12 @@ export const isSession = (w: Workout) =>
 type Stats = {
   sessions: number; sets: number; exercises: Set<string>; zones: Set<Zone>;
   minutes: number; volume: number; records: number; stretches: number; free: number;
+  /** Minutes de cardio, séries chargées de 3 à 6 répétitions, séries de 12 répétitions ou plus. */
+  cardio: number; heavy: number; long: number;
 };
 const emptyStats = (): Stats => ({
   sessions: 0, sets: 0, exercises: new Set(), zones: new Set(),
-  minutes: 0, volume: 0, records: 0, stretches: 0, free: 0,
+  minutes: 0, volume: 0, records: 0, stretches: 0, free: 0, cardio: 0, heavy: 0, long: 0,
 });
 
 type QuestDef = { id: string; label: string; target: number; coins: number; value: (s: Stats) => number };
@@ -88,7 +97,7 @@ const MONTHLY: QuestDef[] = [
   { id: 'minutes', label: "S'entraîner 10 heures", target: 600, coins: 250, value: (s) => s.minutes },
 ];
 
-function hash(text: string): number {
+export function hash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   h ^= h >>> 13;
@@ -146,16 +155,22 @@ export function levelFor(xp: number) {
   return { level, levelXp: left, levelSpan: level * 150 };
 }
 
-function addTo(s: Stats, w: Workout, gain: Gain) {
+function addTo(s: Stats, w: Workout, records: number) {
   if (isSession(w)) s.sessions++;
   s.minutes += Math.floor((w.endedAt - w.startedAt) / 60000);
   s.volume += workoutVolume(w);
-  s.records += gain.records;
+  s.records += records;
+  s.cardio += enduranceSec(w) / 60;
   for (const e of w.exercises) {
     const count = workSets(e).length;
     if (!count) continue;
     const info = getExercise(e.exerciseId);
     s.sets += count;
+    if (e.mode === 'reps' && !isEndurance(e.exerciseId))
+      for (const { kg, reps } of workSets(e)) {
+        if ((kg ?? 0) > 0 && reps! >= 3 && reps! <= 6) s.heavy++;
+        if (reps! >= 12) s.long++;
+      }
     if (info && !s.exercises.has(info.id)) {
       if (info.stretch) s.stretches++;
       else if (!isMachine(info)) s.free++;
@@ -163,6 +178,13 @@ function addTo(s: Stats, w: Workout, gain: Gain) {
     s.exercises.add(e.exerciseId);
     if (info && !info.stretch) s.zones.add(info.zone);
   }
+}
+
+/** Ce que contient une seule séance. */
+export function measure(w: Workout): Stats {
+  const s = emptyStats();
+  addTo(s, w, 0);
+  return s;
 }
 
 const bucket = <K,>(map: Map<K, Stats>, key: K) => {
@@ -190,6 +212,55 @@ function questsFor(period: Period, key: string, stats: Stats, weeklyTarget: numb
     const value = q.value(stats);
     return {
       id: `${period}:${key}:${q.id}`, period, label: q.label, target: q.target, coins: q.coins,
+      current: Math.min(q.target, value), done: value >= q.target,
+    };
+  });
+}
+
+/** Zones proposées ensemble dans un défi. */
+export const ZONE_QUEST: Record<string, { label: string; zones: Zone[] }> = {
+  jambes: { label: 'Travailler les jambes', zones: ['cuisses', 'mollets'] },
+  dos: { label: 'Travailler le dos', zones: ['dos'] },
+  abdos: { label: 'Travailler les abdos', zones: ['abdos'] },
+  haut: { label: 'Travailler les pectoraux ou les épaules', zones: ['pectoraux', 'epaules'] },
+  bras: { label: 'Travailler les bras', zones: ['bras'] },
+};
+
+/** Texte et avancement d'un défi adapté. */
+function readDaily(q: DailyQuest, date: string, s: Stats, life: Life): { label: string; value: number } {
+  const n = q.target;
+  const rest = life.rests.find((x) => x.date === date);
+  const flag = (x: unknown) => (x ? 1 : 0);
+  switch (q.kind) {
+    case 'seance': return { label: 'Terminer une séance', value: s.sessions };
+    case 'series': return { label: `Valider ${plural(n, 'série')}`, value: s.sets };
+    case 'exercices': return { label: n > 1 ? `Faire ${n} exercices différents` : 'Faire un exercice', value: s.exercises.size };
+    case 'minutes': return { label: `S'entraîner ${n} minutes`, value: s.minutes };
+    case 'volume': return { label: `Soulever ${num(n)} kg au total`, value: s.volume };
+    case 'etirement': return { label: 'Faire un étirement', value: s.stretches };
+    case 'libre': return { label: 'Faire un exercice sans machine', value: s.free };
+    case 'cardio': return { label: `Faire ${n} minutes de cardio`, value: s.cardio };
+    case 'lourd': return { label: `Faire ${n} séries de 3 à 6 répétitions`, value: s.heavy };
+    case 'longues': return { label: `Faire ${n} séries de 12 répétitions ou plus`, value: s.long };
+    case 'zone': {
+      const z = ZONE_QUEST[q.arg ?? ''];
+      return { label: z?.label ?? 'Travailler une zone', value: flag(z?.zones.some((x) => s.zones.has(x))) };
+    }
+    case 'objectif':
+      return { label: `Avancer vers ton objectif : ${exerciseName(q.arg ?? '')}`, value: flag(s.exercises.has(q.arg ?? '')) };
+    case 'repos': return { label: 'Noter ton jour de repos', value: flag(rest) };
+    case 'marche': return { label: 'Marcher 30 minutes, à ton allure', value: flag(rest?.kind === 'marche') };
+    case 'meteo': return { label: 'Répondre à la météo du corps', value: flag(life.checks.some((x) => x.date === date)) };
+    case 'soiree': return { label: 'Faire ta soirée de récupération', value: flag(life.evenings.some((x) => x.date === date)) };
+  }
+}
+
+function dailyQuests(date: string, stats: Stats, plan: DayPlan | undefined, life: Life): Quest[] {
+  if (!plan) return questsFor('day', date, stats, 0);
+  return plan.quests.map((q) => {
+    const { label, value } = readDaily(q, date, stats, life);
+    return {
+      id: `day:${date}:${q.kind}${q.arg ? `-${q.arg}` : ''}`, period: 'day', label, target: q.target, coins: q.coins,
       current: Math.min(q.target, value), done: value >= q.target,
     };
   });
@@ -300,15 +371,17 @@ export function computeProgress(
     for (const s of [
       bucket(days, day), bucket(weeks, weekStart(w.startedAt)), bucket(months, monthKey(day)), total,
     ])
-      addTo(s, w, gain);
+      addTo(s, w, gain.records);
   }
 
   const current = weekStart(now);
   const { streak, bestStreak, shields } = streaks(weeks, settings, life, current, dayKey(now));
 
   const today = dayKey(now);
+  const plans = new Map(life.plans.map((x) => [x.date, x]));
+  const daily = (date: string) => dailyQuests(date, days.get(date) ?? emptyStats(), plans.get(date), life);
   const all = [
-    ...[...days].flatMap(([k, s]) => questsFor('day', k, s, 0)),
+    ...[...new Set([...days.keys(), ...life.plans.map((x) => x.date)])].flatMap(daily),
     ...[...weeks].flatMap(([k, s]) => questsFor('week', dayKey(k), s, targetFor(settings, k))),
     ...[...months].flatMap(([k, s]) => questsFor('month', k, s, 0)),
   ];
@@ -341,7 +414,7 @@ export function computeProgress(
     xp, coins: Math.max(0, coins - spent + bets), earned: coins, shields, ...levelFor(xp), streak, bestStreak,
     week: { done: weeks.get(current)?.sessions ?? 0, target: weekTarget },
     quests: [
-      ...questsFor('day', today, days.get(today) ?? emptyStats(), 0),
+      ...daily(today),
       ...questsFor('week', dayKey(current), weeks.get(current) ?? emptyStats(), weekTarget),
       ...questsFor('month', monthKey(today), months.get(monthKey(today)) ?? emptyStats(), 0),
     ],

@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { MODE_NOTE } from '@/lib/daily';
 import { num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
 import { Disc } from '@/ui/blocks';
 import { BadgeTile, QuestList } from '@/ui/game';
-import { useProgress } from '@/ui/hooks';
+import { useDayPlan, useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Card, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
@@ -13,6 +14,7 @@ import { useColors } from '@/ui/theme';
 export default function Rewards() {
   const c = useColors();
   const p = useProgress();
+  const plan = useDayPlan();
   const of = (period: string) => p.quests.filter((q) => q.period === period);
   const r = REWARDS;
   return (
@@ -40,7 +42,7 @@ export default function Rewards() {
         </Row>
         <Meter ratio={p.levelXp / p.levelSpan} label={`Niveau ${p.level}`} />
       </Card>
-      <QuestList title="Quêtes du jour" quests={of('day')} />
+      <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={of('day')} />
       <QuestList title="Quêtes de la semaine" quests={of('week')} />
       <QuestList title="Défi du mois" quests={of('month')} />
       <Card>
