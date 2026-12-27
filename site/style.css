@@ -1,9 +1,11 @@
+@font-face { font-family: Gabarito; font-weight: 400; font-display: swap; src: url(polices/gabarito-400.woff2) format("woff2"); }
+@font-face { font-family: Gabarito; font-weight: 700; font-display: swap; src: url(polices/gabarito-700.woff2) format("woff2"); }
 :root { color-scheme: light dark; --bg: #E6F0EA; --surface: #FFFFFF; --text: #0A1F15; --line: #C5D8CD; --accent: #067344; --todo: #F2C230; }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #06140E; --surface: #0C2118; --text: #E9F5EF; --line: #23493A; --accent: #2BD98A; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, sans-serif; }
+body { margin: 0; padding: 24px 16px; background: var(--bg); color: var(--text); font: 18px/1.6 Gabarito, system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 24px; background: var(--surface); border-radius: 16px; overflow-wrap: break-word; }
 h1 { font-size: 30px; line-height: 1.2; margin-top: 0; }
 h2 { font-size: 22px; margin-top: 40px; }
@@ -14,3 +16,9 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 130px; }
 mark { background: var(--todo); color: #0A1F15; padding: 0 4px; border-radius: 4px; }
 @media (max-width: 480px) { main { padding: 20px 16px; } }
+.logo { display: flex; align-items: center; justify-content: space-between; max-width: 760px; margin: 0 auto 20px; font-size: 24px; font-weight: 700; }
+.logo a { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.logo img { border-radius: 10px; }
+.langues { display: inline-flex; border: 1.5px solid var(--accent); border-radius: 12px; overflow: hidden; font-size: 16px; }
+.logo .langues > * { padding: 7px 12px; color: var(--accent); }
+.logo .langues [aria-current] { background: var(--accent); color: var(--surface); }
