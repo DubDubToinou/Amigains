@@ -62,7 +62,7 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or' },
+  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], ropeGoal: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],

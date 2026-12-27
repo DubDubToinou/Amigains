@@ -9,6 +9,7 @@ export const OBJECTIVES: Record<
   force: { label: 'Gagner en force', hint: '5 séries de 3 à 6, repos 3 min', sets: 5, reps: 5, restSec: 180 },
   poids: { label: 'Perdre du poids', hint: '3 séries de 12 à 15, repos 60 s', sets: 3, reps: 15, restSec: 60 },
   forme: { label: 'Rester en forme', hint: '3 séries de 10 à 12, repos 75 s', sets: 3, reps: 12, restSec: 75 },
+  bienetre: { label: 'Prendre soin de toi', hint: '2 séries de 12 sans forcer, repos 60 s', sets: 2, reps: 12, restSec: 60 },
 };
 
 export type Program = {

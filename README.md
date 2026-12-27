@@ -69,6 +69,19 @@ Chaque compte a un code personnel (Communauté > Inviter), à partager par n'imp
 l'entre devient amie dans les deux sens. Un code changé ne marche plus. `amigains://invite?code=ABCDEFGH` ouvre l'écran
 avec le code rempli, pour une future page web d'invitation.
 
+## Notifications
+
+Elles sont toutes programmées par le téléphone, sans serveur, et coupées au départ. `src/lib/reminders.ts` décide quoi
+envoyer et quand, `src/lib/notify.ts` les programme, un sujet à la fois (matin, séance, soirée, semaine, compléments).
+
+- Le **bilan du matin** (`src/lib/morning.ts`) dit où en est la semaine, une habitude et l'objectif du jour, en musculation,
+  fitness ou bien-être selon l'objectif choisi. Le type de journée vient des défis du jour (`src/lib/daily.ts`).
+- Sept matins sont calculés d'avance, puis recalculés à chaque séance et à chaque ouverture. Sans ouverture, ils s'arrêtent.
+- Un texte de notification se lit écran verrouillé : ni poids, ni sommeil, ni météo du corps.
+- iOS garde 64 notifications au plus : vérifier le total avant d'ajouter un sujet.
+
+Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
+
 ## Ce qui reste sur le téléphone
 
 Repas, compléments, météo du corps, tour de taille, photos du mois et mesures de la montre ne sont jamais envoyés, même

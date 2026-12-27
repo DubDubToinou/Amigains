@@ -1,34 +1,25 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Platform, Pressable, Share, Switch } from 'react-native';
+import { Platform, Pressable, Share } from 'react-native';
 
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
 import { dropAllPhotos } from '@/lib/photo-files';
-import { askPermission } from '@/lib/notify';
 import { eraseAll, getState, forgetAccount, setWeeklyTarget, updateSettings, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
 import { confirm, notice } from '@/ui/dialogs';
 import { useProgress } from '@/ui/hooks';
-import { Button, Card, Chip, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, Chip, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { ObjectivePicker, TargetPicker } from '@/ui/pickers';
 import { attempt } from '@/ui/social';
-import { useColors } from '@/ui/theme';
 
 export default function Settings() {
-  const c = useColors();
   const s = useStore((x) => x.settings);
   const p = useProgress();
   const { session } = useAuth();
   const [busy, setBusy] = useState(false);
-
-  const setReminders = async (on: boolean) => {
-    if (on && !(await askPermission()))
-      return notice('Notifications désactivées', 'Autorise-les pour Amigains dans les réglages du téléphone.');
-    updateSettings({ reminders: on });
-  };
 
   return (
     <Page>
@@ -49,10 +40,7 @@ export default function Settings() {
       </Card>
       {Platform.OS === 'web' ? null : (
         <Card>
-          <Row>
-            <Txt style={{ flex: 1 }}>Me rappeler de m’entraîner après deux jours sans séance</Txt>
-            <Switch accessibilityLabel="Rappels d’entraînement" value={s.reminders} onValueChange={setReminders} trackColor={{ true: c.accent }} />
-          </Row>
+          <ListRow title="Notifications" subtitle="Bilan du matin, séances, soirée, semaine" onPress={() => router.push('/notifications')} />
         </Card>
       )}
       <Card>

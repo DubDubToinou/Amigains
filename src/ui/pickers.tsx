@@ -6,11 +6,11 @@ import type { Objective } from '@/lib/types';
 import { Chip, Row, Txt } from './kit';
 import { useColors } from './theme';
 
-export function ObjectivePicker({ value, onChange }: { value: Objective; onChange: (o: Objective) => void }) {
+export function ObjectivePicker({ value, onChange, without }: { value: Objective; onChange: (o: Objective) => void; without?: Objective }) {
   const c = useColors();
   return (
     <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
-      {(Object.keys(OBJECTIVES) as Objective[]).map((o) => (
+      {(Object.keys(OBJECTIVES) as Objective[]).filter((o) => o !== without).map((o) => (
         <Pressable
           key={o} accessibilityRole="radio" accessibilityState={{ checked: o === value }} onPress={() => onChange(o)}
           style={{
