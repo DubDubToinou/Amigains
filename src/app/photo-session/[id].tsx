@@ -8,13 +8,14 @@ import { Platform, View } from 'react-native';
 import { exerciseName, getExercise, type Zone } from '@/data/catalog';
 import { useAuth } from '@/lib/auth';
 import { clock, dateLabel, duration, kg, plural, volumeLabel } from '@/lib/format';
-import { capture, shareView } from '@/lib/share-image';
+import { capture } from '@/lib/share-image';
 import { doneSetCount, newRecords, workoutVolume, workSets } from '@/lib/workout';
 import { useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
 import { Silhouette } from '@/ui/body';
 import { notice } from '@/ui/dialogs';
 import { Button, Chip, Empty, Page, Row, Txt } from '@/ui/kit';
+import { ShareButtons } from '@/ui/share-buttons';
 import { dark, heatColor } from '@/ui/theme';
 
 type Style = 'record' | 'seance' | 'zones' | 'rien';
@@ -107,7 +108,7 @@ export default function PhotoSession() {
         <Button kind="plain" icon="image" label={photo ? 'Changer' : 'Ma galerie'} style={{ flex: 1 }} onPress={() => pick(false)} />
       </Row>
       <Button label="Partager dans Amigains" onPress={toApp} />
-      <Button kind="plain" icon="share" label="Envoyer ou mettre en story" onPress={() => shareView(view)} />
+      <ShareButtons view={view} />
       <Txt v="small" c="muted" style={{ textAlign: 'center' }}>L’image part sans le lieu ni les détails cachés de ta photo d’origine.</Txt>
     </Page>
   );

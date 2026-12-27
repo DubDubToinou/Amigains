@@ -6,10 +6,10 @@ import { Pressable, View } from 'react-native';
 import { exerciseName } from '@/data/catalog';
 import { duration, kg, plural, volumeLabel } from '@/lib/format';
 import { seasonRecap } from '@/lib/season';
-import { shareView } from '@/lib/share-image';
 import { useStore } from '@/store/store';
 import { Icon, type IconName } from '@/ui/icons';
 import { Button, Empty, Page, Row, Txt } from '@/ui/kit';
+import { ShareButtons } from '@/ui/share-buttons';
 import { useColors } from '@/ui/theme';
 
 const SLIDE_MS = 4000;
@@ -73,7 +73,7 @@ export default function SeasonFilm() {
         <Pressable accessibilityRole="button" accessibilityLabel="Écran précédent" onPress={() => go(-1)} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '35%' }} />
         <Pressable accessibilityRole="button" accessibilityLabel="Écran suivant" onPress={() => go(1)} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '65%' }} />
       </View>
-      <Button label="Partager cette image" icon="share" onPress={() => { setPlaying(false); void shareView(view); }} />
+      <ShareButtons main view={view} onShare={() => setPlaying(false)} />
       {at === last ? <Button kind="plain" label="Revoir le film" icon="play" onPress={() => { setAt(0); setPlaying(true); }} /> : null}
     </Page>
   );

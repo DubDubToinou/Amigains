@@ -13,6 +13,9 @@
       "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": ["instagram-stories", "facebook-stories"]
       }
     },
     "android": {
@@ -73,7 +76,10 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 26
+            "minSdkVersion": 26,
+            "manifestQueries": {
+              "package": ["com.instagram.android", "com.facebook.katana"]
+            }
           }
         }
       ],

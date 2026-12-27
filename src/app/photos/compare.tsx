@@ -7,7 +7,7 @@ import { exerciseName } from '@/data/catalog';
 import { useAuth } from '@/lib/auth';
 import { dayLabel, dayTime, kg, num, plural } from '@/lib/format';
 import { photoUri } from '@/lib/photo-files';
-import { capture, shareView } from '@/lib/share-image';
+import { capture } from '@/lib/share-image';
 import { topExercises } from '@/lib/stats';
 import type { Photo, Pose } from '@/lib/types';
 import { bestOf } from '@/lib/workout';
@@ -17,6 +17,7 @@ import { notice } from '@/ui/dialogs';
 import { FaceMask } from '@/ui/face-mask';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Chip, Empty, Page, Row, Txt } from '@/ui/kit';
+import { ShareButtons } from '@/ui/share-buttons';
 import { useColors } from '@/ui/theme';
 
 import { POSES } from './index';
@@ -120,7 +121,7 @@ export default function Compare() {
             ) : null}
           </Card>
           <Button label="Partager dans Amigains" onPress={toApp} />
-          <Button kind="plain" icon="share" label="Envoyer ou enregistrer l’image" onPress={() => shareView(view)} />
+          <ShareButtons view={view} />
           <Button kind="plain" label="Garder pour moi" onPress={() => setSharing(false)} />
         </>
       ) : (
