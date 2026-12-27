@@ -11,6 +11,7 @@ import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
 import { betState } from './economy';
 import { dayKey, daysBetween, dayTime } from './format';
 import { trackStates, type StepDone } from './firsts';
+import { enduranceSec, sideMeasure } from './measures';
 import { weekPaused } from './pause';
 import { targetFor } from './targets';
 import type { Bet, BodyWeight, Bonus, Pause, Purchase, RestDay, Settings, Workout } from './types';
@@ -19,6 +20,8 @@ import { nextWeek, weekStart, workoutVolume, workSets } from './workout';
 export const REWARDS = {
   /** Une séance compte à partir de ce nombre de séries validées. */
   minSets: 3,
+  /** Un effort long compte aussi, même en une seule série. */
+  minEnduranceSec: 600,
   xp: { session: 50, exercise: 10, set: 2, record: 25, max: 500 },
   coins: { session: 20, exercise: 5, record: 10, comeback: 60, rest: 5 },
   /** Jours sans séance à partir desquels un retour est fêté. */
@@ -39,7 +42,8 @@ export type Life = {
 const NO_LIFE: Life = { pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [] };
 
 /** Une séance compte à partir de trois séries validées. */
-export const isSession = (w: Workout) => w.exercises.reduce((n, e) => n + workSets(e).length, 0) >= REWARDS.minSets;
+export const isSession = (w: Workout) =>
+  w.exercises.reduce((n, e) => n + workSets(e).length, 0) >= REWARDS.minSets || enduranceSec(w) >= REWARDS.minEnduranceSec;
 
 type Stats = {
   sessions: number; sets: number; exercises: Set<string>; zones: Set<Zone>;
@@ -256,7 +260,7 @@ export function computeProgress(
       for (const e of w.exercises)
         if (e.exerciseId === id)
           for (const s of workSets(e)) {
-            top.kg = Math.max(top.kg, s.kg ?? 0);
+            if (sideMeasure(id, e.mode) === 'kg') top.kg = Math.max(top.kg, s.kg ?? 0);
             top.reps = Math.max(top.reps, s.reps ?? 0);
             top.seconds = Math.max(top.seconds, s.seconds ?? 0);
           }
@@ -272,7 +276,7 @@ export function computeProgress(
         seconds: Math.max(top.seconds, prev?.seconds ?? 0),
       });
     }
-    const counted = sets >= REWARDS.minSets;
+    const counted = isSession(w);
     const exercises = Math.min(seen.size, REWARDS.maxExercises);
     const r = REWARDS;
     const today = dayKey(w.startedAt);

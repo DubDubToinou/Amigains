@@ -6,6 +6,7 @@ import { exerciseName } from '@/data/catalog';
 import { useAuth } from '@/lib/auth';
 import { clock, dateLabel, duration, kg, num, plural, volumeLabel } from '@/lib/format';
 import { REWARDS, unlockedBy } from '@/lib/game';
+import { setText } from '@/lib/measures';
 import { doneSetCount, newRecords, workoutVolume } from '@/lib/workout';
 import { deleteWorkout, useStore } from '@/store/store';
 import { confirm } from '@/ui/dialogs';
@@ -62,7 +63,7 @@ export default function WorkoutScreen() {
             <Coins n={won.coins} />
           </Row>
         </Row>
-        {won.gain.xp ? null : <Txt c="muted">Valide au moins 3 séries pour qu’une séance rapporte de l’XP et des jetons.</Txt>}
+        {won.gain.xp ? null : <Txt c="muted">Valide au moins 3 séries ou 10 minutes de cardio pour qu’une séance rapporte de l’XP et des jetons.</Txt>}
         {won.gain.comeback ? <Line icon="heart" color={c.accent} text="Bonus de retour" coins={REWARDS.coins.comeback} /> : null}
         {won.streak ? <Line icon="flame" color={c.streak} text={`Streak de ${plural(won.streak, 'semaine')}`} /> : null}
         {won.levelUp ? <Line icon="bolt" color={c.xp} text={`Niveau ${won.levelUp} atteint`} /> : null}
@@ -99,9 +100,7 @@ export default function WorkoutScreen() {
           {e.sets.map((s, i) => (
             <Txt key={s.id}>
               {s.kind === 'warmup' ? 'Échauffement' : `Série ${e.sets.slice(0, i + 1).filter((x) => x.kind === 'work').length}`} :{' '}
-              {[s.kg ? kg(s.kg) : null, e.mode === 'time' ? clock(s.seconds ?? 0) : plural(s.reps ?? 0, 'répétition')]
-                .filter(Boolean)
-                .join(' × ')}
+              {setText(e.exerciseId, e.mode, s)}
             </Txt>
           ))}
         </Card>

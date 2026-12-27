@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseName, getExercise } from '@/data/catalog';
 import { clock, num } from '@/lib/format';
 import type { Routine } from '@/lib/types';
 import { setDraft, useDraft } from '@/store/draft';
@@ -62,7 +62,9 @@ export default function RoutineScreen() {
             />
           </Row>
           <Stepper label="Séries" value={num(e.sets)} onStep={(d) => patch(i, { sets: clamp(e.sets + d, 1, 12) })} />
-          <Stepper label="Répétitions" value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
+          {getExercise(e.exerciseId)?.mode === 'time' ? null : (
+            <Stepper label="Répétitions" value={num(e.reps)} onStep={(d) => patch(i, { reps: clamp(e.reps + d, 1, 50) })} />
+          )}
           <Stepper label="Repos" value={clock(e.restSec)} onStep={(d) => patch(i, { restSec: clamp(e.restSec + d * 15, 0, 600) })} />
         </Card>
       ))}

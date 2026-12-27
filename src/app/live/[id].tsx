@@ -20,7 +20,7 @@ import { attempt, Avatar, WithAccount } from '@/ui/social';
 const EVERY = 2500;
 
 const setText = (s: SetEntry | undefined, e: WorkoutExercise) =>
-  !s ? '' : e.mode === 'time' ? `${s.seconds ?? 0} s` : s.kg ? `${num(s.kg)} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} rep`;
+  !s ? '' : e.mode === 'time' ? clock(s.seconds ?? 0) : s.kg ? `${num(s.kg)} kg × ${s.reps ?? 0}` : `${s.reps ?? 0} rep`;
 
 /** Où j'en suis : la prochaine série à faire, et la dernière faite. */
 function here(a: ActiveWorkout | null) {

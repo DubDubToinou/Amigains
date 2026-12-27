@@ -1,4 +1,5 @@
 import { dayKey } from './format';
+import { sideMeasure } from './measures';
 import type { ActiveWorkout, SetEntry, Workout, WorkoutExercise } from './types';
 
 type AnyWorkout = Pick<Workout, 'exercises'>;
@@ -29,8 +30,9 @@ export function bestOf(workouts: AnyWorkout[], exerciseId: string): Best {
   for (const w of workouts)
     for (const e of w.exercises) {
       if (e.exerciseId !== exerciseId) continue;
+      const loaded = sideMeasure(e.exerciseId, e.mode) === 'kg';
       for (const s of workSets(e)) {
-        best.kg = Math.max(best.kg, s.kg ?? 0);
+        best.kg = Math.max(best.kg, loaded ? (s.kg ?? 0) : 0);
         best.reps = Math.max(best.reps, s.reps ?? 0);
         best.seconds = Math.max(best.seconds, s.seconds ?? 0);
         best.e1rm = Math.max(best.e1rm, oneRepMax(s.kg ?? 0, s.reps ?? 0) ?? 0);

@@ -6,6 +6,7 @@ import { OBJECTIVES, type Program } from '@/data/programs';
 import { addDays, dayKey } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
 import { newId } from '@/lib/id';
+import { isEndurance, sideMeasure } from '@/lib/measures';
 import { adapt } from '@/lib/mood';
 import { activeTweak, FIXES, referenceWorkouts, variantOf } from '@/lib/plateau';
 import { accessories, prescription } from '@/lib/season';
@@ -149,6 +150,7 @@ function prepare(wantedId: string, sets: number, reps: number, restSec: number):
   const tweak = activeTweak(state.tweaks, wantedId, now);
   const exerciseId = tweak?.kind === 'variante' && tweak.swap ? tweak.swap : wantedId;
   const mode = getExercise(exerciseId)?.mode ?? 'reps';
+  const side = sideMeasure(exerciseId, mode);
   const known = referenceWorkouts(state.workouts, state.tweaks, exerciseId);
   const last = lastPerformance(known, exerciseId);
   if (tweak?.kind === 'souffle') sets = Math.max(1, Math.ceil(sets / 2));
@@ -158,7 +160,8 @@ function prepare(wantedId: string, sets: number, reps: number, restSec: number):
     sets: Array.from({ length: sets }, (_, i) => {
       const prev = last?.[Math.min(i, last.length - 1)];
       return emptySet({
-        kg: light && prev?.kg ? roundKg(prev.kg * 0.8) : (prev?.kg ?? null),
+        kg: side !== 'kg' ? null : light && prev?.kg ? roundKg(prev.kg * 0.8) : (prev?.kg ?? null),
+        setting: prev?.setting ?? null,
         reps: mode === 'reps' ? (light ? 12 : reps) : null,
         seconds: mode === 'time' ? (prev?.seconds ?? null) : null,
       });
@@ -240,7 +243,7 @@ export const renameActive = (title: string) => patchActive(() => ({ title }));
 export function addExercises(ids: string[]) {
   const o = OBJECTIVES[state.settings.objective];
   patchActive((a) => ({
-    exercises: [...a.exercises, ...ids.map((id) => prepare(id, o.sets, o.reps, o.restSec))],
+    exercises: [...a.exercises, ...ids.map((id) => prepare(id, isEndurance(id) ? 1 : o.sets, o.reps, isEndurance(id) ? 0 : o.restSec))],
   }));
 }
 
@@ -266,7 +269,7 @@ export const toggleMode = (id: string) =>
 export const addSet = (id: string) =>
   patchExercise(id, (e) => {
     const last = e.sets.at(-1);
-    return { ...e, sets: [...e.sets, emptySet(last && { kg: last.kg, reps: last.reps, seconds: last.seconds })] };
+    return { ...e, sets: [...e.sets, emptySet(last && { kg: last.kg, reps: last.reps, seconds: last.seconds, setting: last.setting })] };
   });
 
 export const removeSet = (id: string, setId: string) =>

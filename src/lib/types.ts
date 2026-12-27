@@ -8,6 +8,8 @@ export type SetEntry = {
   kg: number | null;
   reps: number | null;
   seconds: number | null;
+  /** Pente, résistance ou niveau de la machine. Absent des anciennes séances. */
+  setting?: number | null;
   done: boolean;
 };
 

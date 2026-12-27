@@ -1,9 +1,13 @@
 import { exerciseName } from '@/data/catalog';
 
 import type { SharedWorkout } from './community';
-import { clock, kg, num, plural } from './format';
-import type { Workout } from './types';
+import { kg, num, plural } from './format';
+import { setText } from './measures';
+import type { SetEntry, Workout, WorkoutExercise } from './types';
 import { bestOf, doneSetCount, workoutVolume, workSets } from './workout';
+
+const longest = (e: WorkoutExercise) =>
+  workSets(e).reduce((a, s) => ((s.seconds ?? 0) > (a.seconds ?? 0) ? s : a), { kg: null, reps: null, seconds: 0 } as Pick<SetEntry, 'kg' | 'reps' | 'seconds' | 'setting'>);
 
 /** Résumé public d'une séance : rien d'autre que ce qui est affiché dans l'aperçu avant publication. */
 export function shareable(w: Workout): SharedWorkout {
@@ -19,7 +23,7 @@ export function shareable(w: Workout): SharedWorkout {
         name: exerciseName(e.exerciseId),
         sets: e.sets.length,
         best:
-          e.mode === 'time' ? clock(best.seconds)
+          e.mode === 'time' ? setText(e.exerciseId, 'time', longest(e))
           : best.kg ? `${kg(best.kg)} × ${num(Math.max(0, ...top))}`
           : plural(best.reps, 'rép.', 'rép.'),
       };

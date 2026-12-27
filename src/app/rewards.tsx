@@ -51,7 +51,7 @@ export default function Rewards() {
       </Card>
       <Card>
         <Txt v="heading">Comment gagner</Txt>
-        <Txt>Séance d’au moins {r.minSets} séries : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
+        <Txt>Séance d’au moins {r.minSets} séries, ou de {r.minEnduranceSec / 60} minutes de cardio : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
         <Txt>Chaque exercice : {r.xp.exercise} XP et {r.coins.exercise} jetons. Chaque série : {r.xp.set} XP.</Txt>
         <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
         <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons. Jour de repos actif : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
