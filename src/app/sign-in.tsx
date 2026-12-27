@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { sendEmailCode, signInWith, verifyEmailCode, type Provider } from '@/lib/auth';
 import { errorText } from '@/lib/community';
-import { supabase } from '@/lib/supabase';
+import { enabledNetworks, supabase } from '@/lib/supabase';
 import { notice } from '@/ui/dialogs';
 import { Button, Empty, Field, Page, Txt } from '@/ui/kit';
 
@@ -22,6 +22,10 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  const [networks, setNetworks] = useState<Record<string, boolean> | null>(null);
+  useEffect(() => { void enabledNetworks().then(setNetworks); }, []);
+  // Un réseau pas encore activé dans Supabase mènerait à une erreur : son bouton disparaît.
+  const providers = PROVIDERS.filter((p) => networks?.[p.id] !== false);
 
   if (!supabase)
     return (
@@ -52,7 +56,7 @@ export default function SignIn() {
         et ton nombre de séances de la semaine, du mois et de l’année.
       </Txt>
       <View style={{ gap: 10 }}>
-        {PROVIDERS.map((p) => (
+        {providers.map((p) => (
           <Pressable
             key={p.id} accessibilityRole="button" disabled={!!busy} onPress={() => run(p.id, () => signInWith(p.id))}
             style={({ pressed }) => ({
@@ -63,7 +67,7 @@ export default function SignIn() {
           </Pressable>
         ))}
       </View>
-      <Txt v="heading">Ou par e-mail</Txt>
+      <Txt v="heading">{providers.length ? 'Ou par e-mail' : 'Par e-mail'}</Txt>
       <Field
         label="Adresse e-mail" value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
         autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"

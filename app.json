@@ -26,6 +26,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.dubdubtoinou.amigains",
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "permissions": [
         "android.permission.health.READ_STEPS",
         "android.permission.health.READ_SLEEP",
