@@ -22,7 +22,8 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
    `0002_ensemble.sql`, `0003_invitations.sql`, `0004_recompenses_invitations.sql` puis `0005_avatars.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
-3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
+3. L'adresse et la clé publique du projet Amigains sont dans `.env`. Pour brancher un autre projet, copie `.env.example` en
+   `.env.local`, qui est prioritaire.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
    son portail développeur, avec comme adresse de retour `https://<projet>.supabase.co/auth/v1/callback` :
