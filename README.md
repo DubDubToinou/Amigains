@@ -70,6 +70,9 @@ Le site est dans `site/`, en HTML sans étape de construction : accueil, contact
 de compte. Pour le mettre en ligne, envoyer le contenu du dossier à la racine de l'hébergement. L'offre Starter d'Infomaniak,
 comprise avec le domaine, suffit : 10 Mo, HTML seulement, sans PHP.
 
+Chaque page existe en français à la racine et en anglais dans `en/`, avec un bouton FR / EN. Un changement de texte se fait dans
+les deux. Les captures anglaises sont dans `en/img/`.
+
 Le formulaire passe par la fonction Supabase `supabase/functions/contact`, qui envoie le message à contact@amigains.com et ne garde
 rien en base. Pour l'activer :
 

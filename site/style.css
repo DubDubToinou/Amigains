@@ -16,6 +16,9 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 130px; }
 mark { background: var(--todo); color: #0A1F15; padding: 0 4px; border-radius: 4px; }
 @media (max-width: 480px) { main { padding: 20px 16px; } }
-.logo { max-width: 760px; margin: 0 auto 20px; font-size: 24px; font-weight: 700; }
+.logo { display: flex; align-items: center; justify-content: space-between; max-width: 760px; margin: 0 auto 20px; font-size: 24px; font-weight: 700; }
 .logo a { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 .logo img { border-radius: 10px; }
+.langues { display: inline-flex; border: 1.5px solid var(--accent); border-radius: 12px; overflow: hidden; font-size: 16px; }
+.logo .langues > * { padding: 7px 12px; color: var(--accent); }
+.logo .langues [aria-current] { background: var(--accent); color: var(--surface); }

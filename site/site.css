@@ -26,6 +26,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .tete nav { display: flex; align-items: center; gap: 24px; font-weight: 600; }
 .tete nav a { text-decoration: none; padding: 10px 0; }
 .tete nav a:hover { text-decoration: underline; }
+.langues { display: inline-flex; border: 1.5px solid rgb(255 255 255 / .45); border-radius: 12px; overflow: hidden; font-size: 16px; font-weight: 700; }
+.tete .langues > * { padding: 8px 12px; min-width: 44px; text-align: center; }
+.langues [aria-current] { background: #fff; color: #04502F; }
 .lien-logo { display: block; padding: 6px 0; }
 .bouton { display: inline-block; border: 0; border-radius: 14px; padding: 15px 26px; background: #fff; color: #04502F; font: 700 18px/1.2 Gabarito, system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: transform .15s; }
 .bouton:hover { transform: translateY(-2px); }
@@ -119,5 +122,5 @@ footer a { display: inline-block; padding: 6px 0; }
   .gratuit dl { grid-template-columns: minmax(0, 1fr); }
   .jetons svg { width: 200%; }
 }
-@media (max-width: 480px) { .tete img { height: 30px; } .tete nav .secondaire { display: none; } }
+@media (max-width: 480px) { .tete img { height: 30px; } .tete nav { gap: 16px; } .tete nav .secondaire { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bouton { transition: none; } }
