@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
-import { EXERCISES, exerciseName, searchExercises } from '@/data/catalog';
+import { EXERCISES, exerciseName, getExercise, searchExercises } from '@/data/catalog';
 import { localized, tr } from '@/i18n';
 import { dayKey, num, parseDate, parseNum } from '@/lib/format';
 import { newId } from '@/lib/id';
+import { barMode } from '@/lib/plates';
 import type { Goal } from '@/lib/types';
 import { bestOf } from '@/lib/workout';
-import { addGoal, getState } from '@/store/store';
+import { addGoal, getState, useStore } from '@/store/store';
 import { notice } from '@/ui/dialogs';
 import { Button, Card, Chip, Field, ListRow, Page, Row, Txt } from '@/ui/kit';
 
@@ -28,6 +29,8 @@ export default function GoalNew() {
     return kg ? num(kg) : '';
   });
   const [date, setDate] = useState('');
+  const barKg = useStore((s) => s.settings.barKg);
+  const platesOnly = type === 'lift' && !!exerciseId && barMode(getExercise(exerciseId)?.equipment, barKg) === 'disques';
   const t = TYPES.find((x) => x.value === type)!;
   const found = query.trim() ? searchExercises({ query }).slice(0, 6) : EXERCISES.length ? searchExercises({}).slice(0, 4) : [];
 
@@ -74,6 +77,7 @@ export default function GoalNew() {
         <Field label={tr('Poids actuel (kg)')} keyboardType="decimal-pad" value={start} onChangeText={setStart} maxLength={6} />
       ) : null}
       <Field label={t.field} placeholder={t.placeholder} keyboardType="decimal-pad" value={target} onChangeText={setTarget} maxLength={9} />
+      {platesOnly ? <Txt v="small" c="muted">{tr('Compte seulement les disques, des deux côtés, sans la barre.')}</Txt> : null}
       <Field
         label={tr('Date limite (facultatif)')} placeholder="31/12/2027" keyboardType="numbers-and-punctuation"
         value={date} onChangeText={setDate} maxLength={10}

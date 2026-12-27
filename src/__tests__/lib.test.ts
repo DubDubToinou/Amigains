@@ -2,7 +2,7 @@ import { EXERCISES, getExercise, searchExercises } from '@/data/catalog';
 import { PROGRAMS } from '@/data/programs';
 import { clock, dayKey, num, parseDate, parseNum } from '@/lib/format';
 import { goalProgress } from '@/lib/goals';
-import { platesPerSide } from '@/lib/plates';
+import { barMode, platesPerSide } from '@/lib/plates';
 import { shareable } from '@/lib/share';
 import type { ActiveWorkout, Goal } from '@/lib/types';
 import {
@@ -49,6 +49,11 @@ test('disques par côté', () => {
   expect(platesPerSide(62.5, 20)).toEqual({ plates: [20, 1.25], missing: 0 });
   expect(platesPerSide(61, 20)).toEqual({ plates: [20], missing: 1 });
   expect(platesPerSide(20, 20).plates).toEqual([]);
+  // Barre non comptée : tout le poids noté est en disques.
+  expect(platesPerSide(40, 0)).toEqual({ plates: [20], missing: 0 });
+  expect(platesPerSide(2.5, 0)).toEqual({ plates: [1.25], missing: 0 });
+  expect([barMode('barre', 20), barMode('barre-ez', 20), barMode('halteres', 20)]).toEqual(['total', null, null]);
+  expect([barMode('barre', 0), barMode('barre-ez', 0), barMode('smith', 0), barMode('halteres', 0)]).toEqual(['disques', 'disques', 'disques', null]);
 });
 
 describe('séances', () => {

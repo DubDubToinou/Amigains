@@ -15,6 +15,7 @@ import { findGhost, GHOSTS, race, type Ghost, type Unit } from '@/lib/ghost';
 import type { SetEntry, WorkoutExercise } from '@/lib/types';
 import { isEndurance, parseMinutes, setText, sideMeasure } from '@/lib/measures';
 import { doneSetCount, lastPerformance, workoutVolume, workSets } from '@/lib/workout';
+import { barMode } from '@/lib/plates';
 import { usePremium } from '@/lib/premium';
 import {
   addSet, adjustRest, discardActive, finishActive, getState, moveExercise, removeExercise, removeSet, renameActive,
@@ -194,8 +195,8 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
   const info = getExercise(ex.exerciseId);
   const prev = lastPerformance(workouts, ex.exerciseId);
   const next = ex.sets.find((x) => !x.done) ?? ex.sets.at(-1);
-  const barbell = info?.equipment === 'barre' && next?.kg;
   const side = sideMeasure(ex.exerciseId, ex.mode);
+  const bar = side === 'kg' ? barMode(info?.equipment, barKg) : null;
   const long = isEndurance(ex.exerciseId);
   let n = 0;
 
@@ -261,11 +262,14 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
         <Txt v="small" c="muted">{pick === 'avant' ? tr('Pas encore de séance assez ancienne pour cet exercice.') : tr('Pas encore de fantôme pour cet exercice.')}</Txt>
       ) : null}
 
-      {barbell ? <BarLoad totalKg={barbell} barKg={barKg} /> : null}
+      {bar && next?.kg ? <BarLoad totalKg={next.kg} barKg={barKg} /> : null}
+      {bar === 'disques' && !next?.kg ? (
+        <Txt v="small" c="muted">{tr('Note seulement les disques, des deux côtés, sans la barre.')}</Txt>
+      ) : null}
 
       <Row style={{ gap: 6 }}>
         <Txt v="small" c="muted" style={{ width: 34, textAlign: 'center' }}>{tr('N°')}</Txt>
-        {side ? <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{side === 'kg' ? 'kg' : side.label}</Txt> : null}
+        {side ? <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{side !== 'kg' ? side.label : bar === 'disques' ? tr('Disques (kg)') : 'kg'}</Txt> : null}
         <Txt v="small" c="muted" style={{ flex: 1, textAlign: 'center' }}>{ex.mode === 'reps' ? tr('Répétitions') : long ? tr('Minutes') : tr('Secondes')}</Txt>
         <View style={{ width: ex.mode === 'time' ? 94 : 48 }} />
       </Row>
