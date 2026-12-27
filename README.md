@@ -217,6 +217,7 @@ jamais un repas sauté ni une perte de poids.
 ## Charte graphique
 
 Les couleurs et la police (Gabarito) sont définies dans `src/ui/theme.ts`, pour les thèmes clair et sombre.
+L'application suit le thème du téléphone ; la personne peut choisir dans son profil, carte « Thème ».
 Les composants les lisent avec `useColors()` : aucune couleur en dur dans les écrans, sauf celles des disques
 olympiques et des marques de connexion. `src/__tests__/theme.test.ts` vérifie les contrastes.
 

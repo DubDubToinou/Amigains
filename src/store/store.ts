@@ -83,7 +83,7 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { language: 'auto', onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, reviewPrompt: true, barKg: 20, plates: 'or' },
+  settings: { theme: 'auto', language: 'auto', onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, reviewPrompt: true, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null, look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false, faceDirty: false,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null, opens: 0, reviewAskedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],

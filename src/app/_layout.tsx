@@ -7,7 +7,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppState, useColorScheme } from 'react-native';
+import { Appearance, AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { refreshLanguage, tr, useLanguage } from '@/i18n';
@@ -26,7 +26,7 @@ import { usePremiumWeek } from '@/ui/hooks';
 import { useReminders } from '@/ui/reminders';
 import { useRestEnd } from '@/ui/rest-end';
 import { useReviewPrompt } from '@/ui/review';
-import { FONT, useColors } from '@/ui/theme';
+import { FONT, useColors, useDark } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -36,7 +36,7 @@ const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites)
 const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
 
 export default function RootLayout() {
-  const dark = useColorScheme() === 'dark';
+  const dark = useDark();
   const c = useColors();
   const [fonts, fontError] = useFonts({ Gabarito_400Regular, Gabarito_600SemiBold, Gabarito_700Bold, Gabarito_800ExtraBold });
   const ready = useStore((s) => s.ready);
@@ -44,6 +44,7 @@ export default function RootLayout() {
   const workouts = useStore((s) => s.workouts);
   const faceDirty = useStore((s) => s.faceDirty);
   const healthLinked = useStore((s) => s.healthLinked);
+  const theme = useStore((s) => s.settings.theme);
   const { locked } = usePremium();
   const language = useLanguage();
   const shown = ready && (fonts || !!fontError);
@@ -57,6 +58,11 @@ export default function RootLayout() {
   useEffect(() => {
     if (shown) SplashScreen.hide();
   }, [shown]);
+
+  // Clavier, menus et fenêtres du téléphone suivent aussi le thème choisi. Le web n'a pas cette fonction.
+  useEffect(() => {
+    if (ready && Platform.OS !== 'web') Appearance.setColorScheme(theme);
+  }, [ready, theme]);
 
   // Avatar, photo de profil ou visibilité modifiés. Un changement pendant l'envoi relance un tour.
   useEffect(() => {
