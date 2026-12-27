@@ -1,6 +1,6 @@
 import type { Zone } from '@/data/catalog';
 
-export type Objective = 'muscle' | 'force' | 'poids' | 'forme';
+export type Objective = 'muscle' | 'force' | 'poids' | 'forme' | 'bienetre';
 
 export type SetEntry = {
   id: string;
@@ -91,6 +91,12 @@ export type Settings = {
   weeklyTargets: { from: number; target: number }[];
   /** Rappel quand aucune séance n'a eu lieu depuis deux jours. */
   reminders: boolean;
+  /** Heure du bilan du matin, `null` s'il est coupé. */
+  morning: { hour: number; minute: number } | null;
+  /** Rappel de la soirée de récupération. */
+  eveningReminder: boolean;
+  /** Bilan de la semaine, le dimanche soir. */
+  weeklyReview: boolean;
   barKg: number;
   /** Couleur des disques gagnés, achetée dans la boutique. */
   plates: string;
