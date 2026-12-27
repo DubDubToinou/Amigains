@@ -6,7 +6,8 @@ import { computeProgress, isSession, type Life } from './game';
 import { planFor } from './mood';
 import { profileOf, type Profile } from './profile';
 import { SEASON_WEEKS, seasonWeek } from './season';
-import type { DayMode, HealthDay, Routine, Season, Settings } from './types';
+import { plannedOn, timeLabel, usualTime, type PlannedSession } from './schedule';
+import type { DayMode, HealthDay, Routine, Season, Settings, TimeOfDay } from './types';
 import { weekStart } from './workout';
 
 /** Tout ce que le bilan regarde. Rien n'est lu ailleurs : on peut calculer un matin à venir. */
@@ -32,6 +33,8 @@ export type Morning = {
   /** Forme du jour (sommeil, énergie, courbatures) : montrée dans l'app seulement. */
   body: string | null;
   action: MorningAction;
+  /** Heure prévue de la séance, s'il y en a une. */
+  time: TimeOfDay | null;
 };
 
 const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -55,16 +58,27 @@ function facts(d: MorningData, now: number): Facts {
 }
 
 /** Le type de journée vient des défis du jour : le bilan et les défis disent toujours la même chose. */
-function kindOf(d: MorningData, f: Facts): { kind: DayKind; mode: DayMode } {
+function kindOf(d: MorningData, f: Facts, planned: PlannedSession | null): { kind: DayKind; mode: DayMode } {
   const { mode } = currentPlan(d, f.today);
-  const kind = mode === 'pause' ? 'pause' : f.away === 0 ? 'fait' : mode === 'reprise' ? 'reprise' : isRecovery(mode) ? 'repos' : 'seance';
+  const kind = mode === 'pause' ? 'pause' : f.away === 0 ? 'fait' : mode === 'reprise' ? 'reprise'
+    // Une heure choisie pour aujourd'hui vaut décision : la séance reste, allégée si la forme est basse.
+    : isRecovery(mode) && !planned?.chosen ? 'repos' : 'seance';
   return { kind, mode };
 }
 
 const count = (n: number) => plural(n, 'séance');
 
 /** Séance conseillée : la saison en cours, sinon le programme laissé de côté depuis le plus longtemps. */
-function nextSession(d: MorningData, now: number): { name: string; action: MorningAction } {
+function nextSession(d: MorningData, now: number, planned: PlannedSession | null): { name: string; action: MorningAction; picked?: boolean } {
+  const { pick } = planned ?? {};
+  if (pick?.type === 'routine') {
+    const r = d.routines.find((x) => x.id === pick.id && x.exercises.length);
+    if (r) return { name: r.name, action: pick, picked: true };
+  }
+  if (pick?.type === 'program') {
+    const p = PROGRAMS.find((x) => x.id === pick.id);
+    if (p) return { name: p.name, action: pick, picked: true };
+  }
   const season = d.seasons.find((s) => !s.endedAt);
   if (season) {
     const week = seasonWeek(season, now);
@@ -94,7 +108,7 @@ function nextSession(d: MorningData, now: number): { name: string; action: Morni
 const REST_DAY: MorningAction = { type: 'open', to: '/rest-day', label: 'Noter mon repos' };
 const EVENING: MorningAction = { type: 'open', to: '/evening', label: 'Préparer ma soirée' };
 
-function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, now: number): Pick<Morning, 'goal' | 'advice' | 'action'> {
+function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, now: number, planned: PlannedSession | null): Pick<Morning, 'goal' | 'advice' | 'action'> {
   switch (kind) {
     case 'pause':
       return { goal: 'Souffler', advice: 'Ta pause est protégée, rien n’est perdu.', action: { type: 'open', to: '/pause', label: 'Voir ma pause' } };
@@ -112,10 +126,11 @@ function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, 
         bienetre: { goal: 'Souffler 3 minutes', advice: 'Quelques respirations lentes, ce soir ou maintenant.', action: EVENING },
       }[profile];
     case 'seance': {
-      const { name, action } = nextSession(d, now);
+      const { name, action, picked } = nextSession(d, now, planned);
       const o = OBJECTIVES[d.settings.objective];
       const season = action.type === 'open';
-      if (mode === 'leger') return { goal: profile === 'musculation' ? name : 'Bouger en douceur', advice: 'Version allégée aujourd’hui : moins de séries, même plaisir.', action };
+      if (mode === 'leger' || mode === 'fatigue') return { goal: picked || profile === 'musculation' ? name : 'Bouger en douceur', advice: 'Version allégée aujourd’hui : moins de séries, même plaisir.', action };
+      if (picked && profile !== 'musculation') return { goal: name, advice: profile === 'fitness' ? 'À un rythme où tu peux encore parler.' : 'Sans forcer ni chercher la performance.', action };
       return {
         musculation: { goal: name, advice: season ? 'Tes charges sont prêtes dans ta saison.' : `${o.sets} séries de ${o.reps} par exercice, avec un geste propre.`, action },
         fitness: { goal: 'Bouger 30 minutes', advice: `${name}, à un rythme où tu peux encore parler.`, action },
@@ -142,8 +157,8 @@ function habitsOf(d: MorningData, kind: DayKind, f: Facts, now: number): string[
   if (yesterday) out.push('Séance faite hier, bien joué.');
   if (kind === 'seance' && f.usual >= HABIT) out.push(`Le ${WEEKDAYS[new Date(now).getDay()]} est un de tes jours : ${f.usual} fois sur les ${WATCHED} dernières semaines.`);
   if (kind === 'seance' && !yesterday && f.away !== null && f.away >= 3) out.push(`${f.away} jours depuis ta dernière séance.`);
-  const recent = d.workouts.filter((w) => w.startedAt <= now).slice(0, 10).map((w) => new Date(w.startedAt).getHours()).sort((a, b) => a - b);
-  if (kind === 'seance' && recent.length >= 5) out.push(`Ton créneau habituel : vers ${recent[Math.floor(recent.length / 2)]} h.`);
+  const past = d.workouts.filter((w) => w.startedAt <= now);
+  if (kind === 'seance' && past.length >= 5 && !plannedOn(d, f.today)) out.push(`Ton créneau habituel : vers ${timeLabel(usualTime(past))}.`);
   const { streak } = computeProgress(d.workouts, d.settings, now, d);
   if (streak >= 2) out.push(`Streak de ${plural(streak, 'semaine')}.`);
   return out;
@@ -164,7 +179,11 @@ function bodyOf(d: MorningData, today: string): string | null {
 /** Bilan du matin pour le jour de `now`. */
 export function morningFor(d: MorningData, now: number): Morning {
   const f = facts(d, now);
-  const { kind, mode } = kindOf(d, f);
+  const planned = plannedOn(d, f.today);
+  const { kind, mode } = kindOf(d, f, planned);
+  const time = kind === 'seance' || kind === 'reprise' ? (planned?.time ?? null) : null;
   const profile = profileOf(d.settings.objective);
-  return { kind, profile, ...goalOf(d, kind, mode, profile, now), state: stateOf(kind, f), habits: habitsOf(d, kind, f, now), body: bodyOf(d, f.today) };
+  return {
+    kind, profile, time, ...goalOf(d, kind, mode, profile, now, planned), state: stateOf(kind, f), habits: habitsOf(d, kind, f, now), body: bodyOf(d, f.today),
+  };
 }

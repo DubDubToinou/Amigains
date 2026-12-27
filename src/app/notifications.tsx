@@ -18,6 +18,7 @@ const label = (t: { hour: number; minute: number }) => `${t.hour} h${t.minute ? 
 export default function NotificationsScreen() {
   const s = useStore((x) => x.settings);
   const supplements = useStore((x) => x.supplements.length);
+  const scheduled = useStore((x) => x.schedule.length > 0);
   const [allowed, setAllowed] = useState(true);
   const check = useCallback(() => void isAllowed().then(setAllowed).catch(() => {}), []);
   useFocusEffect(check);
@@ -68,7 +69,11 @@ export default function NotificationsScreen() {
         <Button kind="plain" label="Voir le bilan d’aujourd’hui" onPress={() => router.push('/morning')} />
       </Card>
       <Card>
-        <Toggle icon="flame" title="Rappel de séance" text="Après deux jours sans séance, à 18 h" on={s.reminders} onChange={(on) => turn(on, { reminders: on })} />
+        <Toggle icon="flame" title="Rappel de séance" text={scheduled ? 'Une heure avant chaque séance prévue' : 'Après deux jours sans séance, à 18 h'} on={s.reminders} onChange={(on) => turn(on, { reminders: on })} />
+        <ListRow
+          title="Mes jours d’entraînement" subtitle={scheduled ? 'Jours, séances et heures' : 'Choisis-les pour être prévenu 1 h avant'} left={<Disc icon="timer" />}
+          onPress={() => router.push('/training')}
+        />
         <Toggle icon="moon" title="Ma soirée" text="Sept minutes de récupération, à 21 h 30" on={s.eveningReminder} onChange={(on) => turn(on, { eveningReminder: on })} />
         <Toggle icon="calendar" title="Bilan de la semaine" text="Le dimanche à 19 h" on={s.weeklyReview} onChange={(on) => turn(on, { weeklyReview: on })} />
         {supabase ? <Toggle icon="invite" title="Inviter un ami" text="Une idée par mois, si tu as un compte" on={s.inviteReminder} onChange={(on) => turn(on, { inviteReminder: on })} /> : null}

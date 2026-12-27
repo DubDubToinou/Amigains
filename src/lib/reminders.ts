@@ -3,13 +3,14 @@ import { addDays, dayKey, daysBetween, dayTime, plural } from './format';
 import { computeProgress } from './game';
 import { morningFor, type MorningData } from './morning';
 import { isPaused } from './pause';
+import { plannedOn, timeAt, timeLabel } from './schedule';
 import type { Evening } from './types';
 import { weekStart } from './workout';
 
 export type Planned = { id: string; at: number; title: string; body: string; /** Écran ouvert au toucher. */ url?: string };
 
 /**
- * iOS garde 64 notifications au plus, compléments compris (48). Sans ouvrir l'app, les messages
+ * iOS garde 64 notifications au plus, compléments compris (40). Sans ouvrir l'app, les messages
  * s'arrêtent d'eux-mêmes au bout de quelques jours : mieux vaut se taire que lasser.
  */
 const [MORNINGS, EVENINGS] = [7, 5];
@@ -30,16 +31,28 @@ export function morningReminders(d: MorningData, now: number): Planned[] {
     const m = morningFor(d, time);
     if (m.kind === 'pause' || m.kind === 'fait') return [];
     return [{
-      id: `matin:${day}`, at: time, url: '/morning', title: `Objectif du jour : ${m.goal}`,
+      id: `matin:${day}`, at: time, url: '/morning',
+      title: m.time ? `Aujourd’hui : ${m.goal} à ${timeLabel(m.time)}` : `Objectif du jour : ${m.goal}`,
       // La question d'abord : c'est elle qui invite à ouvrir le bilan.
-      body: [...(d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.advice].join(' '),
+      body: [...(d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.time ? 'Touche pour changer l’heure.' : m.advice].join(' '),
     }];
   });
 }
 
-/** Deux jours après la dernière séance, à 18 h. */
-export function trainingReminder(d: MorningData, now: number): Planned[] {
+const HOUR = 3_600_000;
+
+/** Une heure avant chaque séance prévue. Sans jours choisis, deux jours après la dernière séance, à 18 h. */
+export function trainingReminders(d: MorningData, now: number): Planned[] {
   if (!d.settings.reminders) return [];
+  const planned = nextDays(now, MORNINGS).flatMap((day): Planned[] => {
+    const p = plannedOn(d, day);
+    if (!p || timeAt(day, p.time) - HOUR <= now) return [];
+    const m = morningFor(d, timeAt(day, p.time));
+    // Séance déjà faite, pause, ou forme trop basse sans décision de la personne : pas de rappel.
+    if (!m.time) return [];
+    return [{ id: `rappel:${day}`, at: timeAt(day, p.time) - HOUR, url: '/morning', title: `${m.goal} dans une heure`, body: `C’est prévu à ${timeLabel(p.time)}. Prépare ton sac et ta gourde.` }];
+  });
+  if (planned.length || d.schedule.length) return planned;
   const day = addDays(dayKey(d.workouts[0]?.startedAt ?? now), 2);
   const time = at(day, 18);
   if (time <= now || isPaused(d.pauses, dayKey(now)) || isPaused(d.pauses, day)) return [];

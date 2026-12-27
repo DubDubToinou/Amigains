@@ -1,6 +1,6 @@
 import { morningFor, type MorningData } from '@/lib/morning';
-import { eveningReminders, inviteReminder, morningReminders, trainingReminder, weeklyReminder } from '@/lib/reminders';
-import type { Objective, Settings } from '@/lib/types';
+import { eveningReminders, inviteReminder, morningReminders, trainingReminders, weeklyReminder } from '@/lib/reminders';
+import type { Objective, Settings, TrainingDay } from '@/lib/types';
 
 import { three, workout } from './helpers';
 
@@ -11,7 +11,7 @@ const settings: Settings = {
 const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décembre 2026
 const on = (...days: number[]) => days.sort((a, b) => b - a).map((d) => workout(day(d), [three()]));
 const data = (p: Partial<MorningData> = {}): MorningData => ({
-  workouts: [], settings, routines: [], seasons: [], checks: [], health: [], goals: [], plans: [], evenings: [],
+  workouts: [], settings, routines: [], seasons: [], checks: [], health: [], goals: [], plans: [], evenings: [], schedule: [], slots: [],
   pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [], ...p,
 });
 const objective = (o: Objective) => ({ settings: { ...settings, objective: o } });
@@ -47,7 +47,7 @@ test('remarque les habitudes', () => {
   const workouts = [...tuesdays, workout(new Date(2026, 10, 24, 18), [three()]), workout(new Date(2026, 10, 17, 18), [three()])].sort((a, b) => b.startedAt - a.startedAt);
   const m = morningFor(data({ workouts, settings: { ...settings, weeklyTarget: 1 } }), at(22));
   expect(m.habits).toEqual(expect.arrayContaining([
-    'Le mardi est un de tes jours : 5 fois sur les 8 dernières semaines.', 'Ton créneau habituel : vers 18 h.', 'Streak de 5 semaines.',
+    'Le mardi est un de tes jours : 5 fois sur les 8 dernières semaines.', 'Ton créneau habituel : vers 18 h.', 'Streak de 5 semaines.',
   ]));
 });
 
@@ -70,7 +70,7 @@ test('aucune donnée de santé dans une notification, elle reste dans l’app', 
   });
   expect(morningFor(d, at(21)).body).toContain('On fait court');
   expect(morningFor(d, at(22)).body).toContain('5 h 12');
-  const text = JSON.stringify([...morningReminders(d, at(21, 7)), ...weeklyReminder(d, at(21, 7)), ...trainingReminder(d, at(21, 7))].map((n) => [n.title, n.body]));
+  const text = JSON.stringify([...morningReminders(d, at(21, 7)), ...weeklyReminder(d, at(21, 7)), ...trainingReminders(d, at(21, 7))].map((n) => [n.title, n.body]));
   expect(text).not.toMatch(/sommeil|nuit|énergie|courbature|poids|81|allég|kg|5 h 12/i);
 });
 
@@ -79,8 +79,42 @@ test('soirée, semaine et rappel de séance', () => {
   expect(eveningReminders(d, [{ date: '2026-12-23', note: '' }], at(23, 20)).map((n) => n.id.slice(-2))).toEqual(['24', '25', '26', '27']);
   expect(weeklyReminder(d, at(23, 20))[0]).toMatchObject({ at: at(27, 19), body: expect.stringContaining('2 séances sur 3') });
   expect(weeklyReminder(d, at(27, 20))[0].at).toBe(new Date(2027, 0, 3, 19).getTime());
-  expect(trainingReminder(d, at(23, 20))[0].at).toBe(at(25, 18));
-  expect(morningReminders(d, at(23, 7)).length + 5 + 1 + 1 + 1 + 48).toBeLessThanOrEqual(64);
+  expect(trainingReminders(d, at(23, 20))[0].at).toBe(at(25, 18));
+  const everyDay = data({ schedule: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, time: { hour: 18, minute: 0 }, pick: { type: 'auto' } })) });
+  expect(morningReminders(d, at(23, 7)).length + trainingReminders(everyDay, at(23, 5)).length + 5 + 1 + 1 + 1 + 40).toBeLessThanOrEqual(64);
+});
+
+describe('jours d’entraînement', () => {
+  // Lundi à 18 h, jeudi à 7 h 30.
+  const schedule: TrainingDay[] = [
+    { weekday: 0, time: { hour: 18, minute: 0 }, pick: { type: 'program', id: 'legs' } },
+    { weekday: 3, time: { hour: 7, minute: 30 }, pick: { type: 'auto' } },
+  ];
+
+  test('le matin annonce la séance et son heure, le rappel part une heure avant', () => {
+    const d = data({ schedule });
+    expect(morningReminders(d, at(21, 5))[0]).toMatchObject({ title: 'Aujourd’hui : Jambes à 18\u00a0h', body: expect.stringContaining('changer l’heure') });
+    expect(trainingReminders(d, at(21, 5)).map((n) => [n.id, n.at])).toEqual([
+      ['rappel:2026-12-21', at(21, 17)], ['rappel:2026-12-24', new Date(2026, 11, 24, 6, 30).getTime()],
+    ]);
+    expect(morningFor(d, at(22))).toMatchObject({ kind: 'repos', time: null });
+  });
+  test('l’heure du jour remplace l’habitude, « pas aujourd’hui » la retire', () => {
+    const at20 = data({ schedule, slots: [{ date: '2026-12-21', time: { hour: 20, minute: 15 } }] });
+    expect(trainingReminders(at20, at(21))[0].at).toBe(new Date(2026, 11, 21, 19, 15).getTime());
+    const off = data({ schedule, slots: [{ date: '2026-12-21', time: null }] });
+    expect(morningFor(off, at(21)).kind).toBe('repos');
+    expect(trainingReminders(off, at(21)).map((n) => n.id)).toEqual(['rappel:2026-12-24']);
+  });
+  test('pas de rappel une fois la séance faite, en pause, ou si la forme est basse sans choix de l’heure', () => {
+    const first = (p: Partial<MorningData>) => trainingReminders(data({ schedule, ...p }), at(21, 12))[0]?.id;
+    expect(first({})).toBe('rappel:2026-12-21');
+    expect(first({ workouts: [workout(day(21, 10), [three()])] })).toBe('rappel:2026-12-24');
+    expect(first({ pauses: [{ id: 'p', from: '2026-12-21', to: null }] })).toBeUndefined();
+    const checks = [{ date: '2026-12-21', sleep: 1, energy: 1, sore: 1, zones: [] }] as MorningData['checks'];
+    expect(first({ checks })).toBe('rappel:2026-12-24');
+    expect(first({ checks, slots: [{ date: '2026-12-21', time: { hour: 18, minute: 0 } }] })).toBe('rappel:2026-12-21');
+  });
 });
 
 test('l’idée d’inviter arrive le premier samedi du mois, au bon moment seulement', () => {
