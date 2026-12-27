@@ -10,7 +10,7 @@ import { ex, three, workout } from './helpers';
 const settings: Settings = {
   onboarded: true, objective: 'muscle', weeklyTarget: 1, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, barKg: 20, plates: 'or',
 };
-const life = (p: Partial<Life>): Life => ({ pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [], ...p });
+const life = (p: Partial<Life>): Life => ({ pauses: [], purchases: [], bets: [], rests: [], bonuses: [], steps: [], weights: [], checks: [], evenings: [], plans: [], ...p });
 const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décembre 2026
 const now = day(26).getTime();
 // Semaines du 30 novembre et du 7 décembre faites, celle du 14 manquée, celle du 21 faite.

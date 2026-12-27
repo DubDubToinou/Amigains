@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { getExercise } from '@/data/catalog';
 import { OBJECTIVES, type Program } from '@/data/programs';
+import { currentPlan, withPlan } from '@/lib/daily';
 import { addDays, dayKey } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
 import { newId } from '@/lib/id';
@@ -11,7 +12,7 @@ import { adapt } from '@/lib/mood';
 import { activeTweak, FIXES, referenceWorkouts, variantOf } from '@/lib/plateau';
 import { accessories, prescription } from '@/lib/season';
 import type {
-  ActiveWorkout, Bet, BodyWeight, Bonus, Check, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
+  ActiveWorkout, Bet, BodyWeight, Bonus, Check, DayPlan, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
   Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, Tweak, TweakKind, Waist, Workout,
   WorkoutExercise,
 } from '@/lib/types';
@@ -43,6 +44,8 @@ export type State = {
   purchases: Purchase[];
   bets: Bet[];
   bonuses: Bonus[];
+  /** Défis du jour adaptés, jour par jour. */
+  plans: DayPlan[];
   /** Objectif montré à la cordée : un objectif local, ou la régularité (`semaine`). */
   ropeGoal: string | null;
   food: FoodSettings;
@@ -61,7 +64,7 @@ const initial: State = {
   ready: false,
   settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
-  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], ropeGoal: null,
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], ropeGoal: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
@@ -222,9 +225,14 @@ export function startSingle(title: string, exerciseId: string, sets: number, rep
 
 export const setGhost = (ghost: GhostPick | null) => patchActive(() => ({ ghost }));
 
+/** Garde les défis de `date` tels qu'ils sont avant ce qui va être enregistré. */
+const keepPlan = (date: string) => ({ plans: withPlan(state.plans, currentPlan(state, date)) });
+
 /** Enregistre la météo du corps et, si demandé, adapte la séance en cours. Renvoie les exercices mis de côté. */
 export function saveCheck(check: Check, apply: boolean): string[] {
-  set({ checks: [...state.checks.filter((c) => c.date !== check.date), check] });
+  const checks = [...state.checks.filter((c) => c.date !== check.date), check];
+  // La météo du jour change les défis, sauf si la journée est déjà entamée.
+  set({ checks, plans: withPlan(state.plans, currentPlan({ ...state, checks }, check.date)) });
   if (!apply || !state.active) return [];
   const { exercises, aside } = adapt(state.active, check);
   set({ active: { ...state.active, exercises, eased: true } });
@@ -319,7 +327,7 @@ export function toggleStopwatch(id: string, setId: string) {
 export function finishActive(): string | null {
   const done = state.active && finishWorkout(state.active, Date.now());
   if (!done) return null;
-  set({ active: null, workouts: newestFirst([done, ...state.workouts]) });
+  set({ ...keepPlan(dayKey(done.startedAt)), active: null, workouts: newestFirst([done, ...state.workouts]) });
   void saveWorkouts([done]);
   return done.id;
 }
@@ -445,7 +453,7 @@ export const toggleStep = (id: string) =>
 
 export function logRest(kind: RestKind) {
   const date = dayKey(Date.now());
-  set({ rests: [...state.rests.filter((r) => r.date !== date), { date, kind }] });
+  set({ ...keepPlan(date), rests: [...state.rests.filter((r) => r.date !== date), { date, kind }] });
 }
 
 // ---------------------------------------------------------------- Jetons
@@ -500,7 +508,7 @@ export function toggleIntake(id: string) {
 
 export function saveEvening(note: string) {
   const date = dayKey(Date.now());
-  set({ evenings: [...state.evenings.filter((e) => e.date !== date), { date, note: note.trim() }] });
+  set({ ...keepPlan(date), evenings: [...state.evenings.filter((e) => e.date !== date), { date, note: note.trim() }] });
 }
 
 // ---------------------------------------------------------------- Photos, santé
