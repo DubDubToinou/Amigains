@@ -3,6 +3,7 @@ import { attachAccount, clearDeleted, getState, markSynced, mergeRemote } from '
 import { getAuth } from './auth';
 import { dayKey } from './format';
 import { computeProgress } from './game';
+import { dropPhoto } from './photo-files';
 import { supabase } from './supabase';
 import type { Workout } from './types';
 import { workoutVolume } from './workout';
@@ -25,7 +26,9 @@ export function syncWorkouts(): Promise<void> {
 async function run() {
   const user = getAuth().session?.user.id;
   if (!supabase || !user || !getState().ready) return;
+  const old = getState().portrait?.file;
   attachAccount(user);
+  if (old && !getState().portrait) dropPhoto(old); // Un autre compte s'est connecté : la photo du précédent s'efface.
 
   const { deleted } = getState();
   if (deleted.length) {

@@ -8,8 +8,10 @@ import {
   blockPerson, deletePost, errorText, report, setLike, type Metric, type Person, type Post, type ReportTarget, type SharedWorkout,
 } from '@/lib/community';
 import { ago, duration, num, plural, volumeLabel } from '@/lib/format';
+import { useFace, useMyFace, type Face } from '@/lib/looks';
 import { supabase } from '@/lib/supabase';
 
+import { AvatarFace } from './avatar';
 import { confirm, notice } from './dialogs';
 import { useNow } from './hooks';
 import { Icon } from './icons';
@@ -48,8 +50,17 @@ export async function attempt(job: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
+/** Avatar ou photo dans une pastille ronde. */
+export const FaceDisc = ({ face, size }: { face: Face; size: number }) =>
+  face.kind === 'avatar' ? <AvatarFace look={face.look} size={size} /> : (
+    <Image source={{ uri: face.uri, cacheKey: face.key }} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" accessibilityElementsHidden />
+  );
+
+/** Avatar ou photo de la personne, ou son initiale si elle n'a rien choisi ou le réserve à ses amis. */
 export function Avatar({ person, size = 42 }: { person: Person; size?: number }) {
   const c = useColors();
+  const face = useFace(person.id);
+  if (face) return <FaceDisc face={face} size={size} />;
   return (
     <View
       style={{
@@ -207,6 +218,18 @@ export function RankRow({ rank, person, me, value, sub }: { rank: number; person
         {sub ? <Txt v="small" c="muted">{sub}</Txt> : null}
       </View>
       <Txt v="heading">{value}</Txt>
+    </Pressable>
+  );
+}
+
+/** Bouton vers mon profil : mon avatar ou ma photo dès qu'ils existent. */
+export function ProfileButton() {
+  const face = useMyFace();
+  const open = () => router.push('/profile');
+  if (!face) return <IconButton icon="profile" size={28} label="Mon profil" onPress={open} />;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Mon profil" onPress={open} hitSlop={4} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+      <FaceDisc face={face} size={44} />
     </Pressable>
   );
 }

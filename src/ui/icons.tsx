@@ -57,6 +57,7 @@ const ICONS = {
   mountain: both('mountain.2.fill', 'landscape'),
   pin: both('mappin.and.ellipse', 'location_on'),
   calendar: both('calendar', 'calendar_month'),
+  shuffle: both('shuffle', 'shuffle'),
   film: both('film', 'movie'),
 } satisfies Record<string, Name>;
 

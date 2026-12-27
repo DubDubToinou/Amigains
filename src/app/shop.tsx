@@ -1,15 +1,17 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { MAX_SHIELDS, PREMIUM_PLATES, SHOP } from '@/lib/economy';
 import { num, plural } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
 import { buy, updateSettings, useStore } from '@/store/store';
+import { AvatarFace } from '@/ui/avatar';
 import { WeekBar } from '@/ui/barbell';
-import { Info } from '@/ui/blocks';
+import { Disc, Info } from '@/ui/blocks';
 import { confirm } from '@/ui/dialogs';
 import { useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
-import { Button, Card, GlossCard, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { openPremium, PremiumWeek } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
@@ -29,6 +31,7 @@ export default function Shop() {
   const { locked, onSale } = usePremium();
   const purchases = useStore((s) => s.purchases);
   const equipped = useStore((s) => s.settings.plates);
+  const look = useStore((s) => s.look);
   const shield = SHOP.find((x) => x.kind === 'bouclier')!;
   const skins = [{ id: 'or', name: 'Disques d’or', price: 0 }, ...SHOP.filter((x) => x.kind === 'disques'), ...(onSale ? PREMIUM_PLATES.map((x) => ({ ...x, price: 0 })) : [])];
   const reserved = (id: string) => PREMIUM_PLATES.some((x) => x.id === id);
@@ -62,6 +65,12 @@ export default function Shop() {
           onPress={() => pay(shield.id, shield.name, shield.price)}
         />
       </GlossCard>
+      <Card style={{ paddingVertical: 8 }}>
+        <ListRow
+          title="Mon avatar" subtitle="Coiffures, tenues, accessoires et décors" onPress={() => router.push('/avatar')}
+          left={look ? <AvatarFace look={look} size={44} /> : <Disc icon="profile" />}
+        />
+      </Card>
       <PremiumWeek />
       <Txt v="heading">Tes disques</Txt>
       {skins.map((x) => (
