@@ -3,17 +3,25 @@ import { router, Stack } from 'expo-router';
 import { LANGUAGES, savedName, tr, type LanguageChoice } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dateLabel, duration, plural } from '@/lib/format';
+import type { ThemeChoice } from '@/lib/types';
 import { updateSettings, useStore } from '@/store/store';
 import { Wallet } from '@/ui/game';
 import { useProgress } from '@/ui/hooks';
 import { Button, Card, Chip, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { MyFace } from '@/ui/my-face';
 
+const THEMES: { value: ThemeChoice; label: () => string }[] = [
+  { value: 'auto', label: () => tr('Celui du téléphone') },
+  { value: 'light', label: () => tr('Clair') },
+  { value: 'dark', label: () => tr('Sombre') },
+];
+
 export default function ProfileScreen() {
   const p = useProgress();
   const workouts = useStore((s) => s.workouts);
   const { session } = useAuth();
   const language = useStore((s) => s.settings.language);
+  const theme = useStore((s) => s.settings.theme);
   return (
     <Page>
       <Stack.Screen
@@ -39,6 +47,14 @@ export default function ProfileScreen() {
         {workouts.length > 3 ? (
           <Button kind="plain" label={tr('Voir {0}', plural(workouts.length, 'séance'))} onPress={() => router.push('/history')} />
         ) : null}
+      </Card>
+      <Card>
+        <Txt v="heading">{tr('Thème')}</Txt>
+        <Row style={{ flexWrap: 'wrap' }}>
+          {THEMES.map((x) => (
+            <Chip key={x.value} label={x.label()} on={x.value === theme} onPress={() => updateSettings({ theme: x.value })} />
+          ))}
+        </Row>
       </Card>
       <Card>
         <Txt v="heading">{tr('Langue')}</Txt>

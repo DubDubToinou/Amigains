@@ -1147,6 +1147,9 @@ export const EN: Record<string, string> = {
   'Récompenses et badges ({0})': 'Rewards and badges ({0})',
   'Dernières séances': 'Latest workouts',
   'Voir {0}': 'See {0}',
+  'Thème': 'Theme',
+  'Celui du téléphone': 'Same as phone',
+  'Sombre': 'Dark',
   'Langue': 'Language',
   'Celle du téléphone': 'Same as phone',
 

@@ -1,5 +1,7 @@
 import { useColorScheme } from 'react-native';
 
+import { useStore } from '@/store/store';
+
 /**
  * Charte « Émeraude » : verts profonds et brillants, or pour les récompenses.
  * Les contrastes texte/fond sont vérifiés dans src/__tests__/theme.test.ts.
@@ -29,7 +31,13 @@ export const dark: Colors = {
   heat0: '#173528', heat1: '#17583D', heat2: '#168457', heat3: '#1FB573', heat4: '#6DF5B4',
 };
 
-export const useColors = (): Colors => (useColorScheme() === 'dark' ? dark : light);
+/** Thème choisi dans le profil, ou celui du téléphone. */
+export function useDark(): boolean {
+  const phone = useColorScheme();
+  const choice = useStore((s) => s.settings.theme);
+  return (choice === 'auto' ? phone : choice) === 'dark';
+}
+export const useColors = (): Colors => (useDark() ? dark : light);
 
 export const heatColor = (c: Colors, ratio: number) =>
   ratio <= 0 ? c.heat0 : ratio <= 0.25 ? c.heat1 : ratio <= 0.5 ? c.heat2 : ratio <= 0.75 ? c.heat3 : c.heat4;
