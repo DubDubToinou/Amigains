@@ -14,12 +14,16 @@ export type SharedWorkout = {
 };
 
 export type Post = {
-  id: string; body: string; workout: SharedWorkout | null; created_at: string; audience: 'all' | 'friends'; photo: string | null;
-  /** Adresse temporaire de la photo, valable une heure. */
-  photoUrl?: string;
+  id: string; body: string; workout: SharedWorkout | null; created_at: string; audience: 'all' | 'friends';
+  /** Chemins des photos en ligne : la première, puis les suivantes. */
+  photo: string | null; more_photos: string[];
+  /** Photos affichables. L'adresse est temporaire, valable une heure. */
+  photos: { path: string; url: string }[];
   author: Person; likes: number; comments: number; liked: boolean;
 };
-export type Comment = { id: string; body: string; gold: boolean; created_at: string; author: Person };
+export type Comment = {
+  id: string; parent_id: string | null; body: string; gold: boolean; created_at: string; author: Person; likes: number; liked: boolean;
+};
 
 export type Metric = 'sessions' | 'volume' | 'minutes';
 export type Challenge = {
@@ -51,8 +55,10 @@ export function errorText(e: unknown): string {
   return tr('Une erreur est survenue. Réessaie dans un instant.');
 }
 
-const POST = `id, body, workout, audience, photo, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;
-type Row = Omit<Post, 'likes' | 'comments' | 'liked'> & { likes: { count: number }[]; comments: { count: number }[] };
+const POST = `id, body, workout, audience, photo, more_photos, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;
+type Row = Omit<Post, 'likes' | 'comments' | 'liked' | 'photos'> & { likes: { count: number }[]; comments: { count: number }[] };
+
+const photoPaths = (p: Pick<Post, 'photo' | 'more_photos'>) => [...(p.photo ? [p.photo] : []), ...p.more_photos];
 
 async function withLikes(rows: Row[], me: string): Promise<Post[]> {
   if (!rows.length) return [];
@@ -60,15 +66,16 @@ async function withLikes(rows: Row[], me: string): Promise<Post[]> {
     await db().from('likes').select('post_id').eq('user_id', me).in('post_id', rows.map((r) => r.id)),
   ) as { post_id: string }[];
   const liked = new Set(mine.map((l) => l.post_id));
-  const paths = rows.flatMap((r) => r.photo ?? []);
-  const urls = new Map<string | null, string>();
+  const paths = rows.flatMap(photoPaths);
+  const urls = new Map<string, string>();
   if (paths.length) {
     // Sans adresse, la publication s'affiche quand même, sans sa photo.
     const { data } = await db().storage.from('photos').createSignedUrls(paths, 3600);
-    for (const x of data ?? []) if (x.signedUrl) urls.set(x.path, x.signedUrl);
+    for (const x of data ?? []) if (x.path && x.signedUrl) urls.set(x.path, x.signedUrl);
   }
   return rows.map((r) => ({
-    ...r, photoUrl: r.photo ? urls.get(r.photo) : undefined, likes: r.likes[0]?.count ?? 0, comments: r.comments[0]?.count ?? 0, liked: liked.has(r.id),
+    ...r, photos: photoPaths(r).map((path) => ({ path, url: urls.get(path) ?? '' })).filter((p) => p.url),
+    likes: r.likes[0]?.count ?? 0, comments: r.comments[0]?.count ?? 0, liked: liked.has(r.id),
   }));
 }
 
@@ -95,22 +102,28 @@ export async function fetchPost(id: string, me: string): Promise<Post | null> {
 
 export type Audience = Post['audience'];
 export async function createPost(
-  me: string, p: { body: string; workout: SharedWorkout | null; photoUri: string | null; audience: Audience },
+  me: string, p: { body: string; workout: SharedWorkout | null; photoUris: string[]; audience: Audience },
 ) {
-  let photo: string | null = null;
-  if (p.photoUri) {
-    photo = `${me}/${newId()}.jpg`;
-    const bytes = await (await fetch(p.photoUri)).arrayBuffer();
-    const { error } = await db().storage.from('photos').upload(photo, bytes, { contentType: 'image/jpeg' });
-    if (error) throw error;
+  const sent: string[] = [];
+  try {
+    for (const uri of p.photoUris) {
+      const path = `${me}/${newId()}.jpg`;
+      const bytes = await (await fetch(uri)).arrayBuffer();
+      const { error } = await db().storage.from('photos').upload(path, bytes, { contentType: 'image/jpeg' });
+      if (error) throw error;
+      sent.push(path);
+    }
+    const [photo = null, ...more_photos] = sent;
+    return ok(await db().from('posts').insert({ body: p.body.trim(), workout: p.workout, audience: p.audience, photo, more_photos }).select('id').single());
+  } catch (e) {
+    if (sent.length) await db().storage.from('photos').remove(sent); // Pas de photo orpheline en ligne.
+    throw e;
   }
-  const r = await db().from('posts').insert({ body: p.body.trim(), workout: p.workout, audience: p.audience, photo }).select('id').single();
-  if (r.error && photo) await db().storage.from('photos').remove([photo]); // Pas de photo orpheline en ligne.
-  return ok(r);
 }
-export async function deletePost(p: Pick<Post, 'id' | 'photo'>) {
-  if (p.photo) {
-    const { error } = await db().storage.from('photos').remove([p.photo]);
+export async function deletePost(p: Pick<Post, 'id' | 'photo' | 'more_photos'>) {
+  const paths = photoPaths(p);
+  if (paths.length) {
+    const { error } = await db().storage.from('photos').remove(paths);
     if (error) throw error;
   }
   return ok(await db().from('posts').delete().eq('id', p.id).select('id'));
@@ -138,18 +151,40 @@ export const setLike = async (postId: string, me: string, liked: boolean) => {
   if (error && error.code !== '23505') throw error;
 };
 
-export const fetchComments = async (postId: string) =>
-  ok(
+/** Personnes qui aiment une publication, les plus récentes d'abord. */
+export const fetchLikers = async (postId: string) =>
+  (ok(
+    await db().from('likes').select(`person:profiles!likes_user_id_fkey(${PERSON})`).eq('post_id', postId)
+      .order('created_at', { ascending: false }).limit(100),
+  ) as unknown as { person: Person | null }[]).flatMap((l) => l.person ?? []);
+
+type CommentRow = Omit<Comment, 'likes' | 'liked'> & { likes: { count: number }[]; mine: { user_id: string }[] };
+export const fetchComments = async (postId: string, me: string): Promise<Comment[]> =>
+  (ok(
     await db()
       .from('comments')
-      .select(`id, body, gold, created_at, author:profiles!comments_author_id_fkey(${PERSON})`)
+      .select(`id, parent_id, body, gold, created_at, author:profiles!comments_author_id_fkey(${PERSON}), likes:comment_likes(count), mine:comment_likes(user_id)`)
       .eq('post_id', postId)
+      .eq('mine.user_id', me)
       .order('gold', { ascending: false })
       .order('created_at')
       .limit(200),
-  ) as unknown as Comment[];
-export const addComment = async (postId: string, body: string, gold = false) =>
-  ok(await db().from('comments').insert({ post_id: postId, body: body.trim(), gold }).select('id').single());
+  ) as unknown as CommentRow[]).map(({ mine, likes, ...c }) => ({ ...c, likes: likes[0]?.count ?? 0, liked: mine.length > 0 }));
+
+/** Range les réponses sous leur commentaire. Une réponse dont le commentaire est masqué (blocage) passe au premier niveau. */
+export function threads(comments: Comment[]): { comment: Comment; replies: Comment[] }[] {
+  const shown = new Set(comments.map((c) => c.id));
+  return comments.filter((c) => !c.parent_id || !shown.has(c.parent_id))
+    .map((comment) => ({ comment, replies: comments.filter((r) => r.parent_id === comment.id) }));
+}
+export const addComment = async (postId: string, body: string, extra: { gold?: boolean; parentId?: string | null } = {}) =>
+  ok(await db().from('comments').insert({ post_id: postId, body: body.trim(), gold: !!extra.gold, parent_id: extra.parentId ?? null }).select('id').single());
+export const setCommentLike = async (commentId: string, me: string, liked: boolean) => {
+  const { error } = liked
+    ? await db().from('comment_likes').insert({ comment_id: commentId })
+    : await db().from('comment_likes').delete().eq('comment_id', commentId).eq('user_id', me);
+  if (error && error.code !== '23505') throw error;
+};
 export const deleteComment = async (id: string) =>
   ok(await db().from('comments').delete().eq('id', id).select('id'));
 

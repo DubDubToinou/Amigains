@@ -39,7 +39,8 @@ export const useAuth = () => useSyncExternalStore(subscribe, getAuth, getAuth);
 /** Renvoie `false` si la personne a fermé la fenêtre de connexion. */
 export async function signInWith(provider: Provider): Promise<boolean> {
   if (provider === 'apple' && Platform.OS === 'ios') return signInWithApple();
-  const redirectTo = Linking.createURL('/auth/callback');
+  // Sans barre au début : « /auth/callback » donnerait amigains:///auth/callback, que Supabase refuse.
+  const redirectTo = Linking.createURL('auth/callback');
   const { data, error } = await db().auth.signInWithOAuth({
     provider: provider as Exclude<Provider, 'x'>,
     options: { redirectTo, skipBrowserRedirect: Platform.OS !== 'web' },

@@ -2,6 +2,22 @@ import type { Plurals } from '.';
 
 /** Traductions anglaises, rangées sous le texte français du code. */
 export const EN: Record<string, string> = {
+  // Publications : photos, réponses, j’aime
+  'Photo {0} sur {1} publiée par {2}': 'Photo {0} of {1} posted by {2}',
+  'Retirer la photo {0}': 'Remove photo {0}',
+  'Ajouter des photos': 'Add photos',
+  'Fermer': 'Close',
+  'Jusqu’à {0} photos, envoyées sans le lieu ni la date de prise de vue.': 'Up to {0} photos, sent without the place or date they were taken.',
+  ' Tes photos sont envoyées en ligne quand tu publies, et effacées si tu supprimes la publication.': ' Your photos are uploaded when you post, and erased if you delete the post.',
+  'En publiant, tu t’engages à rester respectueux : ni insulte, ni nudité, ni photo de quelqu’un sans son accord. Une publication signalée peut être retirée.': 'By posting, you agree to stay respectful: no insults, no nudity, no photos of someone without their consent. A reported post can be removed.',
+  'Nudité ou contenu sexuel': 'Nudity or sexual content',
+  'Aimé par {0}': 'Liked by {0}',
+  'Commenter': 'Comment',
+  'Personne n’aime encore cette publication.': 'Nobody likes this post yet.',
+  'Tu réponds à {0}': 'Replying to {0}',
+  'Annuler la réponse': 'Cancel the reply',
+  'Supprimer ce commentaire ?': 'Delete this comment?',
+  'Ses réponses seront supprimées aussi.': 'Its replies will be deleted too.',
   // Fin de séance : durée, programme
   'Cette durée est-elle juste ?': 'Is this length right?',
   'Le chrono indique {0}, avec un long moment sans série. Tu as peut-être oublié de terminer ta séance.': 'The timer says {0}, with a long stretch without a set. You may have forgotten to finish your workout.',
@@ -490,8 +506,8 @@ export const EN: Record<string, string> = {
   'Ton cercle': 'Your circle',
   'Même objectif': 'Same goal',
   'La question de la semaine': 'Question of the week',
-  'Ta réponse': 'Your answer',
-  'Répondre': 'Answer',
+  'Ta réponse': 'Your reply',
+  'Répondre': 'Reply',
   'Les réponses': 'The answers',
   'Personne n’a encore répondu cette semaine. Ouvre le bal.': 'Nobody has answered yet this week. Get things started.',
   'Les victoires': 'Wins',
@@ -1064,14 +1080,12 @@ export const EN: Record<string, string> = {
   'Ton message': 'Your message',
   'Comment s’est passée ta séance ?': 'How did your workout go?',
   'Photo à publier': 'Photo to post',
-  'Retirer la photo': 'Remove the photo',
   'Retirer la séance': 'Remove the workout',
   'Joindre une séance': 'Attach a workout',
   'Qui peut la voir ?': 'Who can see it?',
   'Mes amis': 'My friends',
   'Seulement les personnes que tu suis et qui te suivent.': 'Only people you follow who follow you back.',
   'Toutes les personnes connectées, sauf celles que tu as bloquées.': 'Everyone signed in, except the people you blocked.',
-  ' La photo est envoyée en ligne quand tu publies, et effacée si tu supprimes la publication.': ' The photo goes online when you post, and is erased if you delete the post.',
 
   // app/post/[id].tsx
   'Publication indisponible': 'Post unavailable',
@@ -1147,6 +1161,9 @@ export const EN: Record<string, string> = {
   'Récompenses et badges ({0})': 'Rewards and badges ({0})',
   'Dernières séances': 'Latest workouts',
   'Voir {0}': 'See {0}',
+  'Thème': 'Theme',
+  'Celui du téléphone': 'Same as phone',
+  'Sombre': 'Dark',
   'Langue': 'Language',
   'Celle du téléphone': 'Same as phone',
 

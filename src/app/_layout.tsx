@@ -7,7 +7,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { AppState, useColorScheme } from 'react-native';
+import { Appearance, AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { refreshLanguage, tr, useLanguage } from '@/i18n';
@@ -27,7 +27,7 @@ import { OpeningScreen } from '@/ui/opening';
 import { useReminders } from '@/ui/reminders';
 import { useRestEnd } from '@/ui/rest-end';
 import { useReviewPrompt } from '@/ui/review';
-import { FONT, useColors } from '@/ui/theme';
+import { FONT, useColors, useDark } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 120 }); // L'ouverture animée prend le relais sur la même image.
@@ -38,7 +38,7 @@ const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites)
 const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
 
 export default function RootLayout() {
-  const dark = useColorScheme() === 'dark';
+  const dark = useDark();
   const c = useColors();
   const [fonts, fontError] = useFonts({ Gabarito_400Regular, Gabarito_600SemiBold, Gabarito_700Bold, Gabarito_800ExtraBold });
   const ready = useStore((s) => s.ready);
@@ -46,6 +46,7 @@ export default function RootLayout() {
   const workouts = useStore((s) => s.workouts);
   const faceDirty = useStore((s) => s.faceDirty);
   const healthLinked = useStore((s) => s.healthLinked);
+  const theme = useStore((s) => s.settings.theme);
   const { locked } = usePremium();
   const language = useLanguage();
   const [opening, setOpening] = useState(true);
@@ -56,6 +57,11 @@ export default function RootLayout() {
     startPurchases();
     return onAuth(sync);
   }, []);
+
+  // Clavier, menus et fenêtres du téléphone suivent aussi le thème choisi. Le web n'a pas cette fonction.
+  useEffect(() => {
+    if (ready && Platform.OS !== 'web') Appearance.setColorScheme(theme);
+  }, [ready, theme]);
 
   // Avatar, photo de profil ou visibilité modifiés. Un changement pendant l'envoi relance un tour.
   useEffect(() => {
@@ -179,6 +185,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
         <Stack.Screen name="profile-edit" options={{ title: tr('Mon profil public'), presentation: 'modal' }} />
         <Stack.Screen name="post-new" options={{ title: tr('Publier'), presentation: 'modal' }} />
         <Stack.Screen name="post/[id]" options={{ title: tr('Publication') }} />
+        <Stack.Screen name="likes/[id]" options={{ title: tr('J’aime') }} />
         <Stack.Screen name="user/[id]" options={{ title: tr('Profil') }} />
         <Stack.Screen name="invite" options={{ title: tr('Inviter des amis') }} />
         <Stack.Screen name="people" options={{ title: tr('Trouver des amis') }} />

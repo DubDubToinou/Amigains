@@ -86,3 +86,17 @@ test('notifications actives au départ, bilan à 8 h', () => {
     morning: { hour: 8, minute: 0 }, reminders: true, eveningReminder: true, weeklyReview: true, inviteReminder: true,
   });
 });
+
+test('thème : celui du téléphone au départ, puis le choix est retrouvé à la réouverture', async () => {
+  expect(store.getState().settings.theme).toBe('auto');
+  store.updateSettings({ theme: 'dark' });
+  await store.flush();
+  await jest.isolateModulesAsync(async () => {
+    const disk = await AsyncStorage.getItem('sc:core');
+    const storage = jest.requireMock('@react-native-async-storage/async-storage');
+    await storage.setItem('sc:core', disk);
+    const reopened = jest.requireActual('@/store/store') as typeof store;
+    await reopened.loadStore();
+    expect(reopened.getState().settings.theme).toBe('dark');
+  });
+});

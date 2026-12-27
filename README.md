@@ -21,7 +21,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
-   `0002_ensemble.sql`, `0003_invitations.sql`, `0004_recompenses_invitations.sql` puis `0005_avatars.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
+   `0002_ensemble.sql`, `0003_invitations.sql`, `0004_recompenses_invitations.sql`, `0005_avatars.sql` puis `0006_publications.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. L'adresse et la clé publique du projet Amigains sont dans `.env`. Pour brancher un autre projet, copie `.env.example` en
    `.env.local`, qui est prioritaire.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
@@ -82,6 +82,14 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
+
+## Publications
+
+- Jusqu'à quatre photos par publication, prises ou choisies dans la galerie (`src/lib/pick-photos.ts`). Elles sont réduites à 1 440 px
+  et réenregistrées, donc sans lieu ni date, puis rangées dans l'espace privé `photos`. Avec une photo, « Mes amis » est présélectionné.
+- La première photo est dans `posts.photo`, les suivantes dans `posts.more_photos` : une ancienne version affiche la première.
+- Un commentaire reçoit des j'aime et des réponses, sur un seul niveau. Le supprimer supprime ses réponses.
+- L'auteur d'une publication peut supprimer tout commentaire dessous. Chacun peut signaler et bloquer.
 
 ## Avatar et photo de profil
 
@@ -217,6 +225,7 @@ jamais un repas sauté ni une perte de poids.
 ## Charte graphique
 
 Les couleurs et la police (Gabarito) sont définies dans `src/ui/theme.ts`, pour les thèmes clair et sombre.
+L'application suit le thème du téléphone ; la personne peut choisir dans son profil, carte « Thème ».
 Les composants les lisent avec `useColors()` : aucune couleur en dur dans les écrans, sauf celles des disques
 olympiques et des marques de connexion. `src/__tests__/theme.test.ts` vérifie les contrastes.
 

@@ -65,7 +65,7 @@ function scan() {
 /** Français enregistré tel quel et traduit à l'affichage, ou réservé aux messages techniques. */
 const KEPT = [
   'Séance libre', 'Séance de retour', 'Vers mon objectif', 'Mon programme', 'Apple Santé', 'étirement', 'Maison sans matériel',
-  'Harcèlement ou haine', 'Contenu choquant', 'Conseil dangereux',
+  'Harcèlement ou haine', 'Nudité ou contenu sexuel', 'Contenu choquant', 'Conseil dangereux',
   'Notification impossible', 'Enregistrement local impossible', 'Identifiant Meta absent', 'Story impossible sur le web', 'Supabase non configuré',
 ];
 const TRANSLATING = /^(tr|plural|localized|savedName)$/;

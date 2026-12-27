@@ -1,6 +1,6 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Amigains uses the camera for your photo of the month and to read barcodes.",
+    "NSCameraUsageDescription": "Amigains uses the camera for your photos and to read barcodes.",
     "NSPhotoLibraryUsageDescription": "Amigains opens your gallery so you can choose a photo.",
     "NSHealthShareUsageDescription": "Amigains reads your steps, sleep and resting heart rate to adapt your workouts. Nothing leaves your phone."
   }
