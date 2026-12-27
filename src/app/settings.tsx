@@ -8,6 +8,7 @@ import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
 import { dropAllPhotos } from '@/lib/photo-files';
+import { BAR_CHOICES } from '@/lib/plates';
 import { usePremium } from '@/lib/premium';
 import { openReviewPage, reviewUrl } from '@/lib/review';
 import { eraseAll, getState, forgetAccount, setWeeklyTarget, updateSettings, useStore } from '@/store/store';
@@ -56,9 +57,14 @@ export default function Settings() {
       <Card>
         <Txt v="heading">{tr('Poids de ma barre')}</Txt>
         <Row style={{ flexWrap: 'wrap' }}>
-          {[20, 15, 10, 7].map((n) => <Chip key={n} label={`${num(n)} kg`} on={s.barKg === n} onPress={() => updateSettings({ barKg: n })} />)}
+          {BAR_CHOICES.map((n) => <Chip key={n} label={n ? `${num(n)} kg` : tr('Ne pas compter la barre')} on={s.barKg === n} onPress={() => updateSettings({ barKg: n })} />)}
         </Row>
-        <Txt v="small" c="muted">{tr('Sert à calculer les disques à charger de chaque côté.')}</Txt>
+        <Txt v="small" c="muted">
+          {s.barKg
+            ? tr('Note le poids total, barre comprise. L’app calcule les disques à charger de chaque côté.')
+            : tr('Note seulement les disques, des deux côtés. Tes records et tes statistiques ne comptent pas la barre.')}
+        </Txt>
+        <Txt v="small" c="muted">{tr('Les séances déjà enregistrées gardent leurs poids.')}</Txt>
       </Card>
       {Platform.OS === 'web' ? null : (
         <Card>

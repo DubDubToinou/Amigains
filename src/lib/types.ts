@@ -130,6 +130,7 @@ export type Settings = {
   reviewPrompt: boolean;
   /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
   notificationsAsked?: boolean;
+  /** Poids de la barre, compris dans les charges notées. 0 : la barre n'est pas comptée. */
   barKg: number;
   /** Couleur des disques gagnés, achetée dans la boutique. */
   plates: string;
