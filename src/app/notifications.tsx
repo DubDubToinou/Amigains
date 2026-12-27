@@ -67,9 +67,9 @@ export default function NotificationsScreen() {
         <Button kind="plain" label="Voir le bilan d’aujourd’hui" onPress={() => router.push('/morning')} />
       </Card>
       <Card>
-        <Toggle icon="flame" title="Rappel de séance" text="Après deux jours sans séance, à 18 h" on={s.reminders} onChange={(on) => turn(on, { reminders: on })} />
-        <Toggle icon="moon" title="Ma soirée" text="Sept minutes de récupération, à 21 h 30" on={s.eveningReminder} onChange={(on) => turn(on, { eveningReminder: on })} />
-        <Toggle icon="calendar" title="Bilan de la semaine" text="Le dimanche à 19 h" on={s.weeklyReview} onChange={(on) => turn(on, { weeklyReview: on })} />
+        <Toggle icon="flame" title="Rappel de séance" text="Après deux jours sans séance, à 18 h" on={s.reminders} onChange={(on) => turn(on, { reminders: on })} />
+        <Toggle icon="moon" title="Ma soirée" text="Sept minutes de récupération, à 21 h 30" on={s.eveningReminder} onChange={(on) => turn(on, { eveningReminder: on })} />
+        <Toggle icon="calendar" title="Bilan de la semaine" text="Le dimanche à 19 h" on={s.weeklyReview} onChange={(on) => turn(on, { weeklyReview: on })} />
         <ListRow
           title="Compléments" subtitle={supplements ? 'Chacun a son heure' : 'Ajoute-en un pour recevoir ses rappels'} left={<Disc icon="pill" />}
           onPress={() => router.push('/supplements')}

@@ -9,6 +9,7 @@ import { getState, startProgram, startRoutine, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
 import { begin } from '@/ui/begin';
 import { Disc, Info } from '@/ui/blocks';
+import { QuestList } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, ListRow, Page, Txt } from '@/ui/kit';
 import { useMorningData } from '@/ui/reminders';
@@ -53,6 +54,7 @@ export default function MorningScreen() {
           left={<Disc icon="heart" />} onPress={() => router.push('/check')}
         />
       </Card>
+      {m.kind === 'pause' ? null : <QuestList title="Défis du jour" quests={p.quests.filter((q) => q.period === 'day')} />}
       {m.habits.length ? (
         <Card>
           <Txt v="heading">Tes habitudes</Txt>

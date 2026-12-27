@@ -40,7 +40,7 @@ export function trainingReminder(d: MorningData, now: number): Planned[] {
   if (!d.settings.reminders) return [];
   const day = addDays(dayKey(d.workouts[0]?.startedAt ?? now), 2);
   const time = at(day, 18);
-  if (time <= now || isPaused(d.life.pauses, dayKey(now)) || isPaused(d.life.pauses, day)) return [];
+  if (time <= now || isPaused(d.pauses, dayKey(now)) || isPaused(d.pauses, day)) return [];
   return [{ id: 'rappel', at: time, url: '/', title: 'Ta séance t’attend', body: 'Une séance de plus et ta barre de la semaine se charge.' }];
 }
 
@@ -58,8 +58,8 @@ export function weeklyReminder(d: MorningData, now: number): Planned[] {
   if (!d.settings.weeklyReview) return [];
   const sunday = addDays(dayKey(weekStart(now)), 6);
   const day = at(sunday, 19) > now ? sunday : addDays(sunday, 7);
-  if (isPaused(d.life.pauses, day)) return [];
-  const { week, streak } = computeProgress(d.workouts, d.settings, at(day, 19), d.life);
+  if (isPaused(d.pauses, day)) return [];
+  const { week, streak } = computeProgress(d.workouts, d.settings, at(day, 19), d);
   const body = !week.done ? 'Une semaine calme. Demain, on repart à zéro.'
     : week.done >= week.target ? `Objectif atteint : ${plural(week.done, 'séance')}. Streak de ${plural(streak, 'semaine')}.`
       : `${plural(week.done, 'séance')} sur ${week.target}. Chacune compte, la prochaine semaine commence demain.`;

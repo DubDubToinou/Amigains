@@ -14,12 +14,12 @@ export function useMorningData(): MorningData {
   const settings = useStore((s) => s.settings);
   const routines = useStore((s) => s.routines);
   const seasons = useStore((s) => s.seasons);
-  const checks = useStore((s) => s.checks);
+  const goals = useStore((s) => s.goals);
   const health = useStore((s) => s.health);
   const life = useLife();
   return useMemo(
-    () => ({ workouts, settings, life, routines, seasons, checks, health }),
-    [workouts, settings, life, routines, seasons, checks, health],
+    () => ({ ...life, workouts, settings, routines, seasons, goals, health }),
+    [life, workouts, settings, routines, seasons, goals, health],
   );
 }
 
