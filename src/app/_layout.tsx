@@ -13,6 +13,8 @@ import { onAuth } from '@/lib/auth';
 import { syncHealth } from '@/lib/health-sync';
 import { claimInvites } from '@/lib/invite';
 import { onNotificationTap } from '@/lib/notify';
+import { usePremium } from '@/lib/premium';
+import { startPurchases } from '@/lib/purchases';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
@@ -34,10 +36,12 @@ export default function RootLayout() {
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
   const healthLinked = useStore((s) => s.healthLinked);
+  const { locked } = usePremium();
   const shown = ready && (fonts || !!fontError);
 
   useEffect(() => {
     void loadStore();
+    startPurchases();
     return onAuth(sync);
   }, []);
 
@@ -61,12 +65,12 @@ export default function RootLayout() {
 
   // À chaque retour dans l'app, on relit les mesures de la montre.
   useEffect(() => {
-    if (!ready || !healthLinked) return;
+    if (!ready || !healthLinked || locked) return;
     const read = () => void syncHealth().catch(() => {}); // Autorisation retirée ou app Santé absente : l'écran dédié l'explique.
     read();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') read(); });
     return () => sub.remove();
-  }, [ready, healthLinked]);
+  }, [ready, healthLinked, locked]);
 
   if (!shown) return null;
   const base = dark ? DarkTheme : DefaultTheme;
@@ -120,6 +124,7 @@ export default function RootLayout() {
           <Stack.Screen name="photos/new" options={{ title: 'Photo du mois' }} />
           <Stack.Screen name="photos/compare" options={{ title: 'Avant et après' }} />
           <Stack.Screen name="photo-session/[id]" options={{ title: 'Photo de séance' }} />
+          <Stack.Screen name="premium" options={{ title: 'Premium' }} />
           <Stack.Screen name="shop" options={{ title: 'Boutique' }} />
           <Stack.Screen name="bet" options={{ title: 'Mise sur toi' }} />
           <Stack.Screen name="rope" options={{ title: 'Ma cordée' }} />

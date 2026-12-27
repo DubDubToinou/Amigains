@@ -1,8 +1,9 @@
 import { View } from 'react-native';
 
 import { num } from '@/lib/format';
-import { PLATES as SKINS } from '@/lib/economy';
+import { PLATES as SKINS, PREMIUM_PLATES } from '@/lib/economy';
 import { PLATES, platesPerSide } from '@/lib/plates';
+import { usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';
 
 import { Txt } from './kit';
@@ -46,7 +47,10 @@ export function BarLoad({ totalKg, barKg }: { totalKg: number; barKg: number }) 
 export function WeekBar({ done, target, onGloss, skin }: { done: number; target: number; onGloss?: boolean; skin?: string }) {
   const c = useColors();
   const equipped = useStore((s) => s.settings.plates);
-  const colors = SKINS[skin ?? equipped] ?? SKINS.or;
+  const { locked } = usePremium();
+  // Sans abonnement, la barre retrouve ses disques d'or.
+  const own = locked && PREMIUM_PLATES.some((x) => x.id === equipped) ? 'or' : equipped;
+  const colors = SKINS[skin ?? own] ?? SKINS.or;
   const bar = onGloss ? c.onGlossMuted : c.bar;
   const slots = Math.max(done, target);
   return (

@@ -7,10 +7,13 @@ import { kg, num } from '@/lib/format';
 import { getState, updateFood } from '@/store/store';
 import { Info } from '@/ui/blocks';
 import { Button, Card, GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 
 const EXAMPLES = ['Blanc de poulet cuit', 'Lentilles cuites', 'Œufs durs', 'Yaourt grec 0 %', 'Tofu ferme'];
 
-export default function Protein() {
+export default dailyScreen(Protein);
+
+function Protein() {
   const [weight, setWeight] = useState(() => Math.round(getState().weights.at(-1)?.kg ?? 70));
   const goal = proteinFor(weight);
   const move = (d: number) => setWeight((n) => Math.min(200, Math.max(35, n + d)));

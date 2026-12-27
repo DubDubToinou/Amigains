@@ -9,6 +9,7 @@ import { HEALTH_SOURCE } from '@/lib/health';
 import { newId } from '@/lib/id';
 import { proteinToday } from '@/lib/food';
 import { isPaused } from '@/lib/pause';
+import { FREE_ROUTINES, routinesFull, usePremium } from '@/lib/premium';
 import { SEASON_WEEKS, seasonWeek } from '@/lib/season';
 import { dueSupplements } from '@/lib/supplements';
 import { weekDays } from '@/lib/workout';
@@ -19,6 +20,7 @@ import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
 import { useDayPlan, useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { openPremium } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -26,6 +28,7 @@ const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 
 
 export default function Home() {
   const c = useColors();
+  const { locked } = usePremium();
   const now = useNow(60000);
   const p = useProgress();
   const plan = useDayPlan();
@@ -98,7 +101,14 @@ export default function Home() {
         </Card>
       ) : null}
 
-      <Card>
+      {locked ? (
+        <Card style={{ paddingVertical: 8 }}>
+          <ListRow
+            title="Mon quotidien" subtitle="Bilan du matin, repas, météo du corps, soirée" left={<Disc icon="lock" />}
+            right={<Txt v="label" c="gold">Premium</Txt>} onPress={openPremium}
+          />
+        </Card>
+      ) : <Card>
         <Txt v="heading">Mon quotidien</Txt>
         <ListRow title="Mon matin" subtitle="Où tu en es et l’objectif du jour" left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
         <ListRow
@@ -116,7 +126,7 @@ export default function Home() {
         {trained ? null : <ListRow title="Jour de repos" subtitle="Marcher, s’étirer ou dormir compte aussi" left={<Disc icon="walk" />} onPress={() => router.push('/rest-day')} />}
         <ListRow title="Ma soirée" subtitle="Sept minutes pour bien récupérer" left={<Disc icon="moon" />} onPress={() => router.push('/evening')} />
         {HEALTH_SOURCE ? <ListRow title="Ma montre" subtitle="Sommeil, pas et cœur, sans rien noter" left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
-      </Card>
+      </Card>}
 
       <QuestList title="Défis du jour" note={MODE_NOTE[plan.mode]} quests={p.quests.filter((q) => q.period === 'day')} />
 
@@ -135,10 +145,17 @@ export default function Home() {
           />
         ))}
         {routines.length ? null : <Txt c="muted">Compose ta propre séance et relance-la quand tu veux.</Txt>}
-        <Button
-          kind="plain" label="Créer un programme" icon="plus"
-          onPress={() => router.push({ pathname: '/routine/[id]', params: { id: newId() } })}
-        />
+        {routinesFull(routines.length, locked) ? (
+          <>
+            <Txt v="small" c="muted">Tu as tes {FREE_ROUTINES} programmes gratuits. Supprimes-en un pour le remplacer, ou passe à l’illimité.</Txt>
+            <Button kind="plain" label="Programmes illimités avec Premium" icon="star" onPress={openPremium} />
+          </>
+        ) : (
+          <Button
+            kind="plain" label="Créer un programme" icon="plus"
+            onPress={() => router.push({ pathname: '/routine/[id]', params: { id: newId() } })}
+          />
+        )}
       </Card>
 
       <Card>

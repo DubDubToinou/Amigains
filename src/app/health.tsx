@@ -8,10 +8,13 @@ import { Curve, Figure, Info } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Button, Card, Empty, Page, Row, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 
 const hours = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
 
-export default function Health() {
+export default dailyScreen(Health);
+
+function Health() {
   const linked = useStore((s) => s.healthLinked);
   const health = useStore((s) => s.health);
   const today = dayKey(useNow(60000));

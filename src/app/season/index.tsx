@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { exerciseName, getExercise } from '@/data/catalog';
 import { dayLabel, dayKey, kg, plural } from '@/lib/format';
+import { seasonLocked, usePremium } from '@/lib/premium';
 import { BLOCKS, blockAt, prescription, SEASON_WEEKS, seasonEnd, seasonRecap, seasonWeek, seasonWorkouts } from '@/lib/season';
 import type { Season } from '@/lib/types';
 import { bestOf } from '@/lib/workout';
@@ -14,6 +15,7 @@ import { confirm } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Chip, Empty, GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { PremiumCard } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 /** Exercices sur lesquels une saison a du sens : plusieurs articulations, charge mesurable. */
@@ -24,10 +26,13 @@ export default function SeasonScreen() {
   const now = useNow(60000);
   const seasons = useStore((s) => s.seasons);
   const current = seasons.find((s) => !s.endedAt);
+  const { locked } = usePremium();
   const past = seasons.filter((s) => s.endedAt);
   return (
     <Page>
-      {current ? <Current s={current} index={seasons.indexOf(current) + 1} now={now} /> : <NewSeason first={!seasons.length} />}
+      {current ? <Current s={current} index={seasons.indexOf(current) + 1} now={now} /> : seasonLocked(seasons.length, locked) ? (
+        <PremiumCard title="Prêt pour la suite ?" text="Ta première saison était offerte. Avec Premium, tu enchaînes les suivantes, en repartant de ta force d’aujourd’hui." />
+      ) : <NewSeason first={!seasons.length} />}
       {past.length ? (
         <Card>
           <Txt v="heading">Tes saisons passées</Txt>

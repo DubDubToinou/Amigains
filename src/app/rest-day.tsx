@@ -10,6 +10,7 @@ import { Coins } from '@/ui/game';
 import { useNow } from '@/ui/hooks';
 import { Icon, type IconName } from '@/ui/icons';
 import { GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] = [
@@ -18,7 +19,9 @@ const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] 
   { value: 'sommeil', icon: 'moon', title: 'J’ai bien dormi', text: 'Sept heures ou plus la nuit dernière' },
 ];
 
-export default function RestDayScreen() {
+export default dailyScreen(RestDayScreen);
+
+function RestDayScreen() {
   const c = useColors();
   const today = dayKey(useNow(60000));
   const workouts = useStore((s) => s.workouts);

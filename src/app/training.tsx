@@ -5,6 +5,7 @@ import { PROGRAMS } from '@/data/programs';
 import { plural } from '@/lib/format';
 import { AUTO, timeLabel, usualTime, WEEK } from '@/lib/schedule';
 import type { Routine, SessionPick, TrainingDay } from '@/lib/types';
+import { usePremium } from '@/lib/premium';
 import { getState, saveSchedule, useStore } from '@/store/store';
 import { Info } from '@/ui/blocks';
 import { Button, Card, Chip, Page, Row, Txt } from '@/ui/kit';
@@ -18,6 +19,7 @@ const options = (routines: Routine[]): { pick: SessionPick; label: string }[] =>
 ];
 
 export default function TrainingScreen() {
+  const { locked } = usePremium();
   const routines = useStore((s) => s.routines);
   const [days, setDays] = useState<TrainingDay[]>(() => getState().schedule);
   const [open, setOpen] = useState<number | null>(null);
@@ -34,7 +36,7 @@ export default function TrainingScreen() {
   return (
     <Page>
       <Txt v="title">Tes jours d’entraînement</Txt>
-      <Txt c="muted">Choisis tes jours, puis la séance et l’heure de chacun. Tu pourras changer l’heure le matin même.</Txt>
+      <Txt c="muted">Choisis tes jours, puis la séance et l’heure de chacun.{locked ? '' : ' Tu pourras changer l’heure le matin même.'}</Txt>
       <Card>
         <Row style={{ flexWrap: 'wrap' }}>
           {WEEK.map((name, i) => <Chip key={name} label={name} on={days.some((d) => d.weekday === i)} onPress={() => toggle(i)} />)}

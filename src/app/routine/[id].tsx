@@ -3,12 +3,14 @@ import { useEffect } from 'react';
 
 import { exerciseName, getExercise } from '@/data/catalog';
 import { clock, num } from '@/lib/format';
+import { routinesFull, usePremium } from '@/lib/premium';
 import type { Routine } from '@/lib/types';
 import { setDraft, useDraft } from '@/store/draft';
 import { deleteRoutine, getState, saveRoutine, useStore } from '@/store/store';
 import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm } from '@/ui/dialogs';
 import { Button, Card, Field, IconButton, Page, Row, Txt } from '@/ui/kit';
+import { openPremium } from '@/ui/premium';
 
 type Item = Routine['exercises'][number];
 
@@ -29,6 +31,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 export default function RoutineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const exists = useStore((s) => s.routines.some((r) => r.id === id));
+  const { locked } = usePremium();
   const draft = useDraft();
 
   useEffect(() => {
@@ -77,6 +80,7 @@ export default function RoutineScreen() {
       <Button
         label="Enregistrer" disabled={!draft.exercises.length}
         onPress={() => {
+          if (!exists && routinesFull(getState().routines.length, locked)) return openPremium();
           saveRoutine({ ...draft, name: draft.name.trim() || 'Mon programme' });
           router.back();
         }}

@@ -20,9 +20,10 @@ const nextDays = (now: number, n: number) => Array.from({ length: n }, (_, i) =>
 
 /**
  * Bilans des matins à venir, chacun calculé pour son jour comme si aucune séance n'était ajoutée d'ici là.
+ * `locked` : sans Premium, le message arrive toujours mais n'annonce ni n'ouvre un écran réservé.
  * Une séance terminée les reprogramme. Le texte s'affiche écran verrouillé : jamais de donnée de santé.
  */
-export function morningReminders(d: MorningData, now: number): Planned[] {
+export function morningReminders(d: MorningData, now: number, locked = false): Planned[] {
   const { morning } = d.settings;
   if (!morning) return [];
   return nextDays(now, MORNINGS).flatMap((day) => {
@@ -31,10 +32,10 @@ export function morningReminders(d: MorningData, now: number): Planned[] {
     const m = morningFor(d, time);
     if (m.kind === 'pause' || m.kind === 'fait') return [];
     return [{
-      id: `matin:${day}`, at: time, url: '/morning',
+      id: `matin:${day}`, at: time, url: locked ? '/' : '/morning',
       title: m.time ? `Aujourd’hui : ${m.goal} à ${timeLabel(m.time)}` : `Objectif du jour : ${m.goal}`,
       // La question d'abord : c'est elle qui invite à ouvrir le bilan.
-      body: [...(d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.time ? 'Touche pour changer l’heure.' : m.advice].join(' '),
+      body: [...(locked || d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.time && !locked ? 'Touche pour changer l’heure.' : m.advice].join(' '),
     }];
   });
 }
@@ -42,7 +43,7 @@ export function morningReminders(d: MorningData, now: number): Planned[] {
 const HOUR = 3_600_000;
 
 /** Une heure avant chaque séance prévue. Sans jours choisis, deux jours après la dernière séance, à 18 h. */
-export function trainingReminders(d: MorningData, now: number): Planned[] {
+export function trainingReminders(d: MorningData, now: number, locked = false): Planned[] {
   if (!d.settings.reminders) return [];
   const planned = nextDays(now, MORNINGS).flatMap((day): Planned[] => {
     const p = plannedOn(d, day);
@@ -50,7 +51,7 @@ export function trainingReminders(d: MorningData, now: number): Planned[] {
     const m = morningFor(d, timeAt(day, p.time));
     // Séance déjà faite, pause, ou forme trop basse sans décision de la personne : pas de rappel.
     if (!m.time) return [];
-    return [{ id: `rappel:${day}`, at: timeAt(day, p.time) - HOUR, url: '/morning', title: `${m.goal} dans une heure`, body: `C’est prévu à ${timeLabel(p.time)}. Prépare ton sac et ta gourde.` }];
+    return [{ id: `rappel:${day}`, at: timeAt(day, p.time) - HOUR, url: locked ? '/' : '/morning', title: `${m.goal} dans une heure`, body: `C’est prévu à ${timeLabel(p.time)}. Prépare ton sac et ta gourde.` }];
   });
   if (planned.length || d.schedule.length) return planned;
   const day = addDays(dayKey(d.workouts[0]?.startedAt ?? now), 2);

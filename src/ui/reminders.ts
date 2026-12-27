@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import type { MorningData } from '@/lib/morning';
 import { askPermission, syncTopic } from '@/lib/notify';
 import { eveningReminders, inviteReminder, morningReminders, trainingReminders, weeklyReminder } from '@/lib/reminders';
+import { usePremium } from '@/lib/premium';
 import { supplementReminders } from '@/lib/supplements';
 import { updateSettings, useStore } from '@/store/store';
 import { useLife } from '@/ui/hooks';
@@ -35,6 +36,7 @@ export function useReminders() {
   const invitedAt = useStore((s) => s.invitedAt);
   const signedIn = !!useAuth().session;
   const data = useMorningData();
+  const { locked } = usePremium();
   const [visit, setVisit] = useState(0);
   const { onboarded, notificationsAsked } = data.settings;
   // Les notifications sont actives au départ, mais le téléphone exige un accord : demandé une fois, après l'accueil.
@@ -50,17 +52,17 @@ export function useReminders() {
   useEffect(() => {
     if (!ready) return;
     const now = Date.now();
-    syncTopic('matin', morningReminders(data, now));
-    syncTopic('rappel', trainingReminders(data, now));
+    syncTopic('matin', morningReminders(data, now, locked));
+    syncTopic('rappel', trainingReminders(data, now, locked));
     syncTopic('semaine', weeklyReminder(data, now));
-  }, [ready, data, visit]);
+  }, [ready, data, visit, locked]);
   useEffect(() => {
-    if (ready) syncTopic('soiree', eveningReminders(data, evenings, Date.now()));
-  }, [ready, data, evenings, visit]);
+    if (ready) syncTopic('soiree', locked ? [] : eveningReminders(data, evenings, Date.now()));
+  }, [ready, data, evenings, visit, locked]);
   useEffect(() => {
     if (ready) syncTopic('amis', signedIn ? inviteReminder(data, invitedAt, Date.now()) : []);
   }, [ready, data, invitedAt, signedIn, visit]);
   useEffect(() => {
-    if (ready) syncTopic('complement', supplementReminders(supplements, intakes, data.workouts, Date.now()));
-  }, [ready, supplements, intakes, data.workouts, visit]);
+    if (ready) syncTopic('complement', locked ? [] : supplementReminders(supplements, intakes, data.workouts, Date.now()));
+  }, [ready, supplements, intakes, data.workouts, visit, locked]);
 }

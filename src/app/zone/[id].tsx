@@ -3,17 +3,21 @@ import { View } from 'react-native';
 
 import { exerciseName, ZONES, type Zone } from '@/data/catalog';
 import { dateLabel, plural, volumeLabel } from '@/lib/format';
-import { byMuscle, byZone, PERIODS, split, topExercises, weeklySets, type Period } from '@/lib/stats';
+import { byMuscle, byZone, split, topExercises, weeklySets, type Period } from '@/lib/stats';
+import { allowedPeriod, usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';
 import { Bars } from '@/ui/charts';
 import { bestLabel } from '@/ui/labels';
 import { useNow } from '@/ui/hooks';
-import { Card, Empty, ListRow, Meter, Page, Row, Segmented, Txt } from '@/ui/kit';
+import { Card, Empty, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
+import { PeriodPicker } from '@/ui/premium';
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export default function ZoneScreen() {
-  const { id, period = 'month' } = useLocalSearchParams<{ id: Zone; period?: Period }>();
+  const { id, period: asked = 'month' } = useLocalSearchParams<{ id: Zone; period?: Period }>();
+  const { locked } = usePremium();
+  const period = allowedPeriod(asked, locked);
   const now = useNow(60000);
   const workouts = useStore((s) => s.workouts);
   if (!(id in ZONES)) return <Page><Empty title="Zone inconnue" text="Reviens à l’onglet Stats pour en choisir une." /></Page>;
@@ -27,7 +31,7 @@ export default function ZoneScreen() {
   return (
     <Page>
       <Stack.Screen options={{ title: ZONES[id] }} />
-      <Segmented<Period> options={PERIODS} value={period} onChange={(v) => router.setParams({ period: v })} />
+      <PeriodPicker value={period} onChange={(v) => router.setParams({ period: v })} />
       {stat ? (
         <>
           <Card>

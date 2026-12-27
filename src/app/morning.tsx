@@ -14,6 +14,7 @@ import { Disc, Info } from '@/ui/blocks';
 import { QuestList } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, ListRow, Page, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 import { useMorningData } from '@/ui/reminders';
 import { TimePicker } from '@/ui/time';
 
@@ -24,7 +25,9 @@ function run(a: MorningAction) {
   if (routine) begin(() => startRoutine(routine));
 }
 
-export default function MorningScreen() {
+export default dailyScreen(MorningScreen);
+
+function MorningScreen() {
   const now = useNow(60000);
   const m = morningFor(useMorningData(), now);
   const p = useProgress();
