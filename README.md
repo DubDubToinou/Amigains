@@ -36,7 +36,13 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
    | LinkedIn | LinkedIn (OIDC) | linkedin.com/developers |
    | Apple | Apple (ajouter aussi l'identifiant `com.dubdubtoinou.amigains`) | developer.apple.com |
 
+   Un réseau laissé inactif n'a pas de bouton dans l'application : Google seul suffit pour commencer.
+   Supabase n'annonce pas l'état de X : une fois X activé, ajoute `EXPO_PUBLIC_X_SIGN_IN=1` pour afficher son bouton.
+
 6. Pour la connexion par e-mail, ajoute `{{ .Token }}` au modèle **Magic Link** afin que le message contienne le code.
+   Le service d'envoi fourni par Supabase [n'écrit qu'aux membres du projet](https://supabase.com/docs/guides/auth/auth-smtp),
+   deux fois par heure. Avant d'ouvrir l'application à d'autres, branche ton propre serveur d'envoi (SMTP) ou désactive
+   **Email** dans **Providers** : la connexion par e-mail disparaît alors de l'écran.
 
 **Instagram** n'est pas proposé pour se connecter : Meta a
 [fermé en décembre 2024](https://developers.facebook.com/blog/post/2024/09/04/update-on-instagram-basic-display-api)
@@ -255,6 +261,17 @@ psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql \
   -f supabase/tests/recompenses_invitations.sql
 ```
+
+## Publier sur Google Play
+
+1. `npx eas-cli@latest build --platform android --profile production` prépare le fichier `.aab`. Expo crée et garde la clé de
+   signature : ne la perds pas, les mises à jour en dépendent.
+2. Dans la Play Console, crée l'application, puis un **test fermé**, et dépose le fichier `.aab`.
+3. Un compte personnel récent doit garder [12 testeurs inscrits pendant 14 jours de
+   suite](https://support.google.com/googleplay/android-developer/answer/14151465) avant de demander la mise en ligne.
+4. Ensuite, `npx eas-cli@latest submit --platform android` envoie les nouvelles versions en brouillon dans ce test fermé.
+
+Pour un essai direct sur un téléphone, sans magasin : `npx eas-cli@latest build --platform android --profile preview` (fichier `.apk`).
 
 ## Avant une publication sur les magasins
 

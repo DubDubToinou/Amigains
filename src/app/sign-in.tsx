@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { tr } from '@/i18n';
 import { sendEmailCode, signInWith, verifyEmailCode, type Provider } from '@/lib/auth';
 import { errorText } from '@/lib/community';
-import { supabase } from '@/lib/supabase';
+import { enabledNetworks, supabase } from '@/lib/supabase';
 import { Toggle } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
 import { Button, Card, Empty, Field, Page, Txt } from '@/ui/kit';
@@ -28,6 +28,11 @@ export default function SignIn() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  const [networks, setNetworks] = useState<Record<string, boolean> | null>(null);
+  useEffect(() => { void enabledNetworks().then(setNetworks); }, []);
+  // Un réseau pas encore activé dans Supabase mènerait à une erreur : son bouton disparaît.
+  const providers = PROVIDERS.filter((p) => !networks || networks[p.id]);
+  const byEmail = networks?.email !== false;
   const [oldEnough, setOldEnough] = useState(false);
 
   if (!supabase)
@@ -65,7 +70,7 @@ export default function SignIn() {
         <PrivacyLink />
       </Card>
       <View style={{ gap: 10 }}>
-        {PROVIDERS.map((p) => (
+        {providers.map((p) => (
           <Pressable
             key={p.id} accessibilityRole="button" disabled={!!busy || !oldEnough} onPress={() => run(p.id, () => signInWith(p.id))}
             style={({ pressed }) => ({
@@ -76,12 +81,16 @@ export default function SignIn() {
           </Pressable>
         ))}
       </View>
-      <Txt v="heading">{tr('Ou par e-mail')}</Txt>
-      <Field
-        label={tr('Adresse e-mail')} value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
-        autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"
-      />
-      {sent ? (
+      {byEmail ? (
+        <>
+          <Txt v="heading">{providers.length ? tr('Ou par e-mail') : tr('Par e-mail')}</Txt>
+          <Field
+            label={tr('Adresse e-mail')} value={email} onChangeText={setEmail} editable={!sent} autoCapitalize="none"
+            autoComplete="email" keyboardType="email-address" placeholder="nom@exemple.fr"
+          />
+        </>
+      ) : null}
+      {!byEmail ? null : sent ? (
         <>
           <Field
             label={tr('Code reçu par e-mail')} value={code} onChangeText={setCode} keyboardType="number-pad"

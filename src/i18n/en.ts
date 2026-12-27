@@ -1500,6 +1500,7 @@ export const EN: Record<string, string> = {
   'Connexion…': 'Signing in…',
   'Continuer avec {0}': 'Continue with {0}',
   'Ou par e-mail': 'Or by email',
+  'Par e-mail': 'By email',
   'Adresse e-mail': 'Email address',
   'Code reçu par e-mail': 'Code received by email',
   'Valider le code': 'Confirm the code',

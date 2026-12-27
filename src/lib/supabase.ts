@@ -19,6 +19,19 @@ export const supabase: SupabaseClient | null =
       })
     : null;
 
+/** Réseaux activés dans Supabase. `null` si la réponse n'arrive pas. */
+export async function enabledNetworks(): Promise<Record<string, boolean> | null> {
+  if (!url || !key) return null;
+  try {
+    const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key } });
+    const external = r.ok ? ((await r.json()) as { external?: Record<string, boolean> }).external : null;
+    // Supabase n'annonce pas X : « twitter » est l'ancienne connexion, que l'app n'utilise pas.
+    return external ? { ...external, x: process.env.EXPO_PUBLIC_X_SIGN_IN === '1' } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function db(): SupabaseClient {
   if (!supabase) throw new Error('Supabase non configuré');
   return supabase;
