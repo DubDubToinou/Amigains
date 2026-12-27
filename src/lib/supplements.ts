@@ -1,4 +1,5 @@
 import { addDays, dayKey, dayTime } from './format';
+import type { Planned } from './reminders';
 import type { Intake, Supplement, Workout } from './types';
 
 export const isTaken = (intakes: Intake[], id: string, date: string) =>
@@ -10,16 +11,14 @@ export const dueSupplements = (list: Supplement[], intakes: Intake[], date: stri
 /** Prévient une semaine avant la fin du pot. */
 export const LOW_STOCK = 7;
 
-export type Reminder = { id: string; at: number; title: string; body: string };
-
 /** iOS garde 64 notifications au plus : on répartit les jours à venir entre les compléments. */
-const SLOTS = 48;
+const SLOTS = 40;
 
 /**
  * Rappels à programmer à partir de maintenant. Une prise cochée supprime le rappel du jour, et
  * « après la séance » suit l'heure réelle de fin de la séance du jour.
  */
-export function supplementReminders(list: Supplement[], intakes: Intake[], workouts: Workout[], now: number): Reminder[] {
+export function supplementReminders(list: Supplement[], intakes: Intake[], workouts: Workout[], now: number): Planned[] {
   if (!list.length) return [];
   const today = dayKey(now);
   const days = Math.min(14, Math.floor(SLOTS / list.length));
@@ -33,6 +32,6 @@ export function supplementReminders(list: Supplement[], intakes: Intake[], worko
       : Array.from({ length: days }, (_, i) => new Date(dayTime(addDays(today, i))).setHours(when.hour, when.minute, 0, 0));
     return times
       .filter((at) => at > now && !isTaken(intakes, s.id, dayKey(at)))
-      .map((at) => ({ id: `complement:${s.id}:${dayKey(at)}`, at, title, body }));
+      .map((at) => ({ id: `complement:${s.id}:${dayKey(at)}`, at, title, body, url: '/supplements' }));
   });
 }

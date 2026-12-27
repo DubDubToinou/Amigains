@@ -63,6 +63,23 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 L'XP du classement est calculée sur le téléphone puis envoyée, avec un plafond de 500 par séance côté serveur. Si les
 jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveur.
 
+## Notifications
+
+Elles sont programmées par le téléphone, sans serveur, et actives au départ (bilan à 8 h) une fois l'accord du téléphone
+donné. `src/lib/reminders.ts` décide quoi envoyer et quand, `src/lib/notify.ts` les programme, un sujet à la fois (matin,
+séance, soirée, semaine, compléments).
+
+- Le **bilan du matin** (`src/lib/morning.ts`) demande la météo du corps, dit où en est la semaine, une habitude et
+  l'objectif du jour, en musculation, fitness ou bien-être selon l'objectif choisi. Le type de journée vient des défis du
+  jour (`src/lib/daily.ts`).
+- Les **jours d'entraînement** (`src/lib/schedule.ts`) donnent à chaque jour une séance et une heure, modifiables le matin
+  même. Un rappel part une heure avant. Un jour hors de ces habitudes est un jour de repos, pour les défis aussi.
+- Sept matins sont calculés d'avance, puis recalculés à chaque séance et à chaque ouverture. Sans ouverture, ils s'arrêtent.
+- Un texte de notification se lit écran verrouillé : ni poids, ni sommeil, ni météo du corps.
+- iOS garde 64 notifications au plus : vérifier le total avant d'ajouter un sujet.
+
+Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
+
 ## Inviter des amis
 
 Chaque compte a un code personnel (Communauté > Inviter), à partager par n'importe quelle messagerie. La personne qui

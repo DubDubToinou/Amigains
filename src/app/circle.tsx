@@ -27,7 +27,7 @@ function CircleView({ me }: { me: string }) {
   const c = useColors();
   const now = useNow(60000);
   const objective = useStore((s) => s.settings.objective);
-  const [theme, setTheme] = useState<Objective>(objective);
+  const [theme, setTheme] = useState<Objective>(objective === 'bienetre' ? 'forme' : objective);
   const [answer, setAnswer] = useState('');
   const [win, setWin] = useState('');
   const { data, error, reload } = useLoad(() => fetchCircle(me), me);
@@ -40,7 +40,7 @@ function CircleView({ me }: { me: string }) {
       <>
         <Txt v="title">Les cercles</Txt>
         <Txt c="muted">Dix personnes au plus, avec le même objectif que toi, et une question par semaine. Quand l’une réussit, tout le cercle le voit.</Txt>
-        <ObjectivePicker value={theme} onChange={setTheme} />
+        <ObjectivePicker value={theme} onChange={setTheme} without="bienetre" />
         <Info icon="shield" title="Tu ne connais pas ces personnes" text="Elles verront ton nom public et ce que tu écris ici, rien d’autre. Ne donne ni adresse ni numéro. Tu peux signaler, bloquer ou partir à tout moment." />
         <Button label="Rejoindre un cercle" onPress={async () => { if (await attempt(() => joinCircle(theme))) await reload(); }} />
       </>

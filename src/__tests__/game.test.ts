@@ -5,7 +5,7 @@ import type { Settings } from '@/lib/types';
 import { ex, three, workout } from './helpers';
 
 const settings: Settings = {
-  onboarded: true, objective: 'muscle', weeklyTarget: 2, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or',
+  onboarded: true, objective: 'muscle', weeklyTarget: 2, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, barKg: 20, plates: 'or',
 };
 const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décembre 2026
 const now = day(26).getTime();

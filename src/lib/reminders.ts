@@ -1,0 +1,81 @@
+import { addDays, dayKey, dayTime, plural } from './format';
+import { computeProgress } from './game';
+import { morningFor, type MorningData } from './morning';
+import { isPaused } from './pause';
+import { plannedOn, timeAt, timeLabel } from './schedule';
+import type { Evening } from './types';
+import { weekStart } from './workout';
+
+export type Planned = { id: string; at: number; title: string; body: string; /** Écran ouvert au toucher. */ url?: string };
+
+/**
+ * iOS garde 64 notifications au plus, compléments compris (40). Sans ouvrir l'app, les messages
+ * s'arrêtent d'eux-mêmes au bout de quelques jours : mieux vaut se taire que lasser.
+ */
+const [MORNINGS, EVENINGS] = [7, 5];
+
+const at = (day: string, hour: number, minute = 0) => new Date(dayTime(day)).setHours(hour, minute, 0, 0);
+const nextDays = (now: number, n: number) => Array.from({ length: n }, (_, i) => addDays(dayKey(now), i));
+
+/**
+ * Bilans des matins à venir, chacun calculé pour son jour comme si aucune séance n'était ajoutée d'ici là.
+ * Une séance terminée les reprogramme. Le texte s'affiche écran verrouillé : jamais de donnée de santé.
+ */
+export function morningReminders(d: MorningData, now: number): Planned[] {
+  const { morning } = d.settings;
+  if (!morning) return [];
+  return nextDays(now, MORNINGS).flatMap((day) => {
+    const time = at(day, morning.hour, morning.minute);
+    if (time <= now) return [];
+    const m = morningFor(d, time);
+    if (m.kind === 'pause' || m.kind === 'fait') return [];
+    return [{
+      id: `matin:${day}`, at: time, url: '/morning',
+      title: m.time ? `Aujourd’hui : ${m.goal} à ${timeLabel(m.time)}` : `Objectif du jour : ${m.goal}`,
+      // La question d'abord : c'est elle qui invite à ouvrir le bilan.
+      body: [...(d.checks.some((c) => c.date === day) ? [] : ['Quelle est ta météo du jour ?']), m.state, ...m.habits.slice(0, 1), m.time ? 'Touche pour changer l’heure.' : m.advice].join(' '),
+    }];
+  });
+}
+
+const HOUR = 3_600_000;
+
+/** Une heure avant chaque séance prévue. Sans jours choisis, deux jours après la dernière séance, à 18 h. */
+export function trainingReminders(d: MorningData, now: number): Planned[] {
+  if (!d.settings.reminders) return [];
+  const planned = nextDays(now, MORNINGS).flatMap((day): Planned[] => {
+    const p = plannedOn(d, day);
+    if (!p || timeAt(day, p.time) - HOUR <= now) return [];
+    const m = morningFor(d, timeAt(day, p.time));
+    // Séance déjà faite, pause, ou forme trop basse sans décision de la personne : pas de rappel.
+    if (!m.time) return [];
+    return [{ id: `rappel:${day}`, at: timeAt(day, p.time) - HOUR, url: '/morning', title: `${m.goal} dans une heure`, body: `C’est prévu à ${timeLabel(p.time)}. Prépare ton sac et ta gourde.` }];
+  });
+  if (planned.length || d.schedule.length) return planned;
+  const day = addDays(dayKey(d.workouts[0]?.startedAt ?? now), 2);
+  const time = at(day, 18);
+  if (time <= now || isPaused(d.pauses, dayKey(now)) || isPaused(d.pauses, day)) return [];
+  return [{ id: 'rappel', at: time, url: '/', title: 'Ta séance t’attend', body: 'Une séance de plus et ta barre de la semaine se charge.' }];
+}
+
+export function eveningReminders(d: MorningData, evenings: Evening[], now: number): Planned[] {
+  if (!d.settings.eveningReminder) return [];
+  return nextDays(now, EVENINGS)
+    .filter((day) => at(day, 21, 30) > now && !evenings.some((e) => e.date === day))
+    .map((day) => ({
+      id: `soiree:${day}`, at: at(day, 21, 30), url: '/evening', title: 'Ta soirée', body: 'Sept minutes pour souffler avant de dormir.',
+    }));
+}
+
+/** Dimanche à 19 h. */
+export function weeklyReminder(d: MorningData, now: number): Planned[] {
+  if (!d.settings.weeklyReview) return [];
+  const sunday = addDays(dayKey(weekStart(now)), 6);
+  const day = at(sunday, 19) > now ? sunday : addDays(sunday, 7);
+  if (isPaused(d.pauses, day)) return [];
+  const { week, streak } = computeProgress(d.workouts, d.settings, at(day, 19), d);
+  const body = !week.done ? 'Une semaine calme. Demain, on repart à zéro.'
+    : week.done >= week.target ? `Objectif atteint : ${plural(week.done, 'séance')}. Streak de ${plural(streak, 'semaine')}.`
+      : `${plural(week.done, 'séance')} sur ${week.target}. Chacune compte, la prochaine semaine commence demain.`;
+  return [{ id: `semaine:${day}`, at: at(day, 19), url: '/stats', title: 'Ta semaine', body }];
+}
