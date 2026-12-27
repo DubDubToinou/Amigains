@@ -1,5 +1,5 @@
 import { PLATES, PREMIUM_PLATES, SHOP } from '@/lib/economy';
-import { allowedPeriod, buttonLabel, membershipOf, offersOf, seasonLocked, termsOf, trialOf, type StorePackage } from '@/lib/premium';
+import { allowedPeriod, buttonLabel, membershipOf, offersOf, openQuests, routinesFull, seasonLocked, termsOf, trialOf, type StorePackage } from '@/lib/premium';
 
 const pack = (packageType: string, priceString: string, days = 0): StorePackage => ({
   identifier: packageType, packageType,
@@ -27,6 +27,18 @@ test('périodes longues et saisons suivantes réservées, le reste ouvert', () =
   expect(seasonLocked(0, true)).toBe(false);
   expect(seasonLocked(1, true)).toBe(true);
   expect(seasonLocked(5, false)).toBe(false);
+});
+
+test('trois programmes gratuits, puis création réservée', () => {
+  expect([0, 2, 3, 5].map((n) => routinesFull(n, true))).toEqual([false, false, true, true]);
+  expect(routinesFull(50, false)).toBe(false);
+});
+
+test('sans Premium, aucun défi ne passe par « Mon quotidien »', () => {
+  const quests = (['etirement', 'meteo', 'soiree', 'repos', 'marche'] as const).map((kind) => ({ kind, target: 1, coins: 5 }));
+  const plan = { date: '2026-12-27', mode: 'seance' as const, quests };
+  expect(openQuests(plan, true).quests.map((q) => q.kind)).toEqual(['etirement']);
+  expect(openQuests(plan, false)).toBe(plan);
 });
 
 test('offres : annuel d’abord, prix du magasin, essai seulement s’il est encore possible', () => {

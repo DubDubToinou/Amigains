@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import { plural } from './format';
 import type { Period } from './stats';
+import type { DayPlan, QuestKind } from './types';
 
 /** Nom du droit d'accès créé dans RevenueCat. */
 export const ENTITLEMENT = 'premium';
@@ -66,6 +67,15 @@ export const allowedPeriod = (period: Period, locked: boolean): Period => (perio
 
 /** La première saison est offerte, et une saison commencée se termine toujours. */
 export const seasonLocked = (seasons: number, locked: boolean) => locked && seasons > 0;
+
+export const FREE_ROUTINES = 3;
+/** Au-delà de trois, seule la création est réservée : les programmes existants restent utilisables. */
+export const routinesFull = (count: number, locked: boolean) => locked && count >= FREE_ROUTINES;
+
+/** Défis qui passent par « Mon quotidien » : sans Premium, ils seraient impossibles à finir. */
+const DAILY_LIFE: QuestKind[] = ['repos', 'marche', 'meteo', 'soiree'];
+export const openQuests = (plan: DayPlan, locked: boolean): DayPlan =>
+  (locked ? { ...plan, quests: plan.quests.filter((q) => !DAILY_LIFE.includes(q.kind)) } : plan);
 
 // ---------------------------------------------------------------- Offres
 

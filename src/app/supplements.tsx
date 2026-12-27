@@ -10,13 +10,16 @@ import { Disc, Info } from '@/ui/blocks';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hourText = (at: number) => `${new Date(at).getHours()} h ${pad(new Date(at).getMinutes())}`;
 const whenText = (s: Supplement) => (s.when.type === 'heure' ? `À ${s.when.hour} h ${pad(s.when.minute)}` : 'Juste après ta séance');
 
-export default function Supplements() {
+export default dailyScreen(Supplements);
+
+function Supplements() {
   const c = useColors();
   const today = dayKey(useNow(60000));
   const list = useStore((s) => s.supplements);

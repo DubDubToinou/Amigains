@@ -14,6 +14,7 @@ import { dayKey } from '@/lib/format';
 import { syncHealth } from '@/lib/health-sync';
 import { syncReminder, syncSupplements } from '@/lib/notify';
 import { isPaused } from '@/lib/pause';
+import { usePremium } from '@/lib/premium';
 import { startPurchases } from '@/lib/purchases';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
@@ -36,6 +37,7 @@ export default function RootLayout() {
   const supplements = useStore((s) => s.supplements);
   const intakes = useStore((s) => s.intakes);
   const healthLinked = useStore((s) => s.healthLinked);
+  const { locked } = usePremium();
   const shown = ready && (fonts || !!fontError);
 
   useEffect(() => {
@@ -59,17 +61,17 @@ export default function RootLayout() {
   }, [ready, reminders, workouts, pauses]);
 
   useEffect(() => {
-    if (ready) syncSupplements(supplements, intakes, workouts);
-  }, [ready, supplements, intakes, workouts]);
+    if (ready) syncSupplements(locked ? [] : supplements, intakes, workouts);
+  }, [ready, locked, supplements, intakes, workouts]);
 
   // À chaque retour dans l'app, on relit les mesures de la montre.
   useEffect(() => {
-    if (!ready || !healthLinked) return;
+    if (!ready || !healthLinked || locked) return;
     const read = () => void syncHealth().catch(() => {}); // Autorisation retirée ou app Santé absente : l'écran dédié l'explique.
     read();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') read(); });
     return () => sub.remove();
-  }, [ready, healthLinked]);
+  }, [ready, healthLinked, locked]);
 
   if (!shown) return null;
   const base = dark ? DarkTheme : DefaultTheme;
@@ -142,6 +144,7 @@ export default function RootLayout() {
           <Stack.Screen name="post-new" options={{ title: 'Publier', presentation: 'modal' }} />
           <Stack.Screen name="post/[id]" options={{ title: 'Publication' }} />
           <Stack.Screen name="user/[id]" options={{ title: 'Profil' }} />
+          <Stack.Screen name="invite" options={{ title: 'Inviter des amis' }} />
           <Stack.Screen name="people" options={{ title: 'Trouver des amis' }} />
           <Stack.Screen name="challenge-new" options={{ title: 'Nouveau défi', presentation: 'modal' }} />
           <Stack.Screen name="challenge/[id]" options={{ title: 'Défi' }} />

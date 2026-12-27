@@ -15,6 +15,8 @@ const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
 
 const PERKS: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'heart', title: 'Mon quotidien', text: 'Repas, compléments, météo du corps, repos, soirée et montre, au même endroit.' },
+  { icon: 'plus', title: 'Programmes illimités', text: 'Crée tous ceux que tu veux, au lieu de trois.' },
   { icon: 'bulb', title: 'Ce qui te réussit', text: 'Sommeil, horaires, repos : les liens avec ta force, dès 15 séances.' },
   { icon: 'stats', title: 'Tes stats sur un an et plus', text: 'Tes totaux, tes zones et tes exercices depuis le premier jour.' },
   { icon: 'flag', title: 'Des saisons sans limite', text: 'La première est offerte. Enchaîne les suivantes, 12 semaines à la fois.' },
@@ -139,7 +141,7 @@ function Offers() {
       ) : <Loading />}
       <Button kind="plain" label="Retrouver mon achat" busy={busy === 'restore'} disabled={!!busy} onPress={recover} />
       <Txt v="small" c="muted" style={{ textAlign: 'center' }}>
-        Le suivi des séances, les exercices, les amis, l’export et tout ton historique restent gratuits. Premium ne donne ni jetons, ni XP, ni avantage au classement.
+        Le suivi des séances, les exercices, les amis, l’export et tout ton historique restent gratuits. Premium ne donne ni XP, ni avantage au classement.
       </Txt>
       <Row style={{ justifyContent: 'center', gap: 24 }}>
         {[['Conditions', TERMS_URL], ['Confidentialité', PRIVACY_URL]].map(([label, url]) => (url ? (

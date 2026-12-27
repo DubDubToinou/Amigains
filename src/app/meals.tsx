@@ -10,12 +10,15 @@ import { Disc, Figure } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Button, Card, Field, GlossCard, IconButton, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 type Draft = { name: string; protein: number; kcal: number | null; portion: number };
 type Params = { name?: string; protein?: string; kcal?: string; portion?: string };
 
-export default function Meals() {
+export default dailyScreen(Meals);
+
+function Meals() {
   const c = useColors();
   const now = useNow(60000);
   const today = dayKey(now);

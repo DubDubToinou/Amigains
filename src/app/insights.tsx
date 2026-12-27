@@ -8,7 +8,7 @@ import { usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';
 import { Info } from '@/ui/blocks';
 import { Button, Card, Empty, GlossCard, Meter, Page, Row, Txt } from '@/ui/kit';
-import { PremiumCard } from '@/ui/premium';
+import { openPremium, PremiumCard } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))} %`;
@@ -65,7 +65,7 @@ export default function Insights() {
           text={ready < MIN_SESSIONS
             ? 'Il me faut au moins 15 séances comparables pour chercher des liens. Réponds à la météo du corps avant tes séances : le sommeil et l’énergie comptent aussi.'
             : 'Tu t’entraînes toujours dans les mêmes conditions. Réponds à la météo du corps avant tes séances pour voir l’effet du sommeil.'}
-          action={<Button label="Répondre pour aujourd’hui" onPress={() => router.push('/check')} />}
+          action={locked ? <Button label="Découvrir Premium" onPress={openPremium} /> : <Button label="Répondre pour aujourd’hui" onPress={() => router.push('/check')} />}
         />
       )}
       <Info icon="shield" title="À prendre avec du recul" text="Ce sont des liens dans tes données, pas des preuves. Tout est calculé sur ton téléphone." />

@@ -8,6 +8,7 @@ import { deleteSupplement, getState, saveSupplement } from '@/store/store';
 import { Choice } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { Button, Card, Field, Page, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 
 /** Lit « 8:05 », « 8h05 » ou « 8 ». */
 function parseTime(text: string) {
@@ -16,7 +17,9 @@ function parseTime(text: string) {
   return m && hour < 24 && minute < 60 ? { hour, minute } : null;
 }
 
-export default function SupplementEdit() {
+export default dailyScreen(SupplementEdit);
+
+function SupplementEdit() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [old] = useState(() => getState().supplements.find((s) => s.id === id));
   const [name, setName] = useState(old?.name ?? '');

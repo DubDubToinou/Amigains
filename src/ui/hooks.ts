@@ -5,6 +5,7 @@ import { errorText } from '@/lib/community';
 import { currentPlan, withPlan } from '@/lib/daily';
 import { dayKey, dayTime } from '@/lib/format';
 import { computeProgress, type Life } from '@/lib/game';
+import { openQuests, usePremium } from '@/lib/premium';
 import type { DayPlan } from '@/lib/types';
 import { useStore } from '@/store/store';
 
@@ -29,9 +30,10 @@ export function useDayPlan(): DayPlan {
   const rests = useStore((s) => s.rests);
   const evenings = useStore((s) => s.evenings);
   const plans = useStore((s) => s.plans);
+  const { locked } = usePremium();
   return useMemo(
-    () => currentPlan({ workouts, settings, goals, weights, checks, pauses, rests, evenings, plans }, today),
-    [workouts, settings, goals, weights, checks, pauses, rests, evenings, plans, today],
+    () => openQuests(currentPlan({ workouts, settings, goals, weights, checks, pauses, rests, evenings, plans }, today), locked),
+    [workouts, settings, goals, weights, checks, pauses, rests, evenings, plans, today, locked],
   );
 }
 

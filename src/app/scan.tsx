@@ -6,8 +6,11 @@ import { Linking, View } from 'react-native';
 import { fetchProduct } from '@/lib/food';
 import { notice } from '@/ui/dialogs';
 import { Button, Empty, Field, Loading, Page, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 
-export default function Scan() {
+export default dailyScreen(Scan);
+
+function Scan() {
   const [permission, ask] = useCameraPermissions();
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState('');

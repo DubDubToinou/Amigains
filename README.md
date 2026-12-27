@@ -20,8 +20,8 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 ## Activer les comptes et la communauté
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
-2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql` puis
-   `0002_ensemble.sql`. Le second crée aussi l'espace de stockage privé `photos`.
+2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
+   `0002_ensemble.sql` puis `0003_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -71,12 +71,17 @@ navigateur.
 
 | Réservé à Premium | Toujours gratuit |
 | --- | --- |
-| Résultats de « Ce qui te réussit » | Suivi des séances, exercices, programmes, objectifs |
+| Résultats de « Ce qui te réussit » | Suivi des séances, exercices, objectifs, programmes proposés |
+| Programmes personnels au-delà de 3 | 3 programmes personnels |
+| « Mon quotidien » : repas, compléments, météo du corps, repos, soirée, montre | Pause protégée, finesse |
 | Statistiques sur 1 an et depuis le début | Statistiques jusqu'à 3 mois, historique complet, export |
-| Saisons, à partir de la deuxième | Première saison, météo du corps, pause, repos |
-| Disques émeraude et aurore | Amis, défis, classement, photos, repas |
+| Saisons, à partir de la deuxième | Première saison |
+| Disques émeraude et aurore | Amis, défis, classement, photos |
 
-Premium ne donne ni jetons, ni XP, ni avantage au classement. Les règles sont dans `src/lib/premium.ts`.
+Premium ne donne ni XP, ni avantage au classement. Les jetons du jour de repos et des défis de récupération passent par « Mon
+quotidien » : ils sont donc réservés aussi, et ces défis ne sont pas proposés en gratuit. Si l'abonnement s'arrête, rien n'est
+effacé : les programmes en trop restent utilisables, les rappels de compléments et la lecture de la montre s'arrêtent.
+Les règles sont dans `src/lib/premium.ts`.
 
 Pour ouvrir la vente :
 
@@ -90,6 +95,12 @@ Pour ouvrir la vente :
 
 RevenueCat reçoit les achats et l'identifiant du compte Amigains, jamais l'e-mail ni les séances. La politique de
 confidentialité et les fiches des magasins doivent le mentionner.
+
+## Inviter des amis
+
+Chaque compte a un code personnel (Communauté > Inviter), à partager par n'importe quelle messagerie. La personne qui
+l'entre devient amie dans les deux sens. Un code changé ne marche plus. `amigains://invite?code=ABCDEFGH` ouvre l'écran
+avec le code rempli, pour une future page web d'invitation.
 
 ## Ce qui reste sur le téléphone
 
@@ -127,12 +138,15 @@ Les droits d'accès de la base se testent sur un Postgres vide :
 createdb sc_test
 psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
-  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql
+  -f supabase/migrations/0003_invitations.sql \
+  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql
 ```
 
 ## Avant une publication sur les magasins
 
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
+- `EXPO_PUBLIC_DOWNLOAD_URL` : adresse de téléchargement ajoutée au message d'invitation. Sans elle, il ne contient que
+  le code.
 - Politique de confidentialité et adresse de contact publiques. Elle doit couvrir les données de santé lues sur la
   montre ; Google demande en plus une déclaration pour Health Connect.
 - Open Food Facts demande que chaque application s'identifie (nom et adresse de contact) : à ajouter à l'appel de

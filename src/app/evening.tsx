@@ -11,12 +11,15 @@ import { Disc } from '@/ui/blocks';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Field, GlossCard, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
+import { dailyScreen } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 const [INHALE, EXHALE, BREATH_SEC, HOLD_SEC] = [4, 6, 180, 40];
 type Step = 'accueil' | 'souffle' | 'etirements' | 'note' | 'fin';
 
-export default function Evening() {
+export default dailyScreen(Evening);
+
+function Evening() {
   const now = useNow(60000);
   const c = useColors();
   const [step, setStep] = useState<Step>('accueil');

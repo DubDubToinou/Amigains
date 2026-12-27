@@ -39,7 +39,7 @@ export default function Settings() {
       {premium.onSale ? (
         <Card style={{ paddingVertical: 8 }}>
           <ListRow
-            title="Amigains Premium" subtitle={premium.access === 'premium' ? 'Actif. Merci !' : 'Analyses, saisons et disques exclusifs'}
+            title="Amigains Premium" subtitle={premium.access === 'premium' ? 'Actif. Merci !' : 'Mon quotidien, programmes illimités, analyses'}
             left={<Icon name="star" color={c.gold} />} onPress={openPremium}
           />
         </Card>
