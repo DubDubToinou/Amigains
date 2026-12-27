@@ -114,6 +114,11 @@ effacé : les programmes en trop restent utilisables, les rappels de complément
 de la montre s'arrêtent. En gratuit, la notification du matin arrive toujours, mais elle ouvre l'accueil.
 Les règles sont dans `src/lib/premium.ts`.
 
+**Une semaine de Premium** s'achète aussi 1 500 jetons, dans la boutique et sur la page Premium, une fois la vente ouverte. À
+trois séances par semaine, on gagne environ 440 jetons par semaine, hors badges : il faut trois à quatre semaines régulières. Le
+prix est dans `src/lib/economy.ts`. Rien n'est débité et rien ne se renouvelle. Les jetons sont comptés sur le téléphone : une
+personne qui modifie ses données ou son horloge peut tricher. Si cela devient fréquent, ce calcul devra passer sur le serveur.
+
 Pour ouvrir la vente :
 
 1. Dans App Store Connect et Google Play Console, signe les contrats de vente, puis crée un abonnement annuel à 29,99 €
@@ -146,6 +151,19 @@ séance, soirée, semaine, compléments, amis).
 - iOS garde 64 notifications au plus et le total possible est de 62 : vérifier le total avant d'ajouter un sujet.
 
 Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
+
+## Noter l'application
+
+La fenêtre de notation d'Apple ou de Google s'ouvre sur l'accueil à partir de la deuxième ouverture, puis une fois par mois,
+jamais pendant une séance (`src/lib/review.ts`). Revenir après moins de 30 minutes n'est pas une nouvelle ouverture.
+
+- Les magasins ne disent pas si une note a été donnée. Ils peuvent aussi ne rien afficher : Apple s'arrête à trois demandes
+  par an, Google applique son propre quota.
+- Une fenêtre maison avant la leur est interdite (règle 5.6.1 d'Apple, consignes de Google). Pour ne plus être sollicité, on
+  coupe **Réglages > Me proposer de noter l'app**.
+- La ligne **Noter Amigains** apparaît quand `ios.appStoreUrl` et `android.playStoreUrl` sont dans `app.json`. La toucher
+  arrête aussi les demandes.
+- Rien ne s'affiche sur TestFlight ni dans le navigateur.
 
 ## Inviter des amis
 
@@ -203,6 +221,7 @@ psql -d sc_test -f supabase/tests/stub_supabase.sql \
 - Comptes Apple Developer et Google Play, puis `npx eas-cli@latest build` et `submit`.
 - `EXPO_PUBLIC_DOWNLOAD_URL` : adresse de téléchargement ajoutée au message d'invitation. Sans elle, il ne contient que
   le code.
+- `ios.appStoreUrl` et `android.playStoreUrl` dans `app.json`, une fois les fiches créées, pour la ligne « Noter Amigains ».
 - Politique de confidentialité et adresse de contact publiques. Elle doit couvrir les données de santé lues sur la
   montre ; Google demande en plus une déclaration pour Health Connect.
 - Open Food Facts demande que chaque application s'identifie (nom et adresse de contact) : à ajouter à l'appel de
