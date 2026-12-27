@@ -10,7 +10,7 @@ import { confirm } from '@/ui/dialogs';
 import { useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, GlossCard, Page, Row, Txt } from '@/ui/kit';
-import { openPremium } from '@/ui/premium';
+import { openPremium, PremiumWeek } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 function Price({ n }: { n: number }) {
@@ -62,6 +62,7 @@ export default function Shop() {
           onPress={() => pay(shield.id, shield.name, shield.price)}
         />
       </GlossCard>
+      <PremiumWeek />
       <Txt v="heading">Tes disques</Txt>
       {skins.map((x) => (
         <Card key={x.id}>
@@ -90,7 +91,7 @@ export default function Shop() {
         </Card>
       ))}
       <Info icon="heart" title="Un encouragement en or, 30 jetons" text="Sous la publication d’un ami, choisis « En or » avant d’envoyer ton commentaire. Il reste en haut." />
-      <Txt v="small" c="muted" style={{ textAlign: 'center' }}>Les jetons ne s’achètent pas. Ils se gagnent à l’entraînement.</Txt>
+      <Txt v="small" c="muted" style={{ textAlign: 'center' }}>Les jetons ne s’achètent pas et ne se convertissent pas en argent. Ils se gagnent à l’entraînement.</Txt>
     </Page>
   );
 }

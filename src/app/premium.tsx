@@ -8,6 +8,7 @@ import { fetchOffers, purchase, restore } from '@/lib/purchases';
 import { notice } from '@/ui/dialogs';
 import { Icon, type IconName } from '@/ui/icons';
 import { Button, Card, Empty, GlossCard, Loading, Page, Row, Txt } from '@/ui/kit';
+import { PremiumWeek } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 /** Contrat type d'Apple, exigé sur l'App Store. Google n'en demande pas. */
@@ -35,7 +36,7 @@ export default function Premium() {
         <Txt c="onGlossMuted">{m.access === 'premium' ? 'Merci, c’est toi qui fais vivre Amigains.' : 'Comprends ce qui te fait progresser.'}</Txt>
       </GlossCard>
       <Perks />
-      {m.access === 'premium' ? <Member /> : <Offers />}
+      {m.access === 'premium' ? <Member /> : <><Offers /><PremiumWeek /></>}
     </Page>
   );
 }
