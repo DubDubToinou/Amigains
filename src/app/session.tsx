@@ -17,6 +17,7 @@ import {
   setGhost, setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
 } from '@/store/store';
 import { BarLoad } from '@/ui/barbell';
+import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
@@ -182,19 +183,23 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
     <Card>
       <Row>
         <Pressable
-          accessibilityRole="link" accessibilityHint="Ouvre les explications" style={{ flex: 1 }}
+          accessibilityRole="link" accessibilityHint="Ouvre les explications"
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}
           onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: ex.exerciseId } })}>
-          <Txt v="heading">{info?.name ?? 'Exercice'}</Txt>
-          <Txt v="small" c="muted">
-            {prev
-              ? `Dernière fois : ${prev
-                  .map((x) =>
-                    x.seconds !== null && ex.mode === 'time'
-                      ? setText(ex.exerciseId, 'time', x)
-                      : x.kg ? `${num(x.kg)} × ${x.reps}` : String(x.reps ?? '–'))
-                  .join(long ? ' ; ' : ', ')}`
-              : 'Première fois'}
-          </Txt>
+          <ExerciseThumb exercise={info} />
+          <View style={{ flex: 1 }}>
+            <Txt v="heading">{info?.name ?? 'Exercice'}</Txt>
+            <Txt v="small" c="muted">
+              {prev
+                ? `Dernière fois : ${prev
+                    .map((x) =>
+                      x.seconds !== null && ex.mode === 'time'
+                        ? setText(ex.exerciseId, 'time', x)
+                        : x.kg ? `${num(x.kg)} × ${x.reps}` : String(x.reps ?? '–'))
+                    .join(long ? ' ; ' : ', ')}`
+                : 'Première fois'}
+            </Txt>
+          </View>
         </Pressable>
         <IconButton icon="more" label="Options de l’exercice" onPress={() => setOpen(!open)} />
       </Row>

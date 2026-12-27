@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Platform, Share, Switch } from 'react-native';
+import { Platform, Pressable, Share, Switch } from 'react-native';
 
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
@@ -117,6 +118,9 @@ export default function Settings() {
       <Txt v="small" c="muted">
         Catalogue d’exercices : exercises-dataset, © 2026 Hasan Emir Yıldırım, licence MIT. Noms français : Amigains.
       </Txt>
+      <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync('https://repdb.co')}>
+        <Txt v="small" c="accent">Exercise data by RepDB (repdb.co)</Txt>
+      </Pressable>
     </Page>
   );
 }

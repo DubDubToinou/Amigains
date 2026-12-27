@@ -74,6 +74,13 @@ Les couleurs et la police (Gabarito) sont définies dans `src/ui/theme.ts`, pour
 Les composants les lisent avec `useColors()` : aucune couleur en dur dans les écrans, sauf celles des disques
 olympiques et des marques de connexion. `src/__tests__/theme.test.ts` vérifie les contrastes.
 
+## Dessins des exercices
+
+Exercise data by [RepDB (repdb.co)](https://repdb.co). Tous les dessins viennent de cette seule collection, passée aux
+couleurs d'Amigains. `scripts/catalogue/visuels.txt` associe à la main chaque mouvement aux exercices du catalogue, puis
+`scripts/catalogue/visuels.py` prépare les images et `src/data/visuals.ts`. Un exercice sans dessin montre son muscle.
+La mention de RepDB, dans les réglages de l'application, est obligatoire. Voir `THIRD_PARTY_NOTICES.md`.
+
 ## Vérifier
 
 ```bash

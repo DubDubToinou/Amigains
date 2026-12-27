@@ -2,13 +2,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
 
-import { exerciseName } from '@/data/catalog';
+import { exerciseName, getExercise } from '@/data/catalog';
 import { useAuth } from '@/lib/auth';
 import { clock, dateLabel, duration, kg, num, plural, volumeLabel } from '@/lib/format';
 import { REWARDS, unlockedBy } from '@/lib/game';
 import { setText } from '@/lib/measures';
 import { doneSetCount, newRecords, workoutVolume } from '@/lib/workout';
 import { deleteWorkout, useStore } from '@/store/store';
+import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm } from '@/ui/dialogs';
 import { Coins } from '@/ui/game';
 import { useLife } from '@/ui/hooks';
@@ -96,7 +97,10 @@ export default function WorkoutScreen() {
 
       {w.exercises.map((e) => (
         <Card key={e.id} style={{ gap: 6 }}>
-          <Txt v="heading">{exerciseName(e.exerciseId)}</Txt>
+          <Row>
+            <ExerciseThumb exercise={getExercise(e.exerciseId)} size={44} />
+            <Txt v="heading" style={{ flex: 1 }}>{exerciseName(e.exerciseId)}</Txt>
+          </Row>
           {e.sets.map((s, i) => (
             <Txt key={s.id}>
               {s.kind === 'warmup' ? 'Échauffement' : `Série ${e.sets.slice(0, i + 1).filter((x) => x.kind === 'work').length}`} :{' '}

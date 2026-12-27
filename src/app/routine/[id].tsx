@@ -6,6 +6,7 @@ import { clock, num } from '@/lib/format';
 import type { Routine } from '@/lib/types';
 import { setDraft, useDraft } from '@/store/draft';
 import { deleteRoutine, getState, saveRoutine, useStore } from '@/store/store';
+import { ExerciseThumb } from '@/ui/exercise-visual';
 import { confirm } from '@/ui/dialogs';
 import { Button, Card, Field, IconButton, Page, Row, Txt } from '@/ui/kit';
 
@@ -53,6 +54,7 @@ export default function RoutineScreen() {
       {draft.exercises.map((e, i) => (
         <Card key={i}>
           <Row>
+            <ExerciseThumb exercise={getExercise(e.exerciseId)} size={44} />
             <Txt v="heading" style={{ flex: 1 }}>{exerciseName(e.exerciseId)}</Txt>
             {i > 0 ? <IconButton icon="up" label="Monter" onPress={() => move(i, -1)} /> : null}
             {i < draft.exercises.length - 1 ? <IconButton icon="down" label="Descendre" onPress={() => move(i, 1)} /> : null}

@@ -39,3 +39,12 @@ Les valeurs de `src/data/foods.ts` viennent de USDA FoodData Central (SR Legacy)
 
 Les produits scannés viennent d'[Open Food Facts](https://world.openfoodfacts.org), sous licence ODbL. Ils sont lus à la
 demande et la source est citée dans l'écran des repas.
+
+## RepDB
+
+Exercise data by [RepDB (repdb.co)](https://repdb.co). Les dessins des mouvements et des muscles (`assets/exercises/`)
+viennent de l'offre gratuite de RepDB, © 2026 Sergei Argutin, tous droits réservés. Seules les teintes et la taille ont été
+changées. Licence : <https://github.com/sergei-argutin/exercise-dataset/blob/main/LICENSE-DATA.md>.
+
+Ces images sont réservées à l'usage dans l'application. Elles ne peuvent pas être republiées comme jeu de données, ni servir
+de modèle ou d'entrée à une IA générative.
