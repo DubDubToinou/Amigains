@@ -6,21 +6,40 @@
  */
 import { getExercise, isMachine, type Zone } from '@/data/catalog';
 
-import { dayKey } from './format';
-import type { Settings, Workout } from './types';
-import { previousWeek, weekStart, workoutVolume, workSets } from './workout';
+import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
+
+import { betState } from './economy';
+import { dayKey, daysBetween, dayTime } from './format';
+import { trackStates, type StepDone } from './firsts';
+import { weekPaused } from './pause';
+import { targetFor } from './targets';
+import type { Bet, BodyWeight, Pause, Purchase, RestDay, Settings, Workout } from './types';
+import { nextWeek, weekStart, workoutVolume, workSets } from './workout';
 
 export const REWARDS = {
   /** Une séance compte à partir de ce nombre de séries validées. */
   minSets: 3,
   xp: { session: 50, exercise: 10, set: 2, record: 25, max: 500 },
-  coins: { session: 20, exercise: 5, record: 10 },
+  coins: { session: 20, exercise: 5, record: 10, comeback: 60, rest: 5 },
+  /** Jours sans séance à partir desquels un retour est fêté. */
+  comebackDays: 8,
+  /** Jours de repos récompensés par semaine. */
+  maxRests: 3,
   /** Au-delà, les exercices et séries supplémentaires ne rapportent plus rien. */
   maxExercises: 10,
   maxSets: 30,
 };
 
-export type Gain = { xp: number; coins: number; records: number };
+export type Gain = { xp: number; coins: number; records: number; comeback: boolean };
+
+/** Ce que la personne a fait en dehors des séances et qui compte dans le jeu. */
+export type Life = {
+  pauses: Pause[]; purchases: Purchase[]; bets: Bet[]; rests: RestDay[]; steps: StepDone[]; weights: BodyWeight[];
+};
+const NO_LIFE: Life = { pauses: [], purchases: [], bets: [], rests: [], steps: [], weights: [] };
+
+/** Une séance compte à partir de trois séries validées. */
+export const isSession = (w: Workout) => w.exercises.reduce((n, e) => n + workSets(e).length, 0) >= REWARDS.minSets;
 
 type Stats = {
   sessions: number; sets: number; exercises: Set<string>; zones: Set<Zone>;
@@ -99,7 +118,10 @@ const BADGES: { kind: BadgeKind; steps: number[]; label: (n: number) => string }
 
 export type Progress = {
   xp: number;
+  /** Jetons disponibles : gagnés, moins les achats et les mises. */
   coins: number;
+  earned: number;
+  shields: number;
   level: number;
   /** XP acquise dans le niveau en cours, et XP nécessaire pour le terminer. */
   levelXp: number;
@@ -119,13 +141,6 @@ export function levelFor(xp: number) {
   while (left >= level * 150) left -= level++ * 150;
   return { level, levelXp: left, levelSpan: level * 150 };
 }
-
-export function targetFor(settings: Pick<Settings, 'weeklyTarget' | 'weeklyTargets'>, week: number): number {
-  const known = settings.weeklyTargets.filter((t) => t.from <= week).at(-1);
-  return known?.target ?? settings.weeklyTarget;
-}
-
-const isSession = (w: Workout) => w.exercises.reduce((n, e) => n + workSets(e).length, 0) >= REWARDS.minSets;
 
 function addTo(s: Stats, w: Workout, gain: Gain) {
   if (isSession(w)) s.sessions++;
@@ -176,10 +191,45 @@ function questsFor(period: Period, key: string, stats: Stats, weeklyTarget: numb
   });
 }
 
+/**
+ * Semaines d'affilée où l'objectif est atteint. Les jours de repos ne cassent pas la série, une semaine
+ * de pause ne compte ni pour ni contre, et la semaine en cours n'est jugée qu'une fois finie.
+ * Un bouclier acheté avant la fin d'une semaine manquée est utilisé à sa place.
+ */
+function streaks(
+  weeks: Map<number, Stats>, settings: Pick<Settings, 'weeklyTarget' | 'weeklyTargets'>, life: Life,
+  current: number, today: string,
+) {
+  const bought = life.purchases.filter((x) => x.item === 'bouclier').map((x) => x.at).sort((a, b) => a - b);
+  let used = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  for (let k = Math.min(current, ...weeks.keys()); k <= current; k = nextWeek(k)) {
+    if ((weeks.get(k)?.sessions ?? 0) >= targetFor(settings, k)) bestStreak = Math.max(bestStreak, ++streak);
+    else if (k < current && streak && !weekPaused(life.pauses, k, today)) {
+      if (bought.filter((at) => at < nextWeek(k)).length > used) used++;
+      else streak = 0;
+    }
+  }
+  return { streak, bestStreak, shields: bought.length - used };
+}
+
+/** Un jour de repos rapporte seulement sans séance ce jour-là, et trois fois par semaine au plus. */
+function restCoins(rests: RestDay[], days: Map<string, Stats>): number {
+  const perWeek = new Map<number, number>();
+  for (const date of new Set(rests.map((x) => x.date))) {
+    if (days.get(date)?.sessions) continue;
+    const k = weekStart(dayTime(date));
+    perWeek.set(k, Math.min(REWARDS.maxRests, (perWeek.get(k) ?? 0) + 1));
+  }
+  return [...perWeek.values()].reduce((n, x) => n + x, 0) * REWARDS.coins.rest;
+}
+
 export function computeProgress(
   workouts: Workout[],
   settings: Pick<Settings, 'weeklyTarget' | 'weeklyTargets'>,
   now: number,
+  life: Life = NO_LIFE,
 ): Progress {
   const gains = new Map<string, Gain>();
   const days = new Map<string, Stats>();
@@ -189,6 +239,7 @@ export function computeProgress(
   const best = new Map<string, { kg: number; reps: number; seconds: number }>();
   let xp = 0;
   let coins = 0;
+  let last: string | null = null;
 
   for (const w of [...workouts].sort((a, b) => a.startedAt - b.startedAt)) {
     let records = 0;
@@ -224,16 +275,20 @@ export function computeProgress(
     const counted = sets >= REWARDS.minSets;
     const exercises = Math.min(seen.size, REWARDS.maxExercises);
     const r = REWARDS;
+    const today = dayKey(w.startedAt);
+    const comeback = counted && last !== null && daysBetween(last, today) >= r.comebackDays;
+    if (counted) last = today;
     const gain: Gain = counted
       ? {
-          records,
+          records, comeback,
           xp: Math.min(
             r.xp.max,
             r.xp.session + exercises * r.xp.exercise + Math.min(sets, r.maxSets) * r.xp.set + records * r.xp.record,
           ),
-          coins: r.coins.session + exercises * r.coins.exercise + records * r.coins.record,
+          coins: r.coins.session + exercises * r.coins.exercise + records * r.coins.record +
+            (comeback ? r.coins.comeback : 0),
         }
-      : { records, xp: 0, coins: 0 };
+      : { records, comeback, xp: 0, coins: 0 };
     gains.set(w.id, gain);
     xp += gain.xp;
     coins += gain.coins;
@@ -244,18 +299,8 @@ export function computeProgress(
       addTo(s, w, gain);
   }
 
-  // Streak : semaines d'affilée où l'objectif est atteint. Les jours de repos ne la cassent pas,
-  // et la semaine en cours ne la fait tomber qu'une fois terminée.
   const current = weekStart(now);
-  const reached = (k: number) => (weeks.get(k)?.sessions ?? 0) >= targetFor(settings, k);
-  let streak = reached(current) ? 1 : 0;
-  for (let k = previousWeek(current); reached(k); k = previousWeek(k)) streak++;
-  let bestStreak = streak;
-  for (const start of weeks.keys()) {
-    let n = 0;
-    for (let k = start; reached(k); k = previousWeek(k)) n++;
-    bestStreak = Math.max(bestStreak, n);
-  }
+  const { streak, bestStreak, shields } = streaks(weeks, settings, life, current, dayKey(now));
 
   const today = dayKey(now);
   const all = [
@@ -277,9 +322,19 @@ export function computeProgress(
   );
   coins += badges.reduce((n, b) => n + (b.done ? b.coins : 0), 0);
 
+  for (const t of trackStates(workouts, life.weights, life.steps))
+    coins += t.done.filter(Boolean).length * STEP_COINS + (t.finished ? FIRST_COINS : 0);
+  coins += restCoins(life.rests, days);
+
+  const spent = life.purchases.reduce((n, x) => n + x.price, 0);
+  const bets = life.bets.reduce((n, b) => {
+    const { status } = betState(b, workouts.filter(isSession), life.pauses, today);
+    return n + (status === 'won' ? b.amount : -b.amount);
+  }, 0);
+
   const weekTarget = targetFor(settings, current);
   return {
-    xp, coins, ...levelFor(xp), streak, bestStreak,
+    xp, coins: Math.max(0, coins - spent + bets), earned: coins, shields, ...levelFor(xp), streak, bestStreak,
     week: { done: weeks.get(current)?.sessions ?? 0, target: weekTarget },
     quests: [
       ...questsFor('day', today, days.get(today) ?? emptyStats(), 0),
@@ -291,16 +346,16 @@ export function computeProgress(
 }
 
 /** Ce que la séance `id` a débloqué : quêtes, badges et passage de niveau. */
-export function unlockedBy(id: string, workouts: Workout[], settings: Settings) {
+export function unlockedBy(id: string, workouts: Workout[], settings: Settings, life: Life = NO_LIFE) {
   const w = workouts.find((x) => x.id === id);
   if (!w) return null;
   const upTo = workouts.filter((x) => x.startedAt <= w.startedAt);
-  const after = computeProgress(upTo, settings, w.startedAt);
-  const before = computeProgress(upTo.filter((x) => x.id !== id), settings, w.startedAt);
+  const after = computeProgress(upTo, settings, w.startedAt, life);
+  const before = computeProgress(upTo.filter((x) => x.id !== id), settings, w.startedAt, life);
   const had = new Set([...before.quests, ...before.badges].filter((x) => x.done).map((x) => x.id));
   return {
     gain: after.gains.get(id)!,
-    coins: after.coins - before.coins,
+    coins: after.earned - before.earned,
     quests: after.quests.filter((q) => q.done && !had.has(q.id)),
     badges: after.badges.filter((b) => b.done && !had.has(b.id)),
     levelUp: after.level > before.level ? after.level : null,

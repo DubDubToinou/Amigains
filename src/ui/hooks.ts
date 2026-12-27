@@ -2,8 +2,8 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { errorText } from '@/lib/community';
-import { dayKey } from '@/lib/format';
-import { computeProgress } from '@/lib/game';
+import { dayKey, dayTime } from '@/lib/format';
+import { computeProgress, type Life } from '@/lib/game';
 import { useStore } from '@/store/store';
 
 export function useNow(everyMs = 1000): number {
@@ -15,15 +15,24 @@ export function useNow(everyMs = 1000): number {
   return now;
 }
 
+/** Tout ce qui compte dans le jeu en dehors des séances. */
+export function useLife(): Life {
+  const pauses = useStore((s) => s.pauses);
+  const purchases = useStore((s) => s.purchases);
+  const bets = useStore((s) => s.bets);
+  const rests = useStore((s) => s.rests);
+  const steps = useStore((s) => s.steps);
+  const weights = useStore((s) => s.weights);
+  return useMemo(() => ({ pauses, purchases, bets, rests, steps, weights }), [pauses, purchases, bets, rests, steps, weights]);
+}
+
 /** Progression du jour. Recalculée quand l'historique ou l'objectif change, et au changement de jour. */
 export function useProgress() {
   const workouts = useStore((s) => s.workouts);
   const settings = useStore((s) => s.settings);
+  const life = useLife();
   const today = dayKey(useNow(60000));
-  return useMemo(() => {
-    const [y, m, d] = today.split('-').map(Number);
-    return computeProgress(workouts, settings, new Date(y, m - 1, d, 12).getTime());
-  }, [workouts, settings, today]);
+  return useMemo(() => computeProgress(workouts, settings, dayTime(today), life), [workouts, settings, today, life]);
 }
 
 /** Charge des données à chaque retour sur l'écran, et quand `key` change. */

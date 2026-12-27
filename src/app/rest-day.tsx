@@ -1,0 +1,58 @@
+import { Pressable } from 'react-native';
+
+import { dayKey, daysBetween, plural } from '@/lib/format';
+import { REWARDS } from '@/lib/game';
+import type { RestKind } from '@/lib/types';
+import { weekStart } from '@/lib/workout';
+import { logRest, useStore } from '@/store/store';
+import { Disc, Info } from '@/ui/blocks';
+import { Coins } from '@/ui/game';
+import { useNow } from '@/ui/hooks';
+import { Icon, type IconName } from '@/ui/icons';
+import { GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
+import { useColors } from '@/ui/theme';
+
+const KINDS: { value: RestKind; icon: IconName; title: string; text: string }[] = [
+  { value: 'marche', icon: 'walk', title: 'J’ai marché', text: 'Trente minutes ou plus, à ton allure' },
+  { value: 'etirement', icon: 'stretch', title: 'Je me suis étiré', text: 'Dix minutes suffisent' },
+  { value: 'sommeil', icon: 'moon', title: 'J’ai bien dormi', text: 'Sept heures ou plus la nuit dernière' },
+];
+
+export default function RestDayScreen() {
+  const c = useColors();
+  const today = dayKey(useNow(60000));
+  const workouts = useStore((s) => s.workouts);
+  const rests = useStore((s) => s.rests);
+  const trained = workouts.some((w) => dayKey(w.startedAt) === today);
+  const mine = rests.find((r) => r.date === today);
+  const monday = dayKey(weekStart(new Date().setHours(12)));
+  const count = rests.filter((r) => daysBetween(monday, r.date) >= 0).length;
+
+  return (
+    <Page>
+      <Txt v="title">Jour de repos</Txt>
+      <Txt c="muted">C’est au repos que le muscle se construit. Ça fait partie du plan.</Txt>
+      <GlossCard>
+        <Txt v="heading" c="onGloss">
+          {trained ? 'Tu t’es déjà entraîné aujourd’hui' : mine ? 'Repos noté, bien joué' : 'Qu’as-tu fait pour toi ?'}
+        </Txt>
+        <Txt c="onGlossMuted">
+          {trained ? 'Le repos rapporte les jours sans séance. Profite de ta soirée.'
+            : `${plural(Math.min(count, REWARDS.maxRests), 'jour')} de repos récompensé${count >= 2 ? 's' : ''} sur ${REWARDS.maxRests} cette semaine.`}
+        </Txt>
+      </GlossCard>
+      {KINDS.map((k) => (
+        <Pressable
+          key={k.value} accessibilityRole="radio" disabled={trained} accessibilityState={{ checked: mine?.kind === k.value, disabled: trained }}
+          onPress={() => logRest(k.value)}
+          style={{ borderRadius: 14, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.surface, opacity: trained ? 0.5 : 1, borderWidth: 2, borderColor: mine?.kind === k.value ? c.accent : 'transparent' }}>
+          <ListRow
+            title={k.title} subtitle={k.text} left={<Disc icon={k.icon} />}
+            right={mine?.kind === k.value ? <Icon name="check" color={c.accent} /> : <Row><Coins n={REWARDS.coins.rest} /></Row>}
+          />
+        </Pressable>
+      ))}
+      <Info icon="shield" title="Pas de course aux jetons" text="Un seul geste compte par jour, et trois jours par semaine au plus. Se reposer davantage reste une bonne idée." />
+    </Page>
+  );
+}

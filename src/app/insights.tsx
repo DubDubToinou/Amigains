@@ -1,0 +1,65 @@
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { View } from 'react-native';
+
+import { num, plural } from '@/lib/format';
+import { insights, MIN_SESSIONS, type Insight } from '@/lib/insights';
+import { useStore } from '@/store/store';
+import { Info } from '@/ui/blocks';
+import { Button, Card, Empty, GlossCard, Meter, Page, Row, Txt } from '@/ui/kit';
+import { useColors } from '@/ui/theme';
+
+const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))} %`;
+
+const headline = (i: Insight) => {
+  const best = i.a.score >= i.b.score ? i.a : i.b;
+  return `${best.label}, tu soulèves plus`;
+};
+
+export default function Insights() {
+  const c = useColors();
+  const workouts = useStore((s) => s.workouts);
+  const checks = useStore((s) => s.checks);
+  const { ready, list } = useMemo(() => insights(workouts, checks), [workouts, checks]);
+  const clear = list[0] && Math.abs(list[0].a.score - list[0].b.score) >= 2 ? list[0] : null;
+
+  return (
+    <Page>
+      <Txt v="title">Ce qui te réussit</Txt>
+      {list.length ? (
+        <>
+          <GlossCard>
+            <Txt v="heading" c="onGloss">{clear ? headline(clear) : 'Rien ne se détache vraiment'}</Txt>
+            <Txt c="onGlossMuted">{clear ? 'C’est ton lien le plus net pour l’instant.' : 'Tes séances se ressemblent, quelles que soient les conditions. C’est plutôt bon signe.'}</Txt>
+          </GlossCard>
+          {list.map((i) => (
+            <Card key={i.id}>
+              <Txt v="heading">{i.title}</Txt>
+              {[i.a, i.b].map((g, k) => (
+                <View key={g.label} style={{ gap: 6 }}>
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <Txt v="small" c="muted" style={{ flex: 1 }}>{g.label}, {plural(g.count, 'séance')}</Txt>
+                    <Txt v="strong">{signed(g.score)}</Txt>
+                  </Row>
+                  <Meter ratio={0.5 + g.score / 20} color={k ? c.bar : c.accent} label={g.label} />
+                </View>
+              ))}
+            </Card>
+          ))}
+          <Txt v="small" c="muted">
+            Le pourcentage compare ta force du jour à la moyenne de tes trois séances précédentes sur les mêmes exercices.
+          </Txt>
+        </>
+      ) : (
+        <Empty
+          title={ready < MIN_SESSIONS ? `${plural(ready, 'séance')} sur ${MIN_SESSIONS}` : 'Il me manque de la variété'}
+          text={ready < MIN_SESSIONS
+            ? 'Il me faut au moins 15 séances comparables pour chercher des liens. Réponds à la météo du corps avant tes séances : le sommeil et l’énergie comptent aussi.'
+            : 'Tu t’entraînes toujours dans les mêmes conditions. Réponds à la météo du corps avant tes séances pour voir l’effet du sommeil.'}
+          action={<Button label="Répondre pour aujourd’hui" onPress={() => router.push('/check')} />}
+        />
+      )}
+      <Info icon="shield" title="À prendre avec du recul" text="Ce sont des liens dans tes données, pas des preuves. Tout est calculé sur ton téléphone." />
+    </Page>
+  );
+}

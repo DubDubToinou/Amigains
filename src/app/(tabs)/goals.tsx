@@ -1,27 +1,23 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { exerciseName } from '@/data/catalog';
-import { dayLabel, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
+import { dayKey, dayLabel, kg, num, parseNum, plural } from '@/lib/format';
 import { goalProgress } from '@/lib/goals';
-import type { Goal } from '@/lib/types';
-import { deleteGoal, logWeight, useStore } from '@/store/store';
+import { trackStates } from '@/lib/firsts';
+import { goalPath } from '@/lib/path';
+import { isPaused } from '@/lib/pause';
+import { SEASON_WEEKS, seasonWeek } from '@/lib/season';
+import { logWeight, useStore } from '@/store/store';
 import { Bars } from '@/ui/charts';
-import { confirm, notice } from '@/ui/dialogs';
+import { Disc } from '@/ui/blocks';
+import { notice } from '@/ui/dialogs';
 import { QuestList } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
-import { Button, Card, Empty, Field, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
+import { Icon } from '@/ui/icons';
+import { Button, Card, Empty, Field, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
+import { goalText } from '@/ui/labels';
 import { useColors } from '@/ui/theme';
-
-function goalText(g: Goal) {
-  switch (g.type) {
-    case 'lift': return { title: `${exerciseName(g.exerciseId)} à ${kg(g.target)}`, value: kg };
-    case 'bodyweight': return { title: `Peser ${kg(g.target)}`, value: kg };
-    case 'sessions': return { title: `Faire ${plural(g.target, 'séance')}`, value: (n: number) => plural(n, 'séance') };
-    case 'volume': return { title: `Soulever ${volumeLabel(g.target)}`, value: volumeLabel };
-  }
-}
 
 export default function Goals() {
   const c = useColors();
@@ -30,6 +26,12 @@ export default function Goals() {
   const goals = useStore((s) => s.goals);
   const workouts = useStore((s) => s.workouts);
   const weights = useStore((s) => s.weights);
+  const pauses = useStore((s) => s.pauses);
+  const steps = useStore((s) => s.steps);
+  const season = useStore((s) => s.seasons).find((x) => !x.endedAt);
+  const paused = isPaused(pauses, dayKey(now));
+  const firsts = trackStates(workouts, weights, steps);
+  const week = season ? seasonWeek(season, now) : 0;
   const [text, setText] = useState('');
   const recent = weights.slice(-12);
   const low = Math.min(...recent.map((w) => w.kg));
@@ -37,34 +39,56 @@ export default function Goals() {
   return (
     <Page top>
       <Txt v="title">Objectifs</Txt>
+      {paused ? (
+        <Card style={{ paddingVertical: 8 }}>
+          <ListRow title="Tes objectifs sont en pause" subtitle="Tes dates et ton streak t’attendent" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
+        </Card>
+      ) : null}
       {goals.map((g) => {
-        const r = goalProgress(g, workouts, weights, now);
+        const r = goalProgress(g, workouts, weights, now, pauses);
+        const next = goalPath(g, workouts, weights, pauses, now).steps.find((x) => !x.done);
         const t = goalText(g);
         return (
-          <Card key={g.id}>
-            <Row style={{ alignItems: 'flex-start' }}>
-              <View style={{ flex: 1 }}>
-                <Txt v="heading">{t.title}</Txt>
-                <Txt v="small" c={r.late ? 'danger' : 'muted'}>
-                  {r.reached ? 'Objectif atteint' : g.deadline ? `${r.late ? 'Échéance passée le' : 'Avant le'} ${dayLabel(g.deadline)}` : 'Sans date limite'}
-                </Txt>
-              </View>
-              <IconButton
-                icon="trash" label="Supprimer l’objectif"
-                onPress={async () => {
-                  if (await confirm('Supprimer cet objectif ?', 'Tes séances sont conservées.', 'Supprimer')) deleteGoal(g.id);
-                }}
-              />
-            </Row>
-            <Meter ratio={r.ratio} color={r.reached ? c.goldFill : c.accent} label={t.title} />
-            <Txt v="small" c="muted">Aujourd’hui : {t.value(r.current)}</Txt>
-          </Card>
+          <Pressable
+            key={g.id} accessibilityRole="button" accessibilityHint="Ouvre les étapes de l’objectif"
+            onPress={() => router.push({ pathname: '/goal/[id]', params: { id: g.id } })}>
+            <Card>
+              <Row style={{ alignItems: 'flex-start' }}>
+                <View style={{ flex: 1 }}>
+                  <Txt v="heading">{t.title}</Txt>
+                  <Txt v="small" c={r.late ? 'danger' : 'muted'}>
+                    {r.reached ? 'Objectif atteint' : r.deadline ? `${r.late ? 'Échéance passée le' : 'Avant le'} ${dayLabel(r.deadline)}` : 'Sans date limite'}
+                  </Txt>
+                </View>
+                <Icon name="next" size={20} color={c.muted} />
+              </Row>
+              <Meter ratio={r.ratio} color={r.reached ? c.goldFill : c.accent} label={t.title} />
+              <Txt v="small" c="muted">
+                Aujourd’hui : {t.value(r.current)}
+                {next && !r.reached && next.value !== g.target ? `. Prochaine étape : ${t.value(next.value)}${next.date && !r.late ? `, le ${dayLabel(next.date)}` : ''}` : ''}
+              </Txt>
+            </Card>
+          </Pressable>
         );
       })}
       {goals.length ? null : (
         <Empty title="Donne-toi un cap" text="Un poids à soulever, un nombre de séances, un volume ou un poids de corps : la progression se met à jour toute seule." />
       )}
       <Button icon="plus" label="Ajouter un objectif" onPress={() => router.push('/goal-new')} />
+
+      <Card>
+        <ListRow
+          title="Ma saison" left={<Disc icon="flag" />} onPress={() => router.push('/season')}
+          subtitle={season ? (week > SEASON_WEEKS ? 'Terminée, ton film est prêt' : `Semaine ${week} sur ${SEASON_WEEKS}`) : '12 semaines, un seul grand objectif'}
+        />
+        <ListRow
+          title="Mes premières fois" left={<Disc icon="medal" />} onPress={() => router.push('/firsts')}
+          subtitle={`${plural(firsts.reduce((n, x) => n + x.next, 0), 'étape franchie', 'étapes franchies')} sur ${firsts.reduce((n, x) => n + x.track.steps.length, 0)}`}
+        />
+        {paused ? null : (
+          <ListRow title="Faire une pause protégée" subtitle="Vacances, blessure, examens" left={<Disc icon="pause" />} onPress={() => router.push('/pause')} />
+        )}
+      </Card>
 
       <QuestList title="Quêtes de la semaine" quests={p.quests.filter((q) => q.period === 'week')} />
       <QuestList title="Défi du mois" quests={p.quests.filter((q) => q.period === 'month')} />

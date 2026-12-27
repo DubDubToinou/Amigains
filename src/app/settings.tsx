@@ -5,6 +5,7 @@ import { Platform, Share, Switch } from 'react-native';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
+import { dropAllPhotos } from '@/lib/photo-files';
 import { askPermission } from '@/lib/notify';
 import { eraseAll, getState, forgetAccount, setWeeklyTarget, updateSettings, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
@@ -68,12 +69,13 @@ export default function Settings() {
             const ok = await confirm(
               'Tout effacer ?',
               session
-                ? 'Séances, objectifs et réglages seront effacés de ce téléphone et tu seras déconnecté. Les séances sauvegardées sur ton compte restent en ligne.'
-                : 'Séances, objectifs et réglages seront perdus définitivement.',
+                ? 'Séances, objectifs, photos et réglages seront effacés de ce téléphone et tu seras déconnecté. Les séances sauvegardées sur ton compte restent en ligne.'
+                : 'Séances, objectifs, photos et réglages seront perdus définitivement.',
               'Tout effacer',
             );
             if (!ok) return;
             if (session) await signOut();
+            dropAllPhotos();
             await eraseAll();
           }}
         />

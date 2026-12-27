@@ -4,9 +4,11 @@ import { Pressable, View } from 'react-native';
 
 import { exerciseName, ZONES, type Zone } from '@/data/catalog';
 import { ago, dateLabel, duration, num, plural, volumeLabel } from '@/lib/format';
+import { findPlateaus } from '@/lib/plateau';
 import { byZone, calendar, missingZones, PERIODS, split, topExercises, totals, type Period } from '@/lib/stats';
 import { weeklyVolume } from '@/lib/workout';
 import { useStore } from '@/store/store';
+import { Disc } from '@/ui/blocks';
 import { BodyMap, Scale } from '@/ui/body';
 import { Bars } from '@/ui/charts';
 import { useNow, useProgress } from '@/ui/hooks';
@@ -42,6 +44,7 @@ export default function Stats() {
   }, [workouts, period, now]);
   const days = useMemo(() => calendar(workouts, WEEKS, now), [workouts, now]);
   const weeks = useMemo(() => weeklyVolume(workouts, 8, now), [workouts, now]);
+  const plateaus = useMemo(() => findPlateaus(workouts, now), [workouts, now]);
   const maxDay = Math.max(1, ...days.flat().map((d) => d ?? 0));
 
   if (!workouts.length)
@@ -147,6 +150,18 @@ export default function Stats() {
           ))}
         </Card>
       ) : null}
+
+      <Card>
+        {plateaus.map((x) => (
+          <ListRow
+            key={x.exerciseId} title={`Tu cales au ${exerciseName(x.exerciseId).toLowerCase()}`} subtitle="Trois façons d’en sortir" left={<Disc icon="trend" />}
+            onPress={() => router.push({ pathname: '/plateau/[id]', params: { id: x.exerciseId } })}
+          />
+        ))}
+        <ListRow title="Ce qui te réussit" subtitle="Sommeil, horaires, repos et force" left={<Disc icon="bulb" />} onPress={() => router.push('/insights')} />
+        <ListRow title="Mes photos" subtitle="Photo du mois, avant et après" left={<Disc icon="image" />} onPress={() => router.push('/photos')} />
+        <ListRow title="Finesse en douceur" subtitle="La tendance, pas la balance du matin" left={<Disc icon="heart" />} onPress={() => router.push('/slim')} />
+      </Card>
 
       <Button kind="plain" label="Historique des séances" onPress={() => router.push('/history')} />
     </Page>

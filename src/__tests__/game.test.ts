@@ -1,10 +1,11 @@
-import { computeProgress, levelFor, targetFor, unlockedBy } from '@/lib/game';
+import { computeProgress, levelFor, unlockedBy } from '@/lib/game';
+import { targetFor } from '@/lib/targets';
 import type { Settings } from '@/lib/types';
 
 import { ex, three, workout } from './helpers';
 
 const settings: Settings = {
-  onboarded: true, objective: 'muscle', weeklyTarget: 2, weeklyTargets: [], reminders: false, barKg: 20,
+  onboarded: true, objective: 'muscle', weeklyTarget: 2, weeklyTargets: [], reminders: false, barKg: 20, plates: 'or',
 };
 const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décembre 2026
 const now = day(26).getTime();
@@ -13,7 +14,7 @@ const weekOf = (monday: number) => [workout(day(monday), [three()]), workout(day
 test('XP et jetons d’une séance', () => {
   const w = workout(day(22), [three('25'), three('43')]);
   // 50 + 2 exercices × 10 + 6 séries × 2 ; 20 + 2 × 5
-  expect(computeProgress([w], settings, now).gains.get(w.id)).toEqual({ xp: 82, coins: 30, records: 0 });
+  expect(computeProgress([w], settings, now).gains.get(w.id)).toEqual({ xp: 82, coins: 30, records: 0, comeback: false });
 });
 
 test('moins de trois séries : rien à gagner, et la séance ne compte pas', () => {

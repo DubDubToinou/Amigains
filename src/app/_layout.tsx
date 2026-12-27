@@ -10,7 +10,9 @@ import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { onAuth } from '@/lib/auth';
-import { syncReminder } from '@/lib/notify';
+import { dayKey } from '@/lib/format';
+import { syncReminder, syncSupplements } from '@/lib/notify';
+import { isPaused } from '@/lib/pause';
 import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
 import { FONT, useColors } from '@/ui/theme';
@@ -27,6 +29,9 @@ export default function RootLayout() {
   const onboarded = useStore((s) => s.settings.onboarded);
   const workouts = useStore((s) => s.workouts);
   const reminders = useStore((s) => s.settings.reminders);
+  const pauses = useStore((s) => s.pauses);
+  const supplements = useStore((s) => s.supplements);
+  const intakes = useStore((s) => s.intakes);
   const shown = ready && (fonts || !!fontError);
 
   useEffect(() => {
@@ -42,11 +47,15 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     sync();
-    if (!reminders) return syncReminder(null, '');
+    if (!reminders || isPaused(pauses, dayKey(Date.now()))) return syncReminder(null, '');
     const from = new Date(workouts[0]?.startedAt ?? Date.now());
     const at = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 2, 18);
     syncReminder(at.getTime(), 'Une séance de plus et ta barre de la semaine se charge.');
-  }, [ready, reminders, workouts]);
+  }, [ready, reminders, workouts, pauses]);
+
+  useEffect(() => {
+    if (ready) syncSupplements(supplements, intakes, workouts);
+  }, [ready, supplements, intakes, workouts]);
 
   if (!shown) return null;
   const base = dark ? DarkTheme : DefaultTheme;
@@ -76,6 +85,30 @@ export default function RootLayout() {
           <Stack.Screen name="rewards" options={{ title: 'Récompenses' }} />
           <Stack.Screen name="routine/[id]" options={{ title: 'Mon programme' }} />
           <Stack.Screen name="goal-new" options={{ title: 'Nouvel objectif', presentation: 'modal' }} />
+          <Stack.Screen name="goal/[id]" options={{ title: 'Mon chemin' }} />
+          <Stack.Screen name="check" options={{ title: 'Météo du corps', presentation: 'modal' }} />
+          <Stack.Screen name="comeback" options={{ title: 'Retour' }} />
+          <Stack.Screen name="firsts" options={{ title: 'Premières fois' }} />
+          <Stack.Screen name="season/index" options={{ title: 'Ma saison' }} />
+          <Stack.Screen name="season/[id]" options={{ title: 'Le film' }} />
+          <Stack.Screen name="plateau/[id]" options={{ title: 'Progression' }} />
+          <Stack.Screen name="insights" options={{ title: 'Mes habitudes' }} />
+          <Stack.Screen name="pause" options={{ title: 'Pause' }} />
+          <Stack.Screen name="rest-day" options={{ title: 'Repos' }} />
+          <Stack.Screen name="protein" options={{ title: 'Repère protéines' }} />
+          <Stack.Screen name="meals" options={{ title: 'Mes repas' }} />
+          <Stack.Screen name="scan" options={{ title: 'Scanner un produit', presentation: 'modal' }} />
+          <Stack.Screen name="supplements" options={{ title: 'Mes compléments' }} />
+          <Stack.Screen name="supplement/[id]" options={{ title: 'Complément', presentation: 'modal' }} />
+          <Stack.Screen name="slim" options={{ title: 'Finesse' }} />
+          <Stack.Screen name="evening" options={{ title: 'Ma soirée' }} />
+          <Stack.Screen name="photos/index" options={{ title: 'Mes photos' }} />
+          <Stack.Screen name="photos/new" options={{ title: 'Photo du mois' }} />
+          <Stack.Screen name="photos/compare" options={{ title: 'Avant et après' }} />
+          <Stack.Screen name="photo-session/[id]" options={{ title: 'Photo de séance' }} />
+          <Stack.Screen name="shop" options={{ title: 'Boutique' }} />
+          <Stack.Screen name="bet" options={{ title: 'Mise sur toi' }} />
+          <Stack.Screen name="health" options={{ title: 'Ma montre' }} />
           <Stack.Screen name="profile" options={{ title: 'Profil' }} />
           <Stack.Screen name="zone/[id]" options={{ title: 'Zone' }} />
           <Stack.Screen name="settings" options={{ title: 'Réglages' }} />

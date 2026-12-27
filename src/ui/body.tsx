@@ -58,6 +58,24 @@ function Figure({ shapes, color, onPress, label }: {
   );
 }
 
+/** Silhouette seule : contour pour cadrer une photo, ou zones colorées en miniature. */
+export function Silhouette({ back, width, color, outline }: { back?: boolean; width: number; color: (z: Zone) => string; outline?: string }) {
+  const shapes = back ? BACK : FRONT;
+  const line = outline ? { stroke: outline, strokeWidth: 1.5, strokeDasharray: '5 4' } : {};
+  return (
+    <Svg viewBox="0 0 120 260" width={width} height={(width * 260) / 120}>
+      <Ellipse cx={60} cy={22} rx={12} ry={15} fill={outline ? 'none' : color('cou')} {...line} />
+      {(Object.entries(shapes) as [Zone, string[]][]).flatMap(([z, list]) =>
+        list.flatMap((d, i) =>
+          [undefined, 'translate(120 0) scale(-1 1)'].map((transform, k) => (
+            <Path key={`${z}${i}${k}`} d={d} fill={outline ? 'none' : color(z)} transform={transform} {...line} />
+          )),
+        ),
+      )}
+    </Svg>
+  );
+}
+
 /** Silhouette de face et de dos. Plus une zone est travaillée, plus elle ressort. */
 export function BodyMap({ sets, onPress }: { sets: Partial<Record<Zone, number>>; onPress: (z: Zone) => void }) {
   const c = useColors();

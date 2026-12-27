@@ -62,14 +62,19 @@ export function newRecords(w: Workout, all: Workout[]): RecordItem[] {
 
 /** Dernières séries validées pour un exercice, `workouts` étant trié du plus récent au plus ancien. */
 export function lastPerformance(workouts: Workout[], exerciseId: string): SetEntry[] | null {
-  for (const w of workouts)
-    for (const e of w.exercises) {
-      if (e.exerciseId !== exerciseId) continue;
-      const sets = workSets(e);
-      if (sets.length) return sets;
-    }
+  for (const w of workouts) {
+    const sets = setsOf(w, exerciseId);
+    if (sets.length) return sets;
+  }
   return null;
 }
+
+/** Séries de travail validées d'un exercice dans une séance. */
+export const setsOf = (w: AnyWorkout, exerciseId: string) =>
+  w.exercises.filter((e) => e.exerciseId === exerciseId).flatMap(workSets);
+
+/** Arrondi au plus petit disque courant, sans jamais tomber à zéro. */
+export const roundKg = (n: number) => Math.max(2.5, Math.round(n / 2.5) * 2.5);
 
 /** Transforme la séance en cours en séance terminée : seules les séries validées sont gardées. */
 export function finishWorkout(a: ActiveWorkout, endedAt: number): Workout | null {
@@ -77,7 +82,7 @@ export function finishWorkout(a: ActiveWorkout, endedAt: number): Workout | null
     .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
     .filter((e) => e.sets.length > 0);
   if (!exercises.length) return null;
-  return { id: a.id, title: a.title, startedAt: a.startedAt, endedAt, exercises };
+  return { id: a.id, title: a.title, startedAt: a.startedAt, endedAt, exercises, ...(a.eased ? { eased: true } : null) };
 }
 
 /** Lundi de la semaine contenant `time`, à minuit heure locale. */
@@ -89,6 +94,11 @@ export function weekStart(time: number): number {
 export const previousWeek = (start: number) => {
   const d = new Date(start);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7).getTime();
+};
+
+export const nextWeek = (start: number) => {
+  const d = new Date(start);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7).getTime();
 };
 
 /** Jours d'entraînement de la semaine, lundi en premier. */

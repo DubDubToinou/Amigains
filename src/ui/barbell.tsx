@@ -1,7 +1,9 @@
 import { View } from 'react-native';
 
 import { num } from '@/lib/format';
+import { PLATES as SKINS } from '@/lib/economy';
 import { PLATES, platesPerSide } from '@/lib/plates';
+import { useStore } from '@/store/store';
 
 import { Txt } from './kit';
 import { useColors } from './theme';
@@ -41,8 +43,10 @@ export function BarLoad({ totalKg, barKg }: { totalKg: number; barKg: number }) 
 }
 
 /** La semaine est une barre à charger : une séance terminée ajoute un disque. */
-export function WeekBar({ done, target, onGloss }: { done: number; target: number; onGloss?: boolean }) {
+export function WeekBar({ done, target, onGloss, skin }: { done: number; target: number; onGloss?: boolean; skin?: string }) {
   const c = useColors();
+  const equipped = useStore((s) => s.settings.plates);
+  const colors = SKINS[skin ?? equipped] ?? SKINS.or;
   const bar = onGloss ? c.onGlossMuted : c.bar;
   const slots = Math.max(done, target);
   return (
@@ -57,7 +61,7 @@ export function WeekBar({ done, target, onGloss }: { done: number; target: numbe
           style={[
             { width: 20, height: 74, borderRadius: 5, marginRight: 4 },
             i < done
-              ? { backgroundColor: c.goldFill }
+              ? { backgroundColor: colors[i % 3] }
               : { borderWidth: 2, borderStyle: 'dashed', borderColor: bar },
           ]}
         />

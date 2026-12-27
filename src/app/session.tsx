@@ -6,19 +6,20 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getExercise } from '@/data/catalog';
-import { clock, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
+import { clock, dateLabel, dayKey, kg, num, parseNum, plural, volumeLabel } from '@/lib/format';
 import { askPermission, syncRestAlert } from '@/lib/notify';
+import { findGhost, GHOSTS, race, type Ghost, type Unit } from '@/lib/ghost';
 import type { SetEntry, WorkoutExercise } from '@/lib/types';
-import { doneSetCount, lastPerformance, workoutVolume } from '@/lib/workout';
+import { doneSetCount, lastPerformance, workoutVolume, workSets } from '@/lib/workout';
 import {
   addSet, adjustRest, discardActive, finishActive, getState, moveExercise, removeExercise, removeSet, renameActive,
-  setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
+  setGhost, setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
 } from '@/store/store';
 import { BarLoad } from '@/ui/barbell';
 import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
-import { Button, Card, Empty, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
+import { Button, Card, Chip, Empty, IconButton, Meter, Page, Row, Txt } from '@/ui/kit';
 import { FONT, MAX_WIDTH, useColors } from '@/ui/theme';
 
 const buzz = (kind: 'set' | 'rest' | 'error') => {
@@ -120,10 +121,46 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
   );
 }
 
+const amount = (n: number, unit: Unit) =>
+  unit === 'kg' ? kg(Math.round(n)) : unit === 'reps' ? plural(n, 'répétition') : clock(n);
+
+/** Comparaison en direct avec une séance passée, à nombre de séries égal. */
+function GhostPanel({ ex, ghost }: { ex: WorkoutExercise; ghost: Ghost }) {
+  const c = useColors();
+  const done = workSets(ex);
+  const next = ex.sets.find((x) => !x.done && x.kind === 'work');
+  const r = race(done, next, ghost, ex.mode);
+  const top = Math.max(r.mine, r.ghostTotal, 1);
+  const theirs = ghost.sets[done.length];
+  const show = (s: SetEntry) => (ex.mode === 'time' ? clock(s.seconds ?? 0) : s.kg ? `${num(s.kg)} kg × ${s.reps}` : plural(s.reps ?? 0, 'répétition'));
+  return (
+    <View style={{ gap: 8, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
+      <Txt v="strong">
+        {!done.length ? `Ton fantôme du ${dateLabel(ghost.at)}`
+          : r.lead > 0 ? `Tu as ${amount(r.lead, r.unit)} d’avance`
+          : r.lead < 0 ? `Il a ${amount(-r.lead, r.unit)} d’avance` : 'Vous êtes à égalité'}
+      </Txt>
+      <Meter ratio={r.mine / top} color={c.goldFill} label="Toi aujourd’hui" />
+      <Meter ratio={r.ghost / top} color={c.bar} label="Ton fantôme" />
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Txt v="small">Toi : {amount(r.mine, r.unit)}</Txt>
+        <Txt v="small" c="muted">Fantôme : {amount(r.ghost, r.unit)}</Txt>
+      </Row>
+      <Txt v="small" c="muted">
+        {theirs ? `Sa série ${done.length + 1} : ${show(theirs)}. ` : done.length ? `Il a fini à ${amount(r.ghostTotal, r.unit)}. ` : ''}
+        {next && r.need ? `Il te faut ${r.unit === 'seconds' ? clock(r.need) : plural(r.need, 'répétition')}${r.unit === 'kg' && next.kg ? ` à ${kg(next.kg)}` : ''} pour passer devant.` : ''}
+      </Txt>
+    </View>
+  );
+}
+
 function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean; last: boolean }) {
   const c = useColors();
   const workouts = useStore((s) => s.workouts);
   const barKg = useStore((s) => s.settings.barKg);
+  const pick = useStore((s) => s.active?.ghost ?? null);
+  const startedAt = useStore((s) => s.active?.startedAt ?? 0);
+  const ghost = pick && findGhost(workouts, ex.exerciseId, ex.mode, pick, startedAt);
   const [open, setOpen] = useState(false);
   const info = getExercise(ex.exerciseId);
   const prev = lastPerformance(workouts, ex.exerciseId);
@@ -178,6 +215,11 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
             />
           </Row>
         </View>
+      ) : null}
+
+      {ghost ? <GhostPanel ex={ex} ghost={ghost} /> : null}
+      {pick && !ghost ? (
+        <Txt v="small" c="muted">{pick === 'avant' ? 'Pas encore de séance assez ancienne pour cet exercice.' : 'Pas encore de fantôme pour cet exercice.'}</Txt>
       ) : null}
 
       {barbell ? <BarLoad totalKg={barbell} barKg={barKg} /> : null}
@@ -238,6 +280,9 @@ function Elapsed({ from }: { from: number }) {
 export default function Session() {
   const c = useColors();
   const active = useStore((s) => s.active);
+  const workouts = useStore((s) => s.workouts);
+  const checked = useStore((s) => s.checks).some((x) => active && x.date === dayKey(active.startedAt));
+  const hasPast = !!active?.exercises.some((e) => lastPerformance(workouts, e.exerciseId));
   const endsAt = active?.rest?.endsAt ?? null;
 
   useEffect(() => {
@@ -283,6 +328,20 @@ export default function Session() {
           </View>
         </Row>
       </Card>
+
+      {active.exercises.length && !doneSetCount(active) && !checked ? (
+        <Button kind="plain" icon="heart" label="Comment tu te sens ? Adapter la séance" onPress={() => router.push('/check')} />
+      ) : null}
+      {hasPast ? (
+        <Card>
+          <Txt v="strong">Séance fantôme : contre toi-même</Txt>
+          <Row style={{ flexWrap: 'wrap' }}>
+            {GHOSTS.map((g) => (
+              <Chip key={g.value} label={g.label} on={active.ghost === g.value} onPress={() => setGhost(active.ghost === g.value ? null : g.value)} />
+            ))}
+          </Row>
+        </Card>
+      ) : null}
 
       {active.exercises.length ? (
         active.exercises.map((e, i) => (
