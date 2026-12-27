@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { addBonus } from '@/store/store';
 
 import { getAuth } from './auth';
@@ -16,9 +17,9 @@ export const showCode = (code: string) => (code.length > 4 ? `${code.slice(0, 4)
 /** Message d'invitation. Sans adresse de téléchargement, le code suffit à se retrouver. */
 export const inviteMessage = (code: string, download = process.env.EXPO_PUBLIC_DOWNLOAD_URL) =>
   [
-    'Je m’entraîne avec Amigains. Rejoins-moi, on se motive ensemble !',
-    download ? `Télécharge l’application : ${download}` : null,
-    `Puis, dans Communauté > Inviter, entre mon code : ${showCode(code)}`,
+    tr('Je m’entraîne avec Amigains. Rejoins-moi, on se motive ensemble !'),
+    download ? tr('Télécharge l’application : {0}', download) : null,
+    tr('Puis, dans Communauté > Inviter, entre mon code : {0}', showCode(code)),
   ].filter(Boolean).join('\n');
 
 export const fetchInvite = async (renew = false) => ok(await db().rpc('my_invite', { renew })) as string;

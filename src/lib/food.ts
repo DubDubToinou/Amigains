@@ -1,5 +1,6 @@
 import { normalize } from '@/data/catalog';
 import { FOODS, type Food } from '@/data/foods';
+import { getLanguage, inEveryLanguage, localized, tr } from '@/i18n';
 
 import { addDays, dayKey } from './format';
 import type { BodyWeight, Meal } from './types';
@@ -11,10 +12,10 @@ export const proteinFor = (kg: number) => Math.round((kg * PROTEIN_PER_KG) / 5) 
 export const mealsOf = (meals: Meal[], date: string) => meals.filter((m) => m.date === date).sort((a, b) => a.at - b.at);
 export const proteinToday = (meals: Meal[], date: string) => Math.round(mealsOf(meals, date).reduce((n, m) => n + m.protein, 0));
 
-const SLOTS = [
+const SLOTS = localized([
   { until: 11, name: 'Petit-déjeuner', habit: 'le matin' }, { until: 15, name: 'Déjeuner', habit: 'le midi' },
   { until: 18, name: 'Collation', habit: 'l’après-midi' }, { until: 24, name: 'Dîner', habit: 'le soir' },
-];
+], ['name', 'habit']);
 export const slotOf = (at: number) => SLOTS.find((s) => new Date(at).getHours() < s.until)!;
 
 export type Suggestion = Pick<Meal, 'name' | 'protein' | 'kcal'> & { why: string };
@@ -28,9 +29,9 @@ export function suggestions(meals: Meal[], favorites: string[], now: number): Su
   const counts = new Map<string, number>();
   for (const m of meals) if (slotOf(m.at) === slot) counts.set(m.name, (counts.get(m.name) ?? 0) + 1);
   const picked = new Map<string, string>();
-  for (const m of mealsOf(meals, yesterday)) if (slotOf(m.at) === slot) picked.set(m.name, 'Comme hier');
-  for (const name of favorites) if (!picked.has(name)) picked.set(name, 'Un de tes favoris');
-  for (const [name, n] of [...counts].sort((a, b) => b[1] - a[1])) if (n >= 2 && !picked.has(name)) picked.set(name, `Souvent ${slot.habit}`);
+  for (const m of mealsOf(meals, yesterday)) if (slotOf(m.at) === slot) picked.set(m.name, tr('Comme hier'));
+  for (const name of favorites) if (!picked.has(name)) picked.set(name, tr('Un de tes favoris'));
+  for (const [name, n] of [...counts].sort((a, b) => b[1] - a[1])) if (n >= 2 && !picked.has(name)) picked.set(name, tr('Souvent {0}', slot.habit));
   return [...picked].flatMap(([name, why]) => {
     const m = latest(name);
     return m && !eaten.has(name) ? [{ name, why, protein: m.protein, kcal: m.kcal }] : [];
@@ -40,7 +41,7 @@ export function suggestions(meals: Meal[], favorites: string[], now: number): Su
 export function searchFoods(query: string): Food[] {
   const words = normalize(query).split(' ').filter(Boolean);
   if (!words.length) return [];
-  return FOODS.filter((x) => words.every((w) => normalize(x.name).includes(w))).slice(0, 6);
+  return FOODS.filter((x) => words.every((w) => inEveryLanguage(x.name).some((n) => normalize(n).includes(w)))).slice(0, 6);
 }
 
 export const forGrams = (x: { protein: number; kcal: number | null }, grams: number) => ({
@@ -59,7 +60,7 @@ export function parseProduct(json: unknown): Product | null {
   const kcal = Number(n['energy-kcal_100g']);
   const portion = Number(p.serving_quantity);
   return {
-    name: String(p.product_name_fr || p.product_name || 'Produit scanné').slice(0, 60), protein,
+    name: String((getLanguage() === 'fr' && p.product_name_fr) || p.product_name || p.product_name_fr || tr('Produit scanné')).slice(0, 60), protein,
     kcal: n['energy-kcal_100g'] !== undefined && kcal >= 0 && kcal <= 950 ? kcal : null,
     portion: portion > 0 && portion <= 1000 ? portion : 100,
   };

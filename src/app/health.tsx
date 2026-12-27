@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { tr } from '@/i18n';
 import { dayKey, dayTime, num } from '@/lib/format';
 import { connectHealth, HEALTH_SOURCE, openHealthSettings } from '@/lib/health';
 import { syncHealth } from '@/lib/health-sync';
@@ -9,6 +10,9 @@ import { confirm, notice } from '@/ui/dialogs';
 import { useNow } from '@/ui/hooks';
 import { Button, Card, Empty, Page, Row, Txt } from '@/ui/kit';
 import { dailyScreen } from '@/ui/premium';
+
+/** L'application Santé du téléphone, nommée dans la langue affichée. */
+const source = () => tr(HEALTH_SOURCE ?? '');
 
 const hours = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
 
@@ -21,14 +25,14 @@ function Health() {
   const [busy, setBusy] = useState(false);
 
   if (!HEALTH_SOURCE)
-    return <Page><Empty title="Seulement sur téléphone" text="Le lien passe par Apple Santé sur iPhone et par Health Connect sur Android." /></Page>;
+    return <Page><Empty title={tr('Seulement sur téléphone')} text={tr('Le lien passe par Apple Santé sur iPhone et par Health Connect sur Android.')} /></Page>;
 
   const refresh = async (days: number) => {
     try {
       await syncHealth(days);
       return true;
     } catch {
-      notice('Lecture impossible', `Vérifie les autorisations d’Amigains dans ${HEALTH_SOURCE}.`);
+      notice(tr('Lecture impossible'), tr('Vérifie les autorisations d’Amigains dans {0}.', source()));
       return false;
     }
   };
@@ -38,23 +42,23 @@ function Health() {
     if (access === 'ok') {
       setHealthLinked(true);
       await refresh(14);
-    } else if (access === 'refused') notice('Accès refusé', `Tu peux changer d’avis dans ${HEALTH_SOURCE}.`);
-    else notice(`${HEALTH_SOURCE} est introuvable`, 'Installe ou mets à jour cette application, puis réessaie.');
+    } else if (access === 'refused') notice(tr('Accès refusé'), tr('Tu peux changer d’avis dans {0}.', source()));
+    else notice(tr('{0} est introuvable', source()), tr('Installe ou mets à jour cette application, puis réessaie.'));
     setBusy(false);
   };
 
   if (!linked)
     return (
       <Page>
-        <Txt v="title">Le lien avec ta montre</Txt>
-        <Txt c="muted">Si ta montre envoie ses mesures à {HEALTH_SOURCE}, Amigains peut les lire. Tu n’as plus rien à noter.</Txt>
+        <Txt v="title">{tr('Le lien avec ta montre')}</Txt>
+        <Txt c="muted">{tr('Si ta montre envoie ses mesures à {0}, Amigains peut les lire. Tu n’as plus rien à noter.', source())}</Txt>
         <Card>
-          <Info icon="moon" title="Ton sommeil" text="Il remplit la météo du corps avant ta séance." />
-          <Info icon="walk" title="Tes pas" text="Ils comptent dans ta semaine." />
-          <Info icon="heart" title="Ton cœur au repos" text="Pour suivre ta forme sur la durée." />
+          <Info icon="moon" title={tr('Ton sommeil')} text={tr('Il remplit la météo du corps avant ta séance.')} />
+          <Info icon="walk" title={tr('Tes pas')} text={tr('Ils comptent dans ta semaine.')} />
+          <Info icon="heart" title={tr('Ton cœur au repos')} text={tr('Pour suivre ta forme sur la durée.')} />
         </Card>
-        <Info icon="lock" title="Ça reste sur ton téléphone" text="Amigains lit ces trois mesures, n’écrit rien et ne les envoie nulle part." />
-        <Button label={`Relier ${HEALTH_SOURCE}`} busy={busy} onPress={link} />
+        <Info icon="lock" title={tr('Ça reste sur ton téléphone')} text={tr('Amigains lit ces trois mesures, n’écrit rien et ne les envoie nulle part.')} />
+        <Button label={tr('Relier {0}', source())} busy={busy} onPress={link} />
       </Page>
     );
 
@@ -67,25 +71,25 @@ function Health() {
 
   return (
     <Page>
-      <Txt v="title">Aujourd’hui</Txt>
+      <Txt v="title">{tr('Aujourd’hui')}</Txt>
       <Card>
         <Row>
-          <Figure value={now?.sleepMin ? hours(now.sleepMin) : '–'} label="cette nuit" />
-          <Figure value={now?.steps ? num(now.steps) : '–'} label="pas" />
-          <Figure value={now?.restingHr ? String(now.restingHr) : '–'} label="battements par minute" />
+          <Figure value={now?.sleepMin ? hours(now.sleepMin) : '–'} label={tr('cette nuit')} />
+          <Figure value={now?.steps ? num(now.steps) : '–'} label={tr('pas')} />
+          <Figure value={now?.restingHr ? String(now.restingHr) : '–'} label={tr('battements par minute')} />
         </Row>
       </Card>
-      {nights.length > 1 ? <Card><Txt v="heading">Tes nuits, en heures</Txt><Curve line={nights} label="Durée de tes dernières nuits" /></Card> : null}
-      {beats.length > 1 ? <Card><Txt v="heading">Ton cœur au repos</Txt><Curve line={beats} label="Ton cœur au repos ces derniers jours" /><Txt v="small" c="muted">Ce chiffre varie avec la fatigue, le stress ou un rhume. Amigains ne donne pas d’avis médical.</Txt></Card> : null}
+      {nights.length > 1 ? <Card><Txt v="heading">{tr('Tes nuits, en heures')}</Txt><Curve line={nights} label={tr('Durée de tes dernières nuits')} /></Card> : null}
+      {beats.length > 1 ? <Card><Txt v="heading">{tr('Ton cœur au repos')}</Txt><Curve line={beats} label={tr('Ton cœur au repos ces derniers jours')} /><Txt v="small" c="muted">{tr('Ce chiffre varie avec la fatigue, le stress ou un rhume. Amigains ne donne pas d’avis médical.')}</Txt></Card> : null}
       {recent.length ? null : (
-        <Info icon="heart" title="Aucune mesure reçue" text={`Vérifie que ta montre envoie ses données à ${HEALTH_SOURCE} et qu’Amigains a le droit de les lire.`} />
+        <Info icon="heart" title={tr('Aucune mesure reçue')} text={tr('Vérifie que ta montre envoie ses données à {0} et qu’Amigains a le droit de les lire.', source())} />
       )}
-      <Button label="Actualiser" busy={busy} onPress={async () => { setBusy(true); await refresh(14); setBusy(false); }} />
-      <Button kind="plain" label={`Ouvrir ${HEALTH_SOURCE}`} onPress={openHealthSettings} />
+      <Button label={tr('Actualiser')} busy={busy} onPress={async () => { setBusy(true); await refresh(14); setBusy(false); }} />
+      <Button kind="plain" label={tr('Ouvrir {0}', source())} onPress={openHealthSettings} />
       <Button
-        kind="danger" label="Couper le lien"
+        kind="danger" label={tr('Couper le lien')}
         onPress={async () => {
-          if (await confirm('Couper le lien ?', 'Les mesures déjà lues sont effacées d’Amigains. Elles restent dans ta montre.', 'Couper')) setHealthLinked(false);
+          if (await confirm(tr('Couper le lien ?'), tr('Les mesures déjà lues sont effacées d’Amigains. Elles restent dans ta montre.'), tr('Couper'))) setHealthLinked(false);
         }}
       />
     </Page>

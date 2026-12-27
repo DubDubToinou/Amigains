@@ -1,4 +1,5 @@
 import type { Zone } from '@/data/catalog';
+import type { LanguageChoice } from '@/i18n';
 
 export type Objective = 'muscle' | 'force' | 'poids' | 'forme' | 'bienetre';
 
@@ -100,6 +101,8 @@ export type Bonus = { id: string; coins: number; at: number };
 export type Bet = { id: string; amount: number; target: number; at: number; deadline: string };
 
 export type Settings = {
+  /** Langue de l'application, `auto` pour suivre celle du téléphone. */
+  language: LanguageChoice;
   onboarded: boolean;
   objective: Objective;
   weeklyTarget: number;

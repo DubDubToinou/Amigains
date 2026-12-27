@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { PROGRAMS } from '@/data/programs';
+import { savedName, tr } from '@/i18n';
 import { plural } from '@/lib/format';
 import { AUTO, timeLabel, usualTime, WEEK } from '@/lib/schedule';
 import type { Routine, SessionPick, TrainingDay } from '@/lib/types';
@@ -13,9 +14,9 @@ import { TimePicker } from '@/ui/time';
 
 const same = (a: SessionPick, b: SessionPick) => a.type === b.type && (a.type === 'auto' || (b.type !== 'auto' && a.id === b.id));
 const options = (routines: Routine[]): { pick: SessionPick; label: string }[] => [
-  { pick: AUTO, label: 'Choisis pour moi' },
-  ...routines.filter((r) => r.exercises.length).map((r) => ({ pick: { type: 'routine' as const, id: r.id }, label: r.name })),
-  ...PROGRAMS.map((p) => ({ pick: { type: 'program' as const, id: p.id }, label: p.name })),
+  { pick: AUTO, label: tr('Choisis pour moi') },
+  ...routines.filter((r) => r.exercises.length).map((r) => ({ pick: { type: 'routine' as const, id: r.id }, label: savedName(r.name) })),
+  ...PROGRAMS.map((p) => ({ pick: { type: 'program' as const, id: p.id }, label: savedName(p.name) })),
 ];
 
 export default function TrainingScreen() {
@@ -35,8 +36,8 @@ export default function TrainingScreen() {
 
   return (
     <Page>
-      <Txt v="title">Tes jours d’entraînement</Txt>
-      <Txt c="muted">Choisis tes jours, puis la séance et l’heure de chacun.{locked ? '' : ' Tu pourras changer l’heure le matin même.'}</Txt>
+      <Txt v="title">{tr('Tes jours d’entraînement')}</Txt>
+      <Txt c="muted">{tr('Choisis tes jours, puis la séance et l’heure de chacun.{0}', locked ? '' : tr(' Tu pourras changer l’heure le matin même.'))}</Txt>
       <Card>
         <Row style={{ flexWrap: 'wrap' }}>
           {WEEK.map((name, i) => <Chip key={name} label={name} on={days.some((d) => d.weekday === i)} onPress={() => toggle(i)} />)}
@@ -50,7 +51,7 @@ export default function TrainingScreen() {
             {open === d.weekday ? (
               <>
                 <TimePicker value={d.time} onChange={(time) => patch(d.weekday, { time })} />
-                <Txt v="strong">Quelle séance ?</Txt>
+                <Txt v="strong">{tr('Quelle séance ?')}</Txt>
                 <Row style={{ flexWrap: 'wrap' }}>
                   {list.map((o) => (
                     <Chip key={o.pick.type === 'auto' ? 'auto' : o.pick.id} label={o.label} on={same(o.pick, d.pick)} onPress={() => patch(d.weekday, { pick: o.pick })} />
@@ -60,16 +61,16 @@ export default function TrainingScreen() {
             ) : (
               <Row>
                 <Txt c="muted" style={{ flex: 1 }}>{label}, {timeLabel(d.time)}</Txt>
-                <Button kind="plain" label="Modifier" style={{ minHeight: 40, paddingVertical: 6 }} onPress={() => setOpen(d.weekday)} />
+                <Button kind="plain" label={tr('Modifier')} style={{ minHeight: 40, paddingVertical: 6 }} onPress={() => setOpen(d.weekday)} />
               </Row>
             )}
           </Card>
         );
       })}
-      <Button label="Enregistrer" onPress={() => { saveSchedule(days); router.back(); }} />
+      <Button label={tr('Enregistrer')} onPress={() => { saveSchedule(days); router.back(); }} />
       <Info
-        icon="calendar" title={days.length ? `Objectif : ${plural(Math.min(6, days.length), 'séance')} par semaine` : 'Aucun jour choisi'}
-        text={days.length ? 'Ton objectif de la semaine suit tes jours. Les autres jours sont des jours de repos.' : 'Sans jours choisis, je te propose une séance selon ton rythme.'}
+        icon="calendar" title={days.length ? tr('Objectif : {0} par semaine', plural(Math.min(6, days.length), 'séance')) : tr('Aucun jour choisi')}
+        text={days.length ? tr('Ton objectif de la semaine suit tes jours. Les autres jours sont des jours de repos.') : tr('Sans jours choisis, je te propose une séance selon ton rythme.')}
       />
     </Page>
   );

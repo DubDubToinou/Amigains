@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import type { ComponentType } from 'react';
 
+import { tr } from '@/i18n';
 import { allowedPeriod, periodLocked, usePremium } from '@/lib/premium';
 import { PERIODS, type Period } from '@/lib/stats';
 
@@ -20,7 +21,7 @@ export function PremiumCard({ title, text }: { title: string; text: string }) {
         <Txt v="heading" style={{ flex: 1 }}>{title}</Txt>
       </Row>
       <Txt c="muted">{text}</Txt>
-      <Button label="Découvrir Premium" onPress={openPremium} />
+      <Button label={tr('Découvrir Premium')} onPress={openPremium} />
     </Card>
   );
 }
@@ -33,8 +34,8 @@ export function dailyScreen(Screen: ComponentType) {
     return (
       <Page>
         <PremiumCard
-          title="Mon quotidien"
-          text="Bilan du matin, repas, compléments, météo du corps, jours de repos, soirée et montre : tout ce qui compte entre deux séances, au même endroit."
+          title={tr('Mon quotidien')}
+          text={tr('Bilan du matin, repas, compléments, météo du corps, jours de repos, soirée et montre : tout ce qui compte entre deux séances, au même endroit.')}
         />
       </Page>
     );

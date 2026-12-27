@@ -1,18 +1,20 @@
+import { localized } from '@/i18n';
+
 import { dayKey } from './format';
 import { shiftDeadline } from './pause';
 import type { Bet, Pause, Workout } from './types';
 
 export type ShopItem = { id: string; kind: 'bouclier' | 'disques'; name: string; hint: string; price: number };
 
-export const SHOP: ShopItem[] = [
+export const SHOP: ShopItem[] = localized([
   { id: 'bouclier', kind: 'bouclier', name: 'Bouclier de streak', hint: 'Protège une semaine manquée, tout seul', price: 200 },
   { id: 'cuivre', kind: 'disques', name: 'Disques cuivre', hint: '', price: 150 },
   { id: 'glacier', kind: 'disques', name: 'Disques glacier', hint: '', price: 150 },
   { id: 'degrade', kind: 'disques', name: 'Disques dégradés', hint: '', price: 300 },
   { id: 'neon', kind: 'disques', name: 'Disques néon', hint: '', price: 300 },
-];
+], ['name', 'hint']);
 /** Disques compris dans Premium. Les jetons ne les achètent pas. */
-export const PREMIUM_PLATES = [{ id: 'emeraude', name: 'Disques émeraude' }, { id: 'aurore', name: 'Disques aurore' }];
+export const PREMIUM_PLATES = localized([{ id: 'emeraude', name: 'Disques émeraude' }, { id: 'aurore', name: 'Disques aurore' }], ['name']);
 /** Un encouragement doré reste en haut des commentaires. */
 export const GOLD_COMMENT = 30;
 export const MAX_SHIELDS = 2;

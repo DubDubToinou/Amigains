@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 
 import { getExercise } from '@/data/catalog';
 import { OBJECTIVES, type Program } from '@/data/programs';
+import { setLanguage } from '@/i18n';
 import { currentPlan, withPlan } from '@/lib/daily';
 import { addDays, dayKey } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
@@ -67,7 +68,7 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, barKg: 20, plates: 'or' },
+  settings: { language: 'auto', onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
@@ -89,6 +90,7 @@ const write = (job: () => Promise<unknown>) => {
 
 function set(patch: Partial<State>) {
   state = { ...state, ...patch };
+  setLanguage(state.settings.language);
   listeners.forEach((l) => l());
   if (!state.ready) return;
   // Les séances ont chacune leur clé : Android limite la taille d'une entrée.
@@ -124,6 +126,7 @@ export async function loadStore() {
   if (saved.settings && !('morning' in saved.settings)) saved.settings = { ...(saved.settings as Settings), reminders: initial.settings.reminders };
   const workouts = newestFirst(rows.flatMap(([, v]) => (v ? [JSON.parse(v) as Workout] : [])));
   state = { ...initial, ...saved, settings: { ...initial.settings, ...saved.settings }, workouts, ready: true };
+  setLanguage(state.settings.language);
   listeners.forEach((l) => l());
 }
 

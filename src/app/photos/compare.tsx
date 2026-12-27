@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { PanResponder, Switch, View } from 'react-native';
 
 import { exerciseName } from '@/data/catalog';
+import { tr } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { dayLabel, dayTime, kg, num, plural } from '@/lib/format';
 import { photoUri } from '@/lib/photo-files';
@@ -39,7 +40,7 @@ export default function Compare() {
   const a = list.find((p) => p.id === picked.a) ?? list[0];
   const b = list.find((p) => p.id === picked.b) ?? list.at(-1);
   if (!a || !b || a === b)
-    return <Page><Empty title="Il faut deux photos" text="Prends-en une par mois, dans la même pose, pour les comparer ici." action={<Button label="Prendre une photo" onPress={() => router.replace('/photos/new')} />} /></Page>;
+    return <Page><Empty title={tr('Il faut deux photos')} text={tr('Prends-en une par mois, dans la même pose, pour les comparer ici.')} action={<Button label={tr('Prendre une photo')} onPress={() => router.replace('/photos/new')} />} /></Page>;
 
   const [from, to] = [dayTime(a.date) - 43200000, dayTime(b.date) + 43200000];
   const between = workouts.filter((w) => w.startedAt >= from && w.startedAt < to);
@@ -55,14 +56,14 @@ export default function Compare() {
     try {
       router.push({ pathname: '/post-new', params: { photo: await capture(view) } });
     } catch {
-      notice('Partage impossible', 'L’image n’a pas pu être préparée. Réessaie.');
+      notice(tr('Partage impossible'), tr('L’image n’a pas pu être préparée. Réessaie.'));
     }
   };
 
   return (
     <Page>
-      <Txt v="title">Ton évolution</Txt>
-      <Txt c="muted">Du {dayLabel(a.date)} au {dayLabel(b.date)}</Txt>
+      <Txt v="title">{tr('Ton évolution')}</Txt>
+      <Txt c="muted">{tr('Du {0} au {1}', dayLabel(a.date), dayLabel(b.date))}</Txt>
       {poses.length > 1 ? (
         <Row style={{ flexWrap: 'wrap' }}>
           {poses.map((p) => <Chip key={p.value} label={p.label} on={p.value === pose} onPress={() => { setPose(p.value); setPicked({}); }} />)}
@@ -74,7 +75,7 @@ export default function Compare() {
           <View style={{ flexDirection: 'row' }}>
             {[a, b].map((p) => (
               <View key={p.id} style={{ flex: 1, height: 300, overflow: 'hidden' }}>
-                <Image source={{ uri: photoUri(p.file) }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={`Photo du ${dayLabel(p.date)}`} />
+                <Image source={{ uri: photoUri(p.file) }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={tr('Photo du {0}', dayLabel(p.date))} />
                 {hideFace ? <FaceMask x={46} y={14} /> : null}
                 <Txt v="label" style={{ position: 'absolute', left: 8, bottom: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden', backgroundColor: '#06140E', color: '#EDF7F1' }}>
                   {dayLabel(p.date)}
@@ -83,7 +84,7 @@ export default function Compare() {
             ))}
           </View>
           <Row style={{ padding: 14, justifyContent: 'space-between' }}>
-            <Txt v="strong" c="onGloss">{plural(between.length, 'séance')}{!hideWeight && change !== null ? `, ${change > 0 ? '+' : ''}${kg(change)}` : ''}</Txt>
+            <Txt v="strong" c="onGloss">{plural(between.length, tr('séance'))}{!hideWeight && change !== null ? `, ${change > 0 ? '+' : ''}${kg(change)}` : ''}</Txt>
             <Txt v="strong" c="onGlossMuted">Amigains</Txt>
           </Row>
         </View>
@@ -93,7 +94,7 @@ export default function Compare() {
         <Card>
           {(['a', 'b'] as const).map((side) => (
             <View key={side} style={{ gap: 8 }}>
-              <Txt v="strong">{side === 'a' ? 'Avant' : 'Après'}</Txt>
+              <Txt v="strong">{side === 'a' ? tr('Avant') : tr('Après')}</Txt>
               <Row style={{ flexWrap: 'wrap' }}>
                 {list.filter((p) => (side === 'a' ? p !== b : p !== a)).map((p) => (
                   <Chip key={p.id} label={dayLabel(p.date)} on={p === (side === 'a' ? a : b)} onPress={() => setPicked({ a: a.id, b: b.id, [side]: p.id })} />
@@ -107,33 +108,33 @@ export default function Compare() {
       {sharing ? (
         <>
           <Card>
-            <Txt v="heading">Avant de partager</Txt>
+            <Txt v="heading">{tr('Avant de partager')}</Txt>
             <Row>
-              <Txt style={{ flex: 1 }}>Cacher mon visage</Txt>
-              <Switch accessibilityLabel="Cacher mon visage" value={hideFace} onValueChange={setHideFace} trackColor={{ true: c.accent }} />
+              <Txt style={{ flex: 1 }}>{tr('Cacher mon visage')}</Txt>
+              <Switch accessibilityLabel={tr('Cacher mon visage')} value={hideFace} onValueChange={setHideFace} trackColor={{ true: c.accent }} />
             </Row>
-            {hideFace ? <Txt v="small" c="muted">Fais glisser chaque rond sur ton visage, puis vérifie l’image ci-dessus : c’est exactement elle qui partira.</Txt> : null}
+            {hideFace ? <Txt v="small" c="muted">{tr('Fais glisser chaque rond sur ton visage, puis vérifie l’image ci-dessus : c’est exactement elle qui partira.')}</Txt> : null}
             {change !== null ? (
               <Row>
-                <Txt style={{ flex: 1 }}>Cacher mon poids</Txt>
-                <Switch accessibilityLabel="Cacher mon poids" value={hideWeight} onValueChange={setHideWeight} trackColor={{ true: c.accent }} />
+                <Txt style={{ flex: 1 }}>{tr('Cacher mon poids')}</Txt>
+                <Switch accessibilityLabel={tr('Cacher mon poids')} value={hideWeight} onValueChange={setHideWeight} trackColor={{ true: c.accent }} />
               </Row>
             ) : null}
           </Card>
-          <Button label="Partager dans Amigains" onPress={toApp} />
+          <Button label={tr('Partager dans Amigains')} onPress={toApp} />
           <ShareButtons view={view} />
-          <Button kind="plain" label="Garder pour moi" onPress={() => setSharing(false)} />
+          <Button kind="plain" label={tr('Garder pour moi')} onPress={() => setSharing(false)} />
         </>
       ) : (
         <>
           <Card>
             <Row style={{ alignItems: 'flex-start' }}>
-              <Figure value={num(between.length)} label={between.length > 1 ? 'séances' : 'séance'} />
+              <Figure value={num(between.length)} label={between.length > 1 ? tr('séances') : tr('séance')} />
               {gain > 0 && main ? <Figure value={`+${kg(gain)}`} label={exerciseName(main).toLowerCase()} /> : null}
             </Row>
           </Card>
-          <Button kind="plain" icon="share" label="Partager" onPress={() => setSharing(true)} />
-          <Info icon="lock" color="gold" title="Rien n’est encore parti" text="Partager ouvre d’abord un aperçu, avec ton visage et ton poids cachés." />
+          <Button kind="plain" icon="share" label={tr('Partager')} onPress={() => setSharing(true)} />
+          <Info icon="lock" color="gold" title={tr('Rien n’est encore parti')} text={tr('Partager ouvre d’abord un aperçu, avec ton visage et ton poids cachés.')} />
         </>
       )}
     </Page>
@@ -163,7 +164,7 @@ function Slider({ a, b }: { a: Photo; b: Photo }) {
   return (
     <View
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)} {...pan.panHandlers}
-      accessible accessibilityRole="adjustable" accessibilityLabel={`Comparer le ${dayLabel(a.date)} et le ${dayLabel(b.date)}`}
+      accessible accessibilityRole="adjustable" accessibilityLabel={tr('Comparer le {0} et le {1}', dayLabel(a.date), dayLabel(b.date))}
       accessibilityValue={{ min: 0, max: 100, now: width ? Math.round((cut / width) * 100) : 50 }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 0.1 : -0.1)}

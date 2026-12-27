@@ -4,6 +4,7 @@ import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 import {
   EQUIPMENTS, searchExercises, ZONES, type Equipment, type Exercise, type Zone,
 } from '@/data/catalog';
+import { tr } from '@/i18n';
 import { plural } from '@/lib/format';
 import { useStore } from '@/store/store';
 
@@ -45,15 +46,15 @@ export function ExerciseList({
           }}>
           <Icon name="search" size={20} color={c.muted} />
           <TextInput
-            accessibilityLabel="Rechercher un exercice" placeholder="Développé couché, squat, dos…"
+            accessibilityLabel={tr('Rechercher un exercice')} placeholder={tr('Développé couché, squat, dos…')}
             placeholderTextColor={c.muted} value={query} onChangeText={setQuery} autoCorrect={false}
             clearButtonMode="while-editing" style={{ flex: 1, height: 46, fontFamily: FONT.regular, fontSize: 16, color: c.text }}
           />
         </View>
         <Chips>
-          <Chip label="Favoris" on={onlyFav} onPress={() => setOnlyFav(!onlyFav)} />
-          <Chip label="Avec machine" on={kind === 'machine'} onPress={() => pickKind('machine')} />
-          <Chip label="Sans machine" on={kind === 'libre'} onPress={() => pickKind('libre')} />
+          <Chip label={tr('Favoris')} on={onlyFav} onPress={() => setOnlyFav(!onlyFav)} />
+          <Chip label={tr('Avec machine')} on={kind === 'machine'} onPress={() => pickKind('machine')} />
+          <Chip label={tr('Sans machine')} on={kind === 'libre'} onPress={() => pickKind('libre')} />
           {(Object.keys(EQUIPMENTS) as Equipment[]).map((e) => (
             <Chip
               key={e} label={EQUIPMENTS[e]} on={equipment === e}
@@ -79,8 +80,8 @@ export function ExerciseList({
         ListEmptyComponent={
           <Txt c="muted">
             {onlyFav && !favorites.length
-              ? 'Touche l’étoile sur la fiche d’un exercice pour le retrouver ici.'
-              : 'Aucun exercice ne correspond. Retire un filtre ou essaie un autre mot.'}
+              ? tr('Touche l’étoile sur la fiche d’un exercice pour le retrouver ici.')
+              : tr('Aucun exercice ne correspond. Retire un filtre ou essaie un autre mot.')}
           </Txt>
         }
         renderItem={({ item }) => {

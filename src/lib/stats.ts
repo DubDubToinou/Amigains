@@ -1,17 +1,18 @@
 import { getExercise, type Zone } from '@/data/catalog';
+import { localized } from '@/i18n';
 
 import { dayKey } from './format';
 import type { Workout } from './types';
 import { bestOf, exerciseVolume, previousWeek, weekStart, workSets, type Best } from './workout';
 
 export type Period = 'week' | 'month' | 'quarter' | 'year' | 'all';
-export const PERIODS: { value: Period; label: string; days: number | null }[] = [
+export const PERIODS: { value: Period; label: string; days: number | null }[] = localized([
   { value: 'week', label: '7 j', days: 7 },
   { value: 'month', label: '30 j', days: 30 },
   { value: 'quarter', label: '3 mois', days: 90 },
   { value: 'year', label: '1 an', days: 365 },
   { value: 'all', label: 'Tout', days: null },
-];
+], ['label']);
 
 const midnight = (now: number, daysBack: number) => {
   const d = new Date(now);

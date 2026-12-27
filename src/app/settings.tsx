@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Platform, Pressable, Share } from 'react-native';
 
+import { tr } from '@/i18n';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
 import { deleteMyPhotos, fetchBlocks, unblockAll } from '@/lib/community';
 import { num, plural } from '@/lib/format';
@@ -32,52 +33,52 @@ export default function Settings() {
       {premium.onSale ? (
         <Card style={{ paddingVertical: 8 }}>
           <ListRow
-            title="Amigains Premium" subtitle={premium.access === 'premium' ? 'Actif. Merci !' : 'Mon quotidien, programmes illimités, analyses'}
+            title={tr('Amigains Premium')} subtitle={premium.access === 'premium' ? tr('Actif. Merci !') : tr('Mon quotidien, programmes illimités, analyses')}
             left={<Icon name="star" color={c.gold} />} onPress={openPremium}
           />
         </Card>
       ) : null}
       <Card>
-        <Txt v="heading">Séances par semaine</Txt>
+        <Txt v="heading">{tr('Séances par semaine')}</Txt>
         <TargetPicker value={s.weeklyTarget} onChange={setWeeklyTarget} />
         <WeekBar done={p.week.done} target={p.week.target} />
-        <Txt v="small" c="muted">Le changement vaut dès cette semaine. Les semaines passées ne bougent pas.</Txt>
+        <Txt v="small" c="muted">{tr('Le changement vaut dès cette semaine. Les semaines passées ne bougent pas.')}</Txt>
       </Card>
       <Card>
-        <ListRow title="Mes jours d’entraînement" subtitle="Jours, séances et heures habituelles" onPress={() => router.push('/training')} />
+        <ListRow title={tr('Mes jours d’entraînement')} subtitle={tr('Jours, séances et heures habituelles')} onPress={() => router.push('/training')} />
       </Card>
-      <Txt v="heading">Mon objectif</Txt>
+      <Txt v="heading">{tr('Mon objectif')}</Txt>
       <ObjectivePicker value={s.objective} onChange={(objective) => updateSettings({ objective })} />
       <Card>
-        <Txt v="heading">Poids de ma barre</Txt>
+        <Txt v="heading">{tr('Poids de ma barre')}</Txt>
         <Row style={{ flexWrap: 'wrap' }}>
           {[20, 15, 10, 7].map((n) => <Chip key={n} label={`${num(n)} kg`} on={s.barKg === n} onPress={() => updateSettings({ barKg: n })} />)}
         </Row>
-        <Txt v="small" c="muted">Sert à calculer les disques à charger de chaque côté.</Txt>
+        <Txt v="small" c="muted">{tr('Sert à calculer les disques à charger de chaque côté.')}</Txt>
       </Card>
       {Platform.OS === 'web' ? null : (
         <Card>
-          <ListRow title="Notifications" subtitle="Bilan du matin, séances, soirée, semaine" onPress={() => router.push('/notifications')} />
+          <ListRow title={tr('Notifications')} subtitle={tr('Bilan du matin, séances, soirée, semaine')} onPress={() => router.push('/notifications')} />
         </Card>
       )}
       <Card>
-        <Txt v="heading">Mes données</Txt>
+        <Txt v="heading">{tr('Mes données')}</Txt>
         <Button
-          kind="plain" label="Exporter mes données"
+          kind="plain" label={tr('Exporter mes données')}
           onPress={() => {
             const { ready: _r, synced: _s, deleted: _d, ...data } = getState();
-            void Share.share({ message: JSON.stringify(data) }).catch(() => notice('Partage impossible', 'Cet appareil ne le permet pas.'));
+            void Share.share({ message: JSON.stringify(data) }).catch(() => notice(tr('Partage impossible'), tr('Cet appareil ne le permet pas.')));
           }}
         />
         <Button
-          kind="danger" label="Tout effacer sur ce téléphone"
+          kind="danger" label={tr('Tout effacer sur ce téléphone')}
           onPress={async () => {
             const ok = await confirm(
-              'Tout effacer ?',
+              tr('Tout effacer ?'),
               session
-                ? 'Séances, objectifs, photos et réglages seront effacés de ce téléphone et ton compte sera déconnecté. Les séances sauvegardées sur ton compte restent en ligne.'
-                : 'Séances, objectifs, photos et réglages seront perdus définitivement.',
-              'Tout effacer',
+                ? tr('Séances, objectifs, photos et réglages seront effacés de ce téléphone et ton compte sera déconnecté. Les séances sauvegardées sur ton compte restent en ligne.')
+                : tr('Séances, objectifs, photos et réglages seront perdus définitivement.'),
+              tr('Tout effacer'),
             );
             if (!ok) return;
             if (session) await signOut();
@@ -88,28 +89,28 @@ export default function Settings() {
       </Card>
       {session ? (
         <Card>
-          <Txt v="heading">Mon compte</Txt>
+          <Txt v="heading">{tr('Mon compte')}</Txt>
           <Button
-            kind="plain" label="Débloquer des personnes"
+            kind="plain" label={tr('Débloquer des personnes')}
             onPress={() =>
               attempt(async () => {
                 const n = (await fetchBlocks()).length;
-                if (!n) return notice('Personne n’est bloqué');
-                if (await confirm('Débloquer tout le monde ?', `Tu as bloqué ${plural(n, 'personne')}.`, 'Débloquer')) await unblockAll(session.user.id);
+                if (!n) return notice(tr('Personne n’est bloqué'));
+                if (await confirm(tr('Débloquer tout le monde ?'), tr('Tu as bloqué {0}.', plural(n, 'personne')), tr('Débloquer'))) await unblockAll(session.user.id);
               })
             }
           />
           <Button
-            kind="plain" label="Se déconnecter"
+            kind="plain" label={tr('Se déconnecter')}
             onPress={() => attempt(signOut)}
           />
           <Button
-            kind="danger" busy={busy} label="Supprimer mon compte"
+            kind="danger" busy={busy} label={tr('Supprimer mon compte')}
             onPress={async () => {
               const ok = await confirm(
-                'Supprimer ton compte ?',
-                `Ton profil, tes publications et tes séances en ligne seront supprimés définitivement. Celles de ce téléphone restent.${premium.renews ? ' Ton abonnement Premium, lui, continue : arrête-le d’abord depuis la page Premium.' : ''}`,
-                'Supprimer',
+                tr('Supprimer ton compte ?'),
+                tr('Ton profil, tes publications et tes séances en ligne seront supprimés définitivement. Celles de ce téléphone restent.{0}', premium.renews ? tr(' Ton abonnement Premium, lui, continue : arrête-le d’abord depuis la page Premium.') : ''),
+                tr('Supprimer'),
               );
               if (!ok) return;
               setBusy(true);
@@ -123,10 +124,10 @@ export default function Settings() {
         </Card>
       ) : null}
       <Txt v="small" c="muted">
-        Catalogue d’exercices : exercises-dataset, © 2026 Hasan Emir Yıldırım, licence MIT. Noms français : Amigains.
+        {tr('Catalogue d’exercices : exercises-dataset, © 2026 Hasan Emir Yıldırım, licence MIT. Noms français : Amigains.')}
       </Txt>
       <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync('https://repdb.co')}>
-        <Txt v="small" c="accent">Exercise data by RepDB (repdb.co)</Txt>
+        <Txt v="small" c="accent">{tr('Exercise data by RepDB (repdb.co)')}</Txt>
       </Pressable>
     </Page>
   );

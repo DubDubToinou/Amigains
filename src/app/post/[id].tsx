@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { addComment, deleteComment, fetchComments, fetchPost, type Comment } from '@/lib/community';
 import { GOLD_COMMENT } from '@/lib/economy';
 import { ago } from '@/lib/format';
@@ -24,9 +25,9 @@ function PostView({ id, me }: { id: string; me: string }) {
     const [post, comments] = await Promise.all([fetchPost(id, me), fetchComments(id)]);
     return { post, comments };
   }, `${id} ${me}`);
-  if (!data) return error ? <Empty title="Chargement impossible" text={error} /> : <Loading />;
+  if (!data) return error ? <Empty title={tr('Chargement impossible')} text={error} /> : <Loading />;
   const { post, comments } = data;
-  if (!post) return <Empty title="Publication indisponible" text="Elle a été supprimée ou n’est pas visible." />;
+  if (!post) return <Empty title={tr('Publication indisponible')} text={tr('Elle a été supprimée ou n’est pas visible.')} />;
   return (
     <>
       <PostCard open post={post} me={me} onChange={(n) => setData({ ...data, post: n })} onGone={() => router.back()} />
@@ -37,15 +38,15 @@ function PostView({ id, me }: { id: string; me: string }) {
           ))}
         </Card>
       ) : null}
-      <Field label="Ton commentaire" value={text} onChangeText={setText} multiline maxLength={500} />
+      <Field label={tr('Ton commentaire')} value={text} onChangeText={setText} multiline maxLength={500} />
       {post.author.id === me ? null : (
         <Row>
-          <Chip label={`En or, ${GOLD_COMMENT} jetons`} on={gold} onPress={() => setGold(!gold && coins >= GOLD_COMMENT)} />
-          <Txt v="small" c="muted" style={{ flex: 1 }}>{coins >= GOLD_COMMENT ? 'Il reste en haut des commentaires.' : `Tu as ${coins} jetons.`}</Txt>
+          <Chip label={tr('En or, {0} jetons', GOLD_COMMENT)} on={gold} onPress={() => setGold(!gold && coins >= GOLD_COMMENT)} />
+          <Txt v="small" c="muted" style={{ flex: 1 }}>{coins >= GOLD_COMMENT ? tr('Il reste en haut des commentaires.') : tr('Tu as {0} jetons.', coins)}</Txt>
         </Row>
       )}
       <Button
-        label="Envoyer" busy={busy} disabled={!text.trim()}
+        label={tr('Envoyer')} busy={busy} disabled={!text.trim()}
         onPress={async () => {
           setBusy(true);
           if (await attempt(() => addComment(id, text, gold))) {
@@ -71,18 +72,18 @@ function CommentRow({ comment, me, canDelete, onGone }: { comment: Comment; me: 
         <View style={{ flex: 1 }}>
           <Txt v="small" c="muted">{comment.author.display_name}, {ago(Date.parse(comment.created_at), now)}</Txt>
           <Txt v={comment.gold ? 'strong' : 'body'}>{comment.body}</Txt>
-          {comment.gold ? <Txt v="label" c="gold">Encouragement en or</Txt> : null}
+          {comment.gold ? <Txt v="label" c="gold">{tr('Encouragement en or')}</Txt> : null}
         </View>
         {canDelete ? (
           <IconButton
-            icon="trash" size={18} label="Supprimer le commentaire"
+            icon="trash" size={18} label={tr('Supprimer le commentaire')}
             onPress={async () => {
               if (await attempt(() => deleteComment(comment.id))) onGone();
             }}
           />
         ) : null}
         {comment.author.id === me ? null : (
-          <IconButton icon="more" size={18} label="Signaler ou bloquer" onPress={() => setMenu(!menu)} />
+          <IconButton icon="more" size={18} label={tr('Signaler ou bloquer')} onPress={() => setMenu(!menu)} />
         )}
       </Row>
       {menu ? <SafetyMenu type="comment" id={comment.id} authorId={comment.author.id} onHidden={onGone} /> : null}

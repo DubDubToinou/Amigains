@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { fetchFeed, fetchProfile, setFollow } from '@/lib/community';
 import { plural } from '@/lib/format';
 import { useLoad } from '@/ui/hooks';
@@ -20,9 +21,9 @@ function User({ id, me }: { id: string; me: string }) {
     const [who, posts] = await Promise.all([fetchProfile(id, me), fetchFeed(me, { author: id })]);
     return { who, posts };
   }, `${id} ${me}`);
-  if (!data) return error ? <Empty title="Chargement impossible" text={error} /> : <Loading />;
+  if (!data) return error ? <Empty title={tr('Chargement impossible')} text={error} /> : <Loading />;
   const { who, posts } = data;
-  if (!who) return <Empty title="Profil indisponible" text="Ce compte n’existe plus ou n’est pas visible." />;
+  if (!who) return <Empty title={tr('Profil indisponible')} text={tr('Ce compte n’existe plus ou n’est pas visible.')} />;
   const p = who.profile;
   const mine = id === me;
   return (
@@ -34,32 +35,32 @@ function User({ id, me }: { id: string; me: string }) {
             <Txt v="title">{p.display_name}</Txt>
             <Txt c="muted">@{p.username}</Txt>
           </View>
-          {mine ? null : <IconButton icon="more" label="Signaler ou bloquer" onPress={() => setMenu(!menu)} />}
+          {mine ? null : <IconButton icon="more" label={tr('Signaler ou bloquer')} onPress={() => setMenu(!menu)} />}
         </Row>
         {menu ? <SafetyMenu type="profile" id={id} authorId={id} onHidden={() => router.back()} /> : null}
         {p.bio ? <Txt>{p.bio}</Txt> : null}
         <Txt v="small" c="muted">
           {plural(who.followers, 'abonné')}, {plural(who.following, 'abonnement')}
-          {who.followed && who.followsMe ? '. Vous êtes amis' : who.followsMe ? '. Te suit déjà' : ''}
+          {who.followed && who.followsMe ? tr('. Vous êtes amis') : who.followsMe ? tr('. Te suit déjà') : ''}
         </Txt>
         {p.instagram ? (
           <Button
-            kind="plain" label={`Instagram : @${p.instagram}`}
+            kind="plain" label={tr('Instagram : @{0}', p.instagram)}
             onPress={() => WebBrowser.openBrowserAsync(`https://www.instagram.com/${encodeURIComponent(p.instagram!)}/`)}
           />
         ) : null}
         {mine ? (
-          <Button kind="plain" label="Modifier mon profil" onPress={() => router.push('/profile-edit')} />
+          <Button kind="plain" label={tr('Modifier mon profil')} onPress={() => router.push('/profile-edit')} />
         ) : (
           <Button
-            kind={who.followed ? 'plain' : 'primary'} label={who.followed ? 'Se désabonner' : 'S’abonner'}
+            kind={who.followed ? 'plain' : 'primary'} label={who.followed ? tr('Se désabonner') : tr('S’abonner')}
             onPress={async () => {
               if (await attempt(() => setFollow(id, me, !who.followed))) await reload();
             }}
           />
         )}
       </Card>
-      {posts.length ? null : <Txt c="muted">Aucune publication pour l’instant.</Txt>}
+      {posts.length ? null : <Txt c="muted">{tr('Aucune publication pour l’instant.')}</Txt>}
       {posts.map((x) => (
         <PostCard
           key={x.id} post={x} me={me}

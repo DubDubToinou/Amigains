@@ -7,6 +7,7 @@
 import { exerciseName, getExercise, isMachine, type Zone } from '@/data/catalog';
 
 import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
+import { localized, tr } from '@/i18n';
 
 import { betState } from './economy';
 import { dayKey, daysBetween, dayTime, num, plural } from './format';
@@ -69,10 +70,10 @@ const zone = (id: string, label: string, zones: Zone[]): QuestDef => ({
   id, label, target: 1, coins: 15, value: (s) => (zones.some((z) => s.zones.has(z)) ? 1 : 0),
 });
 
-const DAILY_MAIN: QuestDef = {
+const DAILY_MAIN: QuestDef = localized({
   id: 'seance', label: 'Terminer une séance', target: 1, coins: 20, value: (s) => s.sessions,
-};
-const DAILY_POOL: QuestDef[] = [
+}, ['label']);
+const DAILY_POOL: QuestDef[] = localized([
   { id: 'series', label: 'Valider 12 séries', target: 12, coins: 15, value: (s) => s.sets },
   { id: 'exercices', label: 'Faire 4 exercices différents', target: 4, coins: 15, value: (s) => s.exercises.size },
   { id: 'minutes', label: "S'entraîner 30 minutes", target: 30, coins: 15, value: (s) => s.minutes },
@@ -83,19 +84,19 @@ const DAILY_POOL: QuestDef[] = [
   zone('dos', 'Travailler le dos', ['dos']),
   zone('abdos', 'Travailler les abdos', ['abdos']),
   zone('haut', 'Travailler les pectoraux ou les épaules', ['pectoraux', 'epaules']),
-];
-const WEEKLY_POOL: QuestDef[] = [
+], ['label']);
+const WEEKLY_POOL: QuestDef[] = localized([
   { id: 'series', label: 'Valider 40 séries', target: 40, coins: 60, value: (s) => s.sets },
   { id: 'zones', label: 'Travailler 4 zones du corps', target: 4, coins: 60, value: (s) => s.zones.size },
   { id: 'minutes', label: "S'entraîner 2 heures", target: 120, coins: 60, value: (s) => s.minutes },
   { id: 'record', label: 'Battre un record', target: 1, coins: 60, value: (s) => s.records },
   { id: 'exercices', label: 'Faire 12 exercices différents', target: 12, coins: 60, value: (s) => s.exercises.size },
-];
-const MONTHLY: QuestDef[] = [
+], ['label']);
+const MONTHLY: QuestDef[] = localized([
   { id: 'seances', label: 'Terminer 12 séances', target: 12, coins: 250, value: (s) => s.sessions },
   { id: 'volume', label: 'Soulever 40 tonnes', target: 40000, coins: 250, value: (s) => s.volume },
   { id: 'minutes', label: "S'entraîner 10 heures", target: 600, coins: 250, value: (s) => s.minutes },
-];
+], ['label']);
 
 export function hash(text: string): number {
   let h = 2166136261;
@@ -122,11 +123,11 @@ export type Badge = {
   id: string; kind: BadgeKind; label: string; target: number; current: number; coins: number; done: boolean;
 };
 const BADGES: { kind: BadgeKind; steps: number[]; label: (n: number) => string }[] = [
-  { kind: 'sessions', steps: [1, 10, 25, 50, 100, 250], label: (n) => (n === 1 ? 'Première séance' : `${n} séances`) },
-  { kind: 'streak', steps: [2, 4, 8, 12, 26, 52], label: (n) => `Streak de ${n} semaines` },
-  { kind: 'volume', steps: [10, 50, 100, 250, 500, 1000], label: (n) => `${n} tonnes soulevées` },
-  { kind: 'exercises', steps: [10, 25, 50, 100], label: (n) => `${n} exercices différents` },
-  { kind: 'records', steps: [1, 10, 25, 50], label: (n) => (n === 1 ? 'Premier record' : `${n} records`) },
+  { kind: 'sessions', steps: [1, 10, 25, 50, 100, 250], label: (n) => (n === 1 ? tr('Première séance') : tr('{0} séances', n)) },
+  { kind: 'streak', steps: [2, 4, 8, 12, 26, 52], label: (n) => tr('Streak de {0} semaines', n) },
+  { kind: 'volume', steps: [10, 50, 100, 250, 500, 1000], label: (n) => tr('{0} tonnes soulevées', n) },
+  { kind: 'exercises', steps: [10, 25, 50, 100], label: (n) => tr('{0} exercices différents', n) },
+  { kind: 'records', steps: [1, 10, 25, 50], label: (n) => (n === 1 ? tr('Premier record') : tr('{0} records', n)) },
 ];
 
 export type Progress = {
@@ -202,7 +203,7 @@ function questsFor(period: Period, key: string, stats: Stats, weeklyTarget: numb
       : period === 'week'
         ? [
             {
-              id: 'objectif', label: 'Atteindre ton objectif hebdomadaire', target: weeklyTarget, coins: 100,
+              id: 'objectif', label: tr('Atteindre ton objectif hebdomadaire'), target: weeklyTarget, coins: 100,
               value: (s: Stats) => s.sessions,
             },
             ...draw(WEEKLY_POOL, 2, key),
@@ -218,13 +219,13 @@ function questsFor(period: Period, key: string, stats: Stats, weeklyTarget: numb
 }
 
 /** Zones proposées ensemble dans un défi. */
-export const ZONE_QUEST: Record<string, { label: string; zones: Zone[] }> = {
+export const ZONE_QUEST: Record<string, { label: string; zones: Zone[] }> = localized({
   jambes: { label: 'Travailler les jambes', zones: ['cuisses', 'mollets'] },
   dos: { label: 'Travailler le dos', zones: ['dos'] },
   abdos: { label: 'Travailler les abdos', zones: ['abdos'] },
   haut: { label: 'Travailler les pectoraux ou les épaules', zones: ['pectoraux', 'epaules'] },
   bras: { label: 'Travailler les bras', zones: ['bras'] },
-};
+}, ['label']);
 
 /** Texte et avancement d'un défi adapté. */
 function readDaily(q: DailyQuest, date: string, s: Stats, life: Life): { label: string; value: number } {
@@ -232,26 +233,26 @@ function readDaily(q: DailyQuest, date: string, s: Stats, life: Life): { label: 
   const rest = life.rests.find((x) => x.date === date);
   const flag = (x: unknown) => (x ? 1 : 0);
   switch (q.kind) {
-    case 'seance': return { label: 'Terminer une séance', value: s.sessions };
-    case 'series': return { label: `Valider ${plural(n, 'série')}`, value: s.sets };
-    case 'exercices': return { label: n > 1 ? `Faire ${n} exercices différents` : 'Faire un exercice', value: s.exercises.size };
-    case 'minutes': return { label: `S'entraîner ${n} minutes`, value: s.minutes };
-    case 'volume': return { label: `Soulever ${num(n)} kg au total`, value: s.volume };
-    case 'etirement': return { label: 'Faire un étirement', value: s.stretches };
-    case 'libre': return { label: 'Faire un exercice sans machine', value: s.free };
-    case 'cardio': return { label: `Faire ${n} minutes de cardio`, value: s.cardio };
-    case 'lourd': return { label: `Faire ${n} séries de 3 à 6 répétitions`, value: s.heavy };
-    case 'longues': return { label: `Faire ${n} séries de 12 répétitions ou plus`, value: s.long };
+    case 'seance': return { label: tr('Terminer une séance'), value: s.sessions };
+    case 'series': return { label: tr('Valider {0}', plural(n, 'série')), value: s.sets };
+    case 'exercices': return { label: n > 1 ? tr('Faire {0} exercices différents', n) : tr('Faire un exercice'), value: s.exercises.size };
+    case 'minutes': return { label: tr('S\'entraîner {0} minutes', n), value: s.minutes };
+    case 'volume': return { label: tr('Soulever {0} kg au total', num(n)), value: s.volume };
+    case 'etirement': return { label: tr('Faire un étirement'), value: s.stretches };
+    case 'libre': return { label: tr('Faire un exercice sans machine'), value: s.free };
+    case 'cardio': return { label: tr('Faire {0} minutes de cardio', n), value: s.cardio };
+    case 'lourd': return { label: tr('Faire {0} séries de 3 à 6 répétitions', n), value: s.heavy };
+    case 'longues': return { label: tr('Faire {0} séries de 12 répétitions ou plus', n), value: s.long };
     case 'zone': {
       const z = ZONE_QUEST[q.arg ?? ''];
-      return { label: z?.label ?? 'Travailler une zone', value: flag(z?.zones.some((x) => s.zones.has(x))) };
+      return { label: z?.label ?? tr('Travailler une zone'), value: flag(z?.zones.some((x) => s.zones.has(x))) };
     }
     case 'objectif':
-      return { label: `Avancer vers ton objectif : ${exerciseName(q.arg ?? '')}`, value: flag(s.exercises.has(q.arg ?? '')) };
-    case 'repos': return { label: 'Noter ton jour de repos', value: flag(rest) };
-    case 'marche': return { label: 'Marcher 30 minutes, à ton allure', value: flag(rest?.kind === 'marche') };
-    case 'meteo': return { label: 'Répondre à la météo du corps', value: flag(life.checks.some((x) => x.date === date)) };
-    case 'soiree': return { label: 'Faire ta soirée de récupération', value: flag(life.evenings.some((x) => x.date === date)) };
+      return { label: tr('Avancer vers ton objectif : {0}', exerciseName(q.arg ?? '')), value: flag(s.exercises.has(q.arg ?? '')) };
+    case 'repos': return { label: tr('Noter ton jour de repos'), value: flag(rest) };
+    case 'marche': return { label: tr('Marcher 30 minutes, à ton allure'), value: flag(rest?.kind === 'marche') };
+    case 'meteo': return { label: tr('Répondre à la météo du corps'), value: flag(life.checks.some((x) => x.date === date)) };
+    case 'soiree': return { label: tr('Faire ta soirée de récupération'), value: flag(life.evenings.some((x) => x.date === date)) };
   }
 }
 

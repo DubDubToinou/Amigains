@@ -2,7 +2,8 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { exerciseName, ZONES, type Zone } from '@/data/catalog';
-import { dateLabel, plural, volumeLabel } from '@/lib/format';
+import { tr } from '@/i18n';
+import { dateLabel, plural, shortDate, volumeLabel } from '@/lib/format';
 import { byMuscle, byZone, split, topExercises, weeklySets, type Period } from '@/lib/stats';
 import { allowedPeriod, usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';
@@ -20,7 +21,7 @@ export default function ZoneScreen() {
   const period = allowedPeriod(asked, locked);
   const now = useNow(60000);
   const workouts = useStore((s) => s.workouts);
-  if (!(id in ZONES)) return <Page><Empty title="Zone inconnue" text="Reviens à l’onglet Stats pour en choisir une." /></Page>;
+  if (!(id in ZONES)) return <Page><Empty title={tr('Zone inconnue')} text={tr('Reviens à l’onglet Stats pour en choisir une.')} /></Page>;
 
   const { current } = split(workouts, period, now);
   const stat = byZone(current).find((z) => z.zone === id);
@@ -37,48 +38,48 @@ export default function ZoneScreen() {
           <Card>
             <Txt v="title">{plural(stat.sets, 'série')}</Txt>
             <Txt c="muted">
-              {Math.round(stat.share * 100)} % de ton travail{stat.volume ? `, ${volumeLabel(stat.volume)} soulevés` : ''}. Dernière fois : {dateLabel(stat.lastAt).replace(/\.$/, '')}.
+              {tr('{0} % de ton travail{1}. Dernière fois : {2}.', Math.round(stat.share * 100), stat.volume ? tr(', {0} soulevés', volumeLabel(stat.volume)) : '', dateLabel(stat.lastAt).replace(/\.$/, ''))}
             </Txt>
           </Card>
           {muscles.length > 1 ? (
             <Card>
-              <Txt v="heading">Muscles ciblés</Txt>
+              <Txt v="heading">{tr('Muscles ciblés')}</Txt>
               {muscles.map((m) => (
                 <View key={m.muscle} style={{ gap: 6 }}>
                   <Row style={{ justifyContent: 'space-between' }}>
-                    <Txt>{capital(m.muscle)}</Txt>
+                    <Txt>{capital(tr(m.muscle))}</Txt>
                     <Txt v="small" c="muted">{plural(m.sets, 'série')}</Txt>
                   </Row>
-                  <Meter ratio={m.sets / muscles[0].sets} label={m.muscle} />
+                  <Meter ratio={m.sets / muscles[0].sets} label={tr(m.muscle)} />
                 </View>
               ))}
             </Card>
           ) : null}
         </>
       ) : (
-        <Empty title="Aucune série sur cette période" text="Choisis une période plus longue, ou ajoute un exercice de cette zone à ta prochaine séance." />
+        <Empty title={tr('Aucune série sur cette période')} text={tr('Choisis une période plus longue, ou ajoute un exercice de cette zone à ta prochaine séance.')} />
       )}
       <Card>
         <Bars
-          title="Séries par semaine"
+          title={tr('Séries par semaine')}
           data={weeks.map((w) => ({
-            key: String(w.start), value: w.sets, label: dateLabel(w.start).slice(5),
-            detail: `Semaine du ${dateLabel(w.start).slice(5)} : ${plural(w.sets, 'série')}`,
+            key: String(w.start), value: w.sets, label: shortDate(w.start),
+            detail: tr('Semaine du {0} : {1}', shortDate(w.start), plural(w.sets, 'série')),
           }))}
         />
       </Card>
       {exercises.length ? (
         <Card>
-          <Txt v="heading">Exercices</Txt>
+          <Txt v="heading">{tr('Exercices')}</Txt>
           {exercises.map((e) => (
             <ListRow
-              key={e.exerciseId} title={exerciseName(e.exerciseId)} subtitle={`${plural(e.sets, 'série')}, meilleure : ${bestLabel(e.best)}`}
+              key={e.exerciseId} title={exerciseName(e.exerciseId)} subtitle={tr('{0}, meilleure : {1}', plural(e.sets, 'série'), bestLabel(e.best))}
               onPress={() => router.push({ pathname: '/exercise/[id]', params: { id: e.exerciseId } })}
             />
           ))}
         </Card>
       ) : null}
-      <Txt v="small" c="muted">Chaque série compte pour la zone du muscle principal de l’exercice. Les étirements ne comptent pas.</Txt>
+      <Txt v="small" c="muted">{tr('Chaque série compte pour la zone du muscle principal de l’exercice. Les étirements ne comptent pas.')}</Txt>
     </Page>
   );
 }

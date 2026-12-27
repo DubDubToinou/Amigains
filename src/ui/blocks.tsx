@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
+import { tr } from '@/i18n';
+
 import { Icon, type IconName } from './icons';
 import { Card, Row, Txt } from './kit';
 import { useColors, type Colors } from './theme';
@@ -59,7 +61,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
       {items.map((x, i) => (
         <Pressable
           key={x.key} disabled={!x.onPress} onPress={x.onPress} accessible accessibilityRole={x.onPress ? 'button' : undefined}
-          accessibilityLabel={`${x.title}. ${x.text ?? ''}${x.state === 'done' ? '. Étape passée' : ''}`}
+          accessibilityLabel={`${x.title}. ${x.text ?? ''}${x.state === 'done' ? tr('. Étape passée') : ''}`}
           style={{ flexDirection: 'row', gap: 14 }}>
           <View style={{ alignItems: 'center', gap: 4, paddingBottom: 4 }}>
             <View

@@ -6,6 +6,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { tr } from '@/i18n';
+
 import { Icon, type IconName } from './icons';
 import { FONT, MAX_WIDTH, useColors, type Colors } from './theme';
 
@@ -142,7 +144,7 @@ export function Segmented<T extends string>({
     <View style={[s.segmented, { backgroundColor: c.line }]}>
       {options.map((o) => (
         <Pressable
-          key={o.value} accessibilityRole="tab" accessibilityHint={o.locked ? 'Réservé à Premium' : undefined} accessibilityState={{ selected: o.value === value }}
+          key={o.value} accessibilityRole="tab" accessibilityHint={o.locked ? tr('Réservé à Premium') : undefined} accessibilityState={{ selected: o.value === value }}
           onPress={() => onChange(o.value)}
           style={[s.segment, o.value === value && { backgroundColor: c.surface }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
@@ -194,7 +196,7 @@ export function Empty({ title, text, action }: { title: string; text: string; ac
 
 export const Loading = () => {
   const c = useColors();
-  return <ActivityIndicator style={{ padding: 32 }} color={c.muted} accessibilityLabel="Chargement" />;
+  return <ActivityIndicator style={{ padding: 32 }} color={c.muted} accessibilityLabel={tr('Chargement')} />;
 };
 
 export function ListRow({

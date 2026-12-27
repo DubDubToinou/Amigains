@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { dayKey, dayLabel } from '@/lib/format';
 import { newId } from '@/lib/id';
 import { keepPhoto, photoUri } from '@/lib/photo-files';
@@ -36,7 +37,7 @@ export default function NewPhoto() {
       const p = await camera.current?.takePictureAsync({ quality: 0.85, exif: false });
       if (p) setShot(p.uri);
     } catch {
-      notice('Photo impossible', 'La caméra n’a pas répondu. Réessaie.');
+      notice(tr('Photo impossible'), tr('La caméra n’a pas répondu. Réessaie.'));
     }
     setBusy(false);
   };
@@ -63,7 +64,7 @@ export default function NewPhoto() {
       addPhoto({ id, date: dayKey(Date.now()), pose, file: await keepPhoto(id, shot) });
       router.back();
     } catch {
-      notice('Enregistrement impossible', 'Vérifie qu’il reste de la place sur ton téléphone.');
+      notice(tr('Enregistrement impossible'), tr('Vérifie qu’il reste de la place sur ton téléphone.'));
       setBusy(false);
     }
   };
@@ -76,9 +77,9 @@ export default function NewPhoto() {
       </Row>
       {shot ? (
         <>
-          <View style={frame}><Image source={{ uri: shot }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel="Photo prise" /></View>
-          <Button label="Garder cette photo" icon="check" busy={busy} onPress={keep} />
-          <Button kind="plain" label="Recommencer" onPress={() => setShot(null)} />
+          <View style={frame}><Image source={{ uri: shot }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={tr('Photo prise')} /></View>
+          <Button label={tr('Garder cette photo')} icon="check" busy={busy} onPress={keep} />
+          <Button kind="plain" label={tr('Recommencer')} onPress={() => setShot(null)} />
         </>
       ) : permission?.granted ? (
         <>
@@ -94,31 +95,31 @@ export default function NewPhoto() {
             </View>
             <View style={{ position: 'absolute', left: 12, right: 12, bottom: 12, borderRadius: 12, padding: 10, backgroundColor: '#06140E' }}>
               <Txt v="label" style={{ color: '#EDF7F1', textAlign: 'center' }}>
-                {last ? `Place-toi dans ta photo du ${dayLabel(last.date)}` : pose === 'profil' ? 'Tiens-toi droit, bras le long du corps' : 'Place-toi dans la silhouette'}
+                {last ? tr('Place-toi dans ta photo du {0}', dayLabel(last.date)) : pose === 'profil' ? tr('Tiens-toi droit, bras le long du corps') : tr('Place-toi dans la silhouette')}
               </Txt>
             </View>
           </View>
           <Button
-            label={count === null ? 'Prendre la photo' : 'Tiens la pose'} icon="camera" busy={busy} disabled={count !== null}
+            label={count === null ? tr('Prendre la photo') : tr('Tiens la pose')} icon="camera" busy={busy} disabled={count !== null}
             onPress={() => (timer ? setCount(5) : take())}
           />
           <Row style={{ flexWrap: 'wrap' }}>
-            <Chip label="Minuteur 5 s" on={timer} onPress={() => setTimer(!timer)} />
-            <Chip label={facing === 'front' ? 'Caméra avant' : 'Caméra arrière'} on={false} onPress={() => setFacing(facing === 'front' ? 'back' : 'front')} />
+            <Chip label={tr('Minuteur 5 s')} on={timer} onPress={() => setTimer(!timer)} />
+            <Chip label={facing === 'front' ? tr('Caméra avant') : tr('Caméra arrière')} on={false} onPress={() => setFacing(facing === 'front' ? 'back' : 'front')} />
           </Row>
         </>
       ) : (
         <Empty
-          title="Autorise la caméra" text="Elle ne sert que sur cet écran, quand tu prends une photo."
+          title={tr('Autorise la caméra')} text={tr('Elle ne sert que sur cet écran, quand tu prends une photo.')}
           action={
             <Button
-              label={permission?.canAskAgain === false ? 'Ouvrir les réglages' : 'Autoriser'}
+              label={permission?.canAskAgain === false ? tr('Ouvrir les réglages') : tr('Autoriser')}
               onPress={() => (permission?.canAskAgain === false ? Linking.openSettings() : ask())}
             />
           }
         />
       )}
-      {shot ? null : <Button kind="plain" icon="image" label="Choisir une photo existante" onPress={pick} />}
+      {shot ? null : <Button kind="plain" icon="image" label={tr('Choisir une photo existante')} onPress={pick} />}
     </Page>
   );
 }

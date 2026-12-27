@@ -3,6 +3,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { View } from 'react-native';
 
 import { EQUIPMENTS, getExercise, ZONES } from '@/data/catalog';
+import { tr } from '@/i18n';
 import { clock, dateLabel, kg, plural } from '@/lib/format';
 import { bestOf, exerciseHistory } from '@/lib/workout';
 import { toggleFavorite, useStore } from '@/store/store';
@@ -24,7 +25,7 @@ export default function ExerciseScreen() {
   const e = getExercise(id);
   const workouts = useStore((s) => s.workouts);
   const fav = useStore((s) => s.favorites.includes(id));
-  if (!e) return <Page><Empty title="Exercice introuvable" text="Il n’existe pas dans le catalogue." /></Page>;
+  if (!e) return <Page><Empty title={tr('Exercice introuvable')} text={tr('Il n’existe pas dans le catalogue.')} /></Page>;
 
   const best = bestOf(workouts, id);
   const history = exerciseHistory(workouts, id).slice(-12);
@@ -38,7 +39,7 @@ export default function ExerciseScreen() {
           headerRight: () => (
             <IconButton
               icon={fav ? 'starOn' : 'star'} color={fav ? c.gold : c.muted}
-              label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'} onPress={() => toggleFavorite(id)}
+              label={fav ? tr('Retirer des favoris') : tr('Ajouter aux favoris')} onPress={() => toggleFavorite(id)}
             />
           ),
         }}
@@ -47,14 +48,14 @@ export default function ExerciseScreen() {
       <ExerciseVisual exercise={e} />
       <Card>
         <Row style={{ flexWrap: 'wrap', alignItems: 'flex-start', rowGap: 12 }}>
-          <Fact label="Muscle principal" value={e.muscle[0].toUpperCase() + e.muscle.slice(1)} />
-          <Fact label="Matériel" value={EQUIPMENTS[e.equipment]} />
-          <Fact label="Zone" value={ZONES[e.zone]} />
-          {e.secondary.length ? <Fact label="Travaille aussi" value={e.secondary.join(', ')} /> : null}
+          <Fact label={tr('Muscle principal')} value={tr(e.muscle).replace(/^./, (x) => x.toUpperCase())} />
+          <Fact label={tr('Matériel')} value={EQUIPMENTS[e.equipment]} />
+          <Fact label={tr('Zone')} value={ZONES[e.zone]} />
+          {e.secondary.length ? <Fact label={tr('Travaille aussi')} value={e.secondary.map((m) => tr(m)).join(', ')} /> : null}
         </Row>
       </Card>
       <Card>
-        <Txt v="heading">Comment faire</Txt>
+        <Txt v="heading">{tr('Comment faire')}</Txt>
         {e.steps.map((step, i) => (
           <Row key={i} style={{ alignItems: 'flex-start' }}>
             <Txt v="heading" c="accent" style={{ width: 22 }}>{i + 1}</Txt>
@@ -62,7 +63,7 @@ export default function ExerciseScreen() {
           </Row>
         ))}
         <Button
-          kind="plain" icon="video" label="Chercher une démonstration sur YouTube"
+          kind="plain" icon="video" label={tr('Chercher une démonstration sur YouTube')}
           onPress={() =>
             WebBrowser.openBrowserAsync(
               `https://www.youtube.com/results?search_query=${encodeURIComponent(`${e.en} exercise form`)}`,
@@ -73,11 +74,11 @@ export default function ExerciseScreen() {
       {history.length ? (
         <Card>
           <Row style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
-            <Fact label="Ton record" value={show(best[measure])} />
-            {best.e1rm ? <Fact label="1RM estimé" value={kg(best.e1rm)} /> : null}
+            <Fact label={tr('Ton record')} value={show(best[measure])} />
+            {best.e1rm ? <Fact label={tr('1RM estimé')} value={kg(best.e1rm)} /> : null}
           </Row>
           <Bars
-            title="Meilleure série par séance"
+            title={tr('Meilleure série par séance')}
             data={history.map((h) => ({
               key: h.workoutId, value: h.best[measure], label: dateLabel(h.at),
               detail: `${dateLabel(h.at)} : ${show(h.best[measure])}`,
@@ -85,7 +86,7 @@ export default function ExerciseScreen() {
           />
         </Card>
       ) : (
-        <Txt c="muted">Tes performances apparaîtront ici après ta première série.</Txt>
+        <Txt c="muted">{tr('Tes performances apparaîtront ici après ta première série.')}</Txt>
       )}
     </Page>
   );
