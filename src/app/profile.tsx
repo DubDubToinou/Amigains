@@ -9,6 +9,7 @@ import { Wallet } from '@/ui/game';
 import { useProgress } from '@/ui/hooks';
 import { Button, Card, Chip, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { MyFace } from '@/ui/my-face';
+import { MyName } from '@/ui/my-name';
 
 const THEMES: { value: ThemeChoice; label: () => string }[] = [
   { value: 'auto', label: () => tr('Celui du téléphone') },
@@ -28,6 +29,7 @@ export default function ProfileScreen() {
         options={{ headerRight: () => <IconButton icon="settings" label={tr('Réglages')} onPress={() => router.push('/settings')} /> }}
       />
       <MyFace />
+      {session ? <MyName me={session.user.id} /> : null}
       <Card>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
         <Button

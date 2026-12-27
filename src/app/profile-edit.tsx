@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { tr } from '@/i18n';
-import { fetchProfile, updateProfile, type Profile } from '@/lib/community';
+import { cleanUsername, fetchProfile, hasDefaultName, updateProfile, type Profile } from '@/lib/community';
 import { notice } from '@/ui/dialogs';
 import { useLoad } from '@/ui/hooks';
 import { Button, Empty, Field, Loading, Page } from '@/ui/kit';
@@ -19,13 +19,14 @@ function Editor({ me }: { me: string }) {
 }
 
 function Form({ me, initial }: { me: string; initial: Profile }) {
-  const [p, setP] = useState(initial);
+  // Le nom donné d'office laisse place à un champ vide ; il reste en vigueur si rien n'est saisi.
+  const [p, setP] = useState(() => (hasDefaultName(initial) ? { ...initial, username: '' } : initial));
+  const username = cleanUsername(p.username) || initial.username;
   const [busy, setBusy] = useState(false);
   const save = async () => {
-    const username = p.username.trim().toLowerCase();
     const instagram = p.instagram?.trim().replace(/^@/, '') || null;
     if (!/^[a-z0-9_]{3,24}$/.test(username))
-      return notice(tr('Identifiant non valide'), tr('Utilise 3 à 24 lettres sans accent, chiffres ou tirets bas.'));
+      return notice(tr('Nom d’utilisateur non valide'), tr('Utilise 3 à 24 lettres sans accent, chiffres ou tirets bas.'));
     if (!p.display_name.trim()) return notice(tr('Nom manquant'), tr('Indique le nom à afficher.'));
     if (instagram && !/^[A-Za-z0-9_.]{1,30}$/.test(instagram))
       return notice(tr('Compte Instagram non valide'), tr('Indique seulement ton nom d’utilisateur, sans le lien.'));
@@ -37,8 +38,8 @@ function Form({ me, initial }: { me: string; initial: Profile }) {
   return (
     <>
       <Field label={tr('Nom affiché')} value={p.display_name} onChangeText={(display_name) => setP({ ...p, display_name })} maxLength={40} />
-      <Field label={tr('Identifiant')} value={p.username} onChangeText={(username) => setP({ ...p, username })} autoCapitalize="none"
-        autoCorrect={false} maxLength={24} hint={tr('Tes amis te retrouvent avec cet identifiant.')} />
+      <Field label={tr('Nom d’utilisateur')} value={p.username} onChangeText={(username) => setP({ ...p, username })} autoCapitalize="none"
+        autoCorrect={false} maxLength={24} placeholder="zoe_martin" hint={tr('Tes amis te voient et te retrouvent avec @{0}.', username)} />
       <Field label={tr('Présentation')} value={p.bio} onChangeText={(bio) => setP({ ...p, bio })} multiline maxLength={200} />
       <Field label={tr('Compte Instagram (facultatif)')} value={p.instagram ?? ''} onChangeText={(instagram) => setP({ ...p, instagram })}
         autoCapitalize="none" autoCorrect={false} maxLength={31} placeholder="nom.utilisateur" />
