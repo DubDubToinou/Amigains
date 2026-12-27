@@ -13,7 +13,7 @@ const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs
 
 const headline = (i: Insight) => {
   const best = i.a.score >= i.b.score ? i.a : i.b;
-  return `${best.label}, tu soulèves plus`;
+  return `${best.label.replace('elle est', 'ton énergie est')}, tu soulèves plus`;
 };
 
 export default function Insights() {
@@ -21,8 +21,8 @@ export default function Insights() {
   const workouts = useStore((s) => s.workouts);
   const checks = useStore((s) => s.checks);
   const { ready, list } = useMemo(() => insights(workouts, checks), [workouts, checks]);
-  // Un lien en faveur des nuits courtes reste visible, mais n'est jamais mis en avant comme un conseil.
-  const clear = list.find((i) => Math.abs(i.a.score - i.b.score) >= 2 && (i.id !== 'sommeil' || i.a.score > i.b.score)) ?? null;
+  // Un lien en faveur des nuits courtes ou de la fatigue reste visible, mais n'est jamais mis en avant comme un conseil.
+  const clear = list.find((i) => Math.abs(i.a.score - i.b.score) >= 2 && (!['sommeil', 'energie'].includes(i.id) || i.a.score > i.b.score)) ?? null;
 
   return (
     <Page>
