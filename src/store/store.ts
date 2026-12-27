@@ -64,7 +64,7 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, inviteReminder: false, barKg: 20, plates: 'or' },
+  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], ropeGoal: null, invitedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
@@ -117,6 +117,8 @@ export async function loadStore() {
   const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(WORKOUT));
   const [core, rows] = await Promise.all([AsyncStorage.getItem(CORE), AsyncStorage.multiGet(keys)]);
   const saved = core ? (JSON.parse(core) as Partial<State>) : {};
+  // Avant le bilan du matin, le rappel de séance était coupé d'office : il suit maintenant le réglage par défaut.
+  if (saved.settings && !('morning' in saved.settings)) saved.settings = { ...(saved.settings as Settings), reminders: initial.settings.reminders };
   const workouts = newestFirst(rows.flatMap(([, v]) => (v ? [JSON.parse(v) as Workout] : [])));
   state = { ...initial, ...saved, settings: { ...initial.settings, ...saved.settings }, workouts, ready: true };
   listeners.forEach((l) => l());

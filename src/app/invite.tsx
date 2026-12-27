@@ -36,8 +36,8 @@ function MyCode({ me }: { me: string }) {
   if (!code) return error ? <Failed text={error} retry={reload} /> : <Loading />;
   const share = async () => {
     try {
-      const { action } = await Share.share({ message: inviteMessage(code) });
-      if (action !== Share.dismissedAction) markInvited();
+      const result = await Share.share({ message: inviteMessage(code) });
+      if (result?.action !== Share.dismissedAction) markInvited(); // Le navigateur ne renvoie rien.
     } catch (e) {
       if ((e as Error).name === 'AbortError') return; // Sur le web, fermer le menu de partage lève une erreur.
       notice('Partage impossible', `Donne ton code à la main : ${showCode(code)}`);

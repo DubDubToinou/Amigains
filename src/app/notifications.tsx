@@ -44,7 +44,7 @@ export default function NotificationsScreen() {
   return (
     <Page>
       <Txt v="title">Notifications</Txt>
-      <Txt c="muted">Tu choisis ce que tu reçois. Tout est coupé au départ.</Txt>
+      <Txt c="muted">Tu choisis ce que tu reçois. Coupe ce qui ne te sert pas.</Txt>
       {any && !allowed ? (
         <Info icon="lock" color="danger" title="Bloquées par ton téléphone" text="Autorise les notifications pour Amigains, sinon rien n’arrivera.">
           <Button kind="plain" label="Ouvrir les réglages" onPress={openPhoneSettings} />

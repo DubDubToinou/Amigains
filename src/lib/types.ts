@@ -108,6 +108,8 @@ export type Settings = {
   weeklyReview: boolean;
   /** Idée d'inviter un ami, une fois par mois. */
   inviteReminder: boolean;
+  /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
+  notificationsAsked?: boolean;
   barKg: number;
   /** Couleur des disques gagnés, achetée dans la boutique. */
   plates: string;
