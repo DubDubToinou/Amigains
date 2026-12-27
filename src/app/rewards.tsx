@@ -5,6 +5,7 @@ import { MODE_NOTE } from '@/lib/daily';
 import { INVITE_COINS } from '@/lib/economy';
 import { num, plural } from '@/lib/format';
 import { REWARDS } from '@/lib/game';
+import { usePremium } from '@/lib/premium';
 import { Disc } from '@/ui/blocks';
 import { BadgeTile, QuestList } from '@/ui/game';
 import { useDayPlan, useProgress } from '@/ui/hooks';
@@ -14,6 +15,7 @@ import { useColors } from '@/ui/theme';
 
 export default function Rewards() {
   const c = useColors();
+  const { onSale } = usePremium();
   const p = useProgress();
   const plan = useDayPlan();
   const of = (period: string) => p.quests.filter((q) => q.period === period);
@@ -57,7 +59,8 @@ export default function Rewards() {
         <Txt>Séance d’au moins {r.minSets} séries, ou de {r.minEnduranceSec / 60} minutes de cardio : {r.xp.session} XP et {r.coins.session} jetons.</Txt>
         <Txt>Chaque exercice : {r.xp.exercise} XP et {r.coins.exercise} jetons. Chaque série : {r.xp.set} XP.</Txt>
         <Txt>Record battu : {r.xp.record} XP et {r.coins.record} jetons.</Txt>
-        <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons. Jour de repos actif : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
+        <Txt>Retour après {r.comebackDays} jours sans séance : {r.coins.comeback} jetons.</Txt>
+        <Txt>Jour de repos actif{onSale ? ', avec Premium' : ''} : {r.coins.rest} jetons, {r.maxRests} fois par semaine au plus.</Txt>
         <Txt>Nouvel ami invité, à sa première séance : {INVITE_COINS.host} jetons pour toi, {INVITE_COINS.guest} pour ton ami. {INVITE_COINS.max} amis au plus.</Txt>
         <Txt c="muted">
           Le streak compte les semaines où tu atteins ton objectif ({plural(p.week.target, 'séance')}). Au-delà de{' '}

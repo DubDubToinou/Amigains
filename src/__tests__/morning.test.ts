@@ -131,3 +131,10 @@ test('l’idée d’inviter arrive le premier samedi du mois, au bon moment seul
   expect(ids(data({ ...s, workouts: on(28), pauses: [{ id: 'p', from: '2026-12-28', to: null }] }), null, at(29))).toEqual([]);
   expect(ids(data({ workouts: on(28) }), null, at(29))).toEqual([]);
 });
+
+test('sans Premium, les notifications ne mènent à aucun écran réservé', () => {
+  const free = [...morningReminders(data(), at(21, 7), true), ...trainingReminders(data(), at(21, 7), true)];
+  expect(free.length).toBeGreaterThan(0);
+  expect(free.every((n) => n.url === '/')).toBe(true);
+  expect(free.map((n) => n.body).join(' ')).not.toMatch(/météo|changer l’heure/);
+});

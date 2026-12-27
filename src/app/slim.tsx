@@ -7,6 +7,7 @@ import { MAX_LOSS, proteinToday, weeklyChange, weightTrend } from '@/lib/food';
 import { addDays, dateLabel, dayKey, dayLabel, dayTime, kg, num, parseNum, plural } from '@/lib/format';
 import { topExercises } from '@/lib/stats';
 import { bestOf, weekStart } from '@/lib/workout';
+import { usePremium } from '@/lib/premium';
 import { logWaist, logWeight, useStore } from '@/store/store';
 import { Curve, Figure, Info } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
@@ -17,6 +18,7 @@ const signed = (n: number, unit: string) => `${n > 0 ? '+' : n < 0 ? '−' : ''}
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 export default function Slim() {
+  const { locked } = usePremium();
   const now = useNow(60000);
   const p = useProgress();
   const weights = useStore((s) => s.weights);
@@ -117,7 +119,7 @@ export default function Slim() {
             <Meter ratio={m.value / m.target} label={m.label} />
           </View>
         ))}
-        {goal ? null : <Button kind="plain" label="Choisir mon repère de protéines" onPress={() => router.push('/protein')} />}
+        {goal || locked ? null : <Button kind="plain" label="Choisir mon repère de protéines" onPress={() => router.push('/protein')} />}
       </Card>
       <Card>
         <Txt v="heading">Ajouter une mesure</Txt>
