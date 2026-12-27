@@ -113,6 +113,8 @@ export type Settings = {
   eveningReminder: boolean;
   /** Bilan de la semaine, le dimanche soir. */
   weeklyReview: boolean;
+  /** Idée d'inviter un ami, une fois par mois. */
+  inviteReminder: boolean;
   /** L'accord du téléphone a déjà été demandé : on ne le redemande pas à chaque ouverture. */
   notificationsAsked?: boolean;
   barKg: number;

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, Switch } from 'react-native';
 
 import { askPermission, isAllowed, openPhoneSettings } from '@/lib/notify';
+import { supabase } from '@/lib/supabase';
 import type { Settings } from '@/lib/types';
 import { updateSettings, useStore } from '@/store/store';
 import { Disc, Info } from '@/ui/blocks';
@@ -30,7 +31,7 @@ export default function NotificationsScreen() {
   if (Platform.OS === 'web')
     return <Page><Empty title="Sur ton téléphone" text="Les notifications marchent dans l’application iOS et Android, pas dans le navigateur." /></Page>;
 
-  const any = !!s.morning || s.reminders || s.eveningReminder || s.weeklyReview;
+  const any = !!s.morning || s.reminders || s.eveningReminder || s.weeklyReview || s.inviteReminder;
   const turn = async (on: boolean, patch: Partial<Settings>) => {
     if (on && !(await askPermission())) {
       setAllowed(false);
@@ -75,6 +76,7 @@ export default function NotificationsScreen() {
         />
         <Toggle icon="moon" title="Ma soirée" text="Sept minutes de récupération, à 21 h 30" on={s.eveningReminder} onChange={(on) => turn(on, { eveningReminder: on })} />
         <Toggle icon="calendar" title="Bilan de la semaine" text="Le dimanche à 19 h" on={s.weeklyReview} onChange={(on) => turn(on, { weeklyReview: on })} />
+        {supabase ? <Toggle icon="invite" title="Inviter un ami" text="Une idée par mois, si tu as un compte" on={s.inviteReminder} onChange={(on) => turn(on, { inviteReminder: on })} /> : null}
         <ListRow
           title="Compléments" subtitle={supplements ? 'Chacun a son heure' : 'Ajoute-en un pour recevoir ses rappels'} left={<Disc icon="pill" />}
           onPress={() => router.push('/supplements')}

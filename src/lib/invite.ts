@@ -1,4 +1,8 @@
+import { addBonus } from '@/store/store';
+
+import { getAuth } from './auth';
 import { ok, type Person } from './community';
+import { INVITE_COINS } from './economy';
 import { db } from './supabase';
 
 export const CODE_LENGTH = 8;
@@ -22,3 +26,21 @@ export const fetchInvite = async (renew = false) => ok(await db().rpc('my_invite
 /** Devient ami avec la personne qui a donné ce code, et la renvoie. */
 export const acceptInvite = async (code: string) =>
   (ok(await db().rpc('accept_invite', { invite: cleanCode(code) })) as Person[])[0];
+
+/** Une invitation donnée, ou celle reçue si `invited_me`. `earned` : la première séance de l'invité est faite. */
+export type Invited = Person & { invited_me: boolean; earned: boolean };
+
+/** Jetons d'une invitation. L'identifiant du bonus empêche de le recevoir deux fois. */
+export const inviteBonus = (x: Pick<Invited, 'id' | 'invited_me'>) =>
+  x.invited_me ? { id: 'invitation-recue', coins: INVITE_COINS.guest } : { id: `invitation:${x.id}`, coins: INVITE_COINS.host };
+
+/** Lit les invitations et ajoute les jetons gagnés depuis la dernière fois. */
+export async function claimInvites(): Promise<Invited[]> {
+  if (!getAuth().session) return [];
+  const list = ok(await db().rpc('invite_rewards')) as Invited[];
+  for (const x of list.filter((i) => i.earned)) {
+    const { id, coins } = inviteBonus(x);
+    addBonus(id, coins);
+  }
+  return list;
+}

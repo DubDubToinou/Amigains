@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useAuth } from '@/lib/auth';
 import type { MorningData } from '@/lib/morning';
 import { askPermission, syncTopic } from '@/lib/notify';
-import { eveningReminders, morningReminders, trainingReminders, weeklyReminder } from '@/lib/reminders';
+import { eveningReminders, inviteReminder, morningReminders, trainingReminders, weeklyReminder } from '@/lib/reminders';
 import { supplementReminders } from '@/lib/supplements';
 import { updateSettings, useStore } from '@/store/store';
 import { useLife } from '@/ui/hooks';
@@ -31,6 +32,8 @@ export function useReminders() {
   const evenings = useStore((s) => s.evenings);
   const supplements = useStore((s) => s.supplements);
   const intakes = useStore((s) => s.intakes);
+  const invitedAt = useStore((s) => s.invitedAt);
+  const signedIn = !!useAuth().session;
   const data = useMorningData();
   const [visit, setVisit] = useState(0);
   const { onboarded, notificationsAsked } = data.settings;
@@ -54,6 +57,9 @@ export function useReminders() {
   useEffect(() => {
     if (ready) syncTopic('soiree', eveningReminders(data, evenings, Date.now()));
   }, [ready, data, evenings, visit]);
+  useEffect(() => {
+    if (ready) syncTopic('amis', signedIn ? inviteReminder(data, invitedAt, Date.now()) : []);
+  }, [ready, data, invitedAt, signedIn, visit]);
   useEffect(() => {
     if (ready) syncTopic('complement', supplementReminders(supplements, intakes, data.workouts, Date.now()));
   }, [ready, supplements, intakes, data.workouts, visit]);
