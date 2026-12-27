@@ -1,13 +1,15 @@
 import * as Notifications from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
+import { localized, tr } from '@/i18n';
+
 import type { Planned } from './reminders';
 
 const REST = 'repos';
 const supported = Platform.OS !== 'web';
 
 /** Un canal Android par sujet : la personne peut aussi les couper un par un dans son téléphone. */
-const CHANNELS = {
+const CHANNELS = localized({
   [REST]: 'Fin du repos',
   rappel: "Rappels d'entraînement",
   complement: 'Rappels de compléments',
@@ -15,7 +17,7 @@ const CHANNELS = {
   soiree: 'Ma soirée',
   semaine: 'Bilan de la semaine',
   amis: 'Inviter un ami',
-} as const;
+});
 export type Topic = Exclude<keyof typeof CHANNELS, typeof REST>;
 
 if (supported) {
@@ -62,7 +64,7 @@ export function syncRestAlert(endsAt: number | null) {
   void (async () => {
     await Notifications.cancelScheduledNotificationAsync(REST);
     if (endsAt && endsAt > Date.now() && (await isAllowed()))
-      await schedule({ id: REST, at: endsAt, title: 'Repos terminé', body: "C'est reparti pour la série suivante." }, REST);
+      await schedule({ id: REST, at: endsAt, title: tr('Repos terminé'), body: tr('C\'est reparti pour la série suivante.') }, REST);
   })().catch(failed);
 }
 

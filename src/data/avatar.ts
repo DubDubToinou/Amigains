@@ -1,3 +1,5 @@
+import { localized } from '@/i18n';
+
 /**
  * Catalogue de l'avatar. Un prix à 0 : compris dès le départ. Le corps, le visage et les couleurs sont toujours gratuits.
  * Les identifiants sont enregistrés sur le téléphone et en ligne : ne pas les renommer.
@@ -16,7 +18,7 @@ const CLOTH: AvatarItem[] = [
   paid('citron', 'Jaune fluo', 120, '#DDF23A'), paid('fuchsia', 'Rose fluo', 120, '#FF3D9A'), paid('neon', 'Vert fluo', 120, '#39F08A'), paid('or', 'Or', 300, '#F2C230'),
 ];
 
-export const AVATAR = {
+export const AVATAR = localized({
   shape: [free('epaules', 'Épaules larges'), free('hanches', 'Hanches marquées')],
   build: [
     free('mince', 'Mince'), free('naturel', 'Naturel'), free('fit', 'Fit'), free('muscle', 'Musclé'), free('massif', 'Massif'), free('rond', 'Rond'),
@@ -68,7 +70,7 @@ export const AVATAR = {
     free('menthe', 'Menthe', '#CBE9D8'), free('ciel', 'Ciel', '#C9E0F0'), free('sable', 'Sable', '#EFE2C8'), free('foret', 'Forêt', '#0B5A38'),
     paid('salle', 'La salle', 200, '#27413A'), paid('coucher', 'Coucher de soleil', 250, '#F6B27A'), paid('montagne', 'Montagne', 300, '#BFDDEA'), paid('podium', 'Podium', 400, '#0A4A30'),
   ],
-} satisfies Record<string, AvatarItem[]>;
+} satisfies Record<string, AvatarItem[]>, ['name']);
 
 export type AvatarSlot = keyof typeof AVATAR;
 /** Un choix par emplacement. */

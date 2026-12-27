@@ -5,6 +5,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
+import { tr } from '@/i18n';
+
 import { db, supabase } from './supabase';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -49,7 +51,7 @@ export async function signInWith(provider: Provider): Promise<boolean> {
   const params = Linking.parse(result.url).queryParams ?? {};
   if (typeof params.code !== 'string') {
     if (params.error === 'access_denied') return false;
-    throw new Error(String(params.error_description ?? 'Connexion refusée'));
+    throw new Error(String(params.error_description ?? tr('Connexion refusée')));
   }
   const { error: exchange } = await db().auth.exchangeCodeForSession(params.code);
   if (exchange) throw exchange;
@@ -61,7 +63,7 @@ async function signInWithApple(): Promise<boolean> {
     const credential = await AppleAuthentication.signInAsync({
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
     });
-    if (!credential.identityToken) throw new Error('Apple n’a pas renvoyé de jeton');
+    if (!credential.identityToken) throw new Error(tr('Apple n’a pas renvoyé de jeton'));
     const { error } = await db().auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken });
     if (error) throw error;
     return true;

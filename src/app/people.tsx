@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 
+import { tr } from '@/i18n';
 import { searchPeople, type Person } from '@/lib/community';
 import { Avatar, attempt, WithAccount } from '@/ui/social';
 import { Button, Card, Field, ListRow, Page, Txt } from '@/ui/kit';
@@ -21,11 +22,11 @@ export default function People() {
           return (
             <>
               <Field
-                label="Nom ou identifiant" placeholder="@camille" value={text} onChangeText={setText} autoCapitalize="none"
+                label={tr('Nom ou identifiant')} placeholder="@camille" value={text} onChangeText={setText} autoCapitalize="none"
                 autoCorrect={false} returnKeyType="search" onSubmitEditing={search}
-                hint="Vous devenez amis quand vous êtes abonnés l’un à l’autre."
+                hint={tr('Vous devenez amis quand vous êtes abonnés l’un à l’autre.')}
               />
-              <Button label="Rechercher" busy={busy} disabled={text.trim().length < 2} onPress={search} />
+              <Button label={tr('Rechercher')} busy={busy} disabled={text.trim().length < 2} onPress={search} />
               {found?.length ? (
                 <Card>
                   {found.map((p) => (
@@ -35,7 +36,7 @@ export default function People() {
                     />
                   ))}
                 </Card>
-              ) : found ? <Txt c="muted">Personne ne correspond à cette recherche.</Txt> : null}
+              ) : found ? <Txt c="muted">{tr('Personne ne correspond à cette recherche.')}</Txt> : null}
             </>
           );
         }}

@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { num } from '@/lib/format';
 import { PLATES as SKINS, PREMIUM_PLATES } from '@/lib/economy';
 import { PLATES, platesPerSide } from '@/lib/plates';
@@ -20,7 +21,7 @@ export function BarLoad({ totalKg, barKg }: { totalKg: number; barKg: number }) 
   const text = plates.map(num).join(' + ');
   return (
     <View
-      accessible accessibilityLabel={`Par côté : ${text} kilos`}
+      accessible accessibilityLabel={tr('Par côté : {0} kilos', text)}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', height: 44 }}>
         <View style={{ width: 16, height: 6, backgroundColor: c.bar }} />
@@ -37,7 +38,7 @@ export function BarLoad({ totalKg, barKg }: { totalKg: number; barKg: number }) 
         <View style={{ width: 14, height: 9, backgroundColor: c.bar }} />
       </View>
       <Txt v="small" c="muted" style={{ flexShrink: 1 }}>
-        {text} kg par côté{missing ? ` (il manque ${num(missing)} kg)` : ''}
+        {tr('{0} kg par côté{1}', text, missing ? tr(' (il manque {0} kg)', num(missing)) : '')}
       </Txt>
     </View>
   );
@@ -55,7 +56,7 @@ export function WeekBar({ done, target, onGloss, skin }: { done: number; target:
   const slots = Math.max(done, target);
   return (
     <View
-      accessible accessibilityLabel={`${done} séances sur ${target} cette semaine`}
+      accessible accessibilityLabel={tr('{0} séances sur {1} cette semaine', done, target)}
       style={{ flexDirection: 'row', alignItems: 'center', height: 76 }}>
       <View style={{ width: 18, height: 10, backgroundColor: bar, borderRadius: 2 }} />
       <View style={{ width: 7, height: 28, backgroundColor: bar, borderRadius: 2, marginRight: 4 }} />

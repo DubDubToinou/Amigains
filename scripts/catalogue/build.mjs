@@ -1,5 +1,5 @@
 /**
- * Construit src/data/exercises.json.
+ * Construit src/data/exercises.json, et src/data/exercises.en.json pour les explications en anglais.
  *
  * Source : https://github.com/hasaneyldrm/exercises-dataset (textes et données sous licence MIT).
  * Les images et GIF de cette source appartiennent à Gym visual et ne sont PAS repris ici.
@@ -73,6 +73,27 @@ const STRETCH = /étirement|posture|chien tête|sphinx|automassage|rotations? de
 const HOLD =
   /^(gainage|planche|l-sit|v-sit|équilibre sur les mains|front lever|back lever|maltaise|drapeau|marche|course|vélo|corde à sauter|cordes ondulatoires|ergomètre|sprints|contraction isométrique|essuie-glaces isométriques|pieds rapides)/i;
 
+/** Nom anglais lisible : sans « (male) » ni « v. 2 », avec les mots qu'on emploie en salle. */
+const englishName = (name) => {
+  const text = name
+    .replace('45в°', '45°').replace(/_/g, ' ')
+    .replace(/\s*\((fe)?male\)|\s+male$|\s*\((side|back) pov\)|\s*v\. \d/g, '')
+    .replace(/^lever\b/, 'machine').replace(/\bsmith\b/, 'Smith machine')
+    .replace(/\brevers\b/, 'reverse').replace(/\bsitted\b/, 'seated').replace(/\bside bent\b/, 'side bend')
+    .replace('left hook. boxing', 'left hook, boxing').replace(' - (', ' (')
+    .replace(/\b(ez|sz|jm)\b/g, (x) => x.toUpperCase()).replace(/\b([tvlwy])([- ])(?=bar|sit|raise|press|pull)/g, (_, x, y) => x.toUpperCase() + y)
+    .replace(/\b(arnold|bulgarian|cossack|cuban|hindu|pallof|romanian|russian|spider-man|turkish|zottman)\b/g, (x) => x[0].toUpperCase() + x.slice(1))
+    .replace(/\s+/g, ' ').trim();
+  return text[0].toUpperCase() + text.slice(1);
+};
+const seen = new Map();
+/** Deux exercices ne portent jamais le même nom. */
+const unique = (name) => {
+  const n = (seen.get(name) ?? 0) + 1;
+  seen.set(name, n);
+  return n === 1 ? name : `${name}, variation ${n}`;
+};
+
 const out = raw.map((e) => {
   const id = e.id.replace(/^0+/, '');
   const name = names.get(id);
@@ -88,7 +109,7 @@ const out = raw.map((e) => {
   return {
     id,
     name,
-    en: e.name.replace('45в°', '45°'),
+    en: unique(englishName(e.name)),
     zone,
     muscle,
     secondary,
@@ -104,5 +125,13 @@ out.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 await writeFile(
   join(here, '../../src/data/exercises.json'),
   '[\n' + out.map((e) => JSON.stringify(e)).join(',\n') + '\n]\n',
+);
+await writeFile(
+  join(here, '../../src/data/exercises.en.json'),
+  '{\n' + raw.map((e) => {
+    const steps = e.instruction_steps.en;
+    if (!steps?.length) throw new Error(`Explication anglaise manquante : ${e.id}`);
+    return `${JSON.stringify(e.id.replace(/^0+/, ''))}:${JSON.stringify(steps)}`;
+  }).join(',\n') + '\n}\n',
 );
 console.log(`${out.length} exercices écrits.`);

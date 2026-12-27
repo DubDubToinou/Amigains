@@ -1,4 +1,5 @@
 import { getExercise } from '@/data/catalog';
+import { localized } from '@/i18n';
 
 import { clock, kg, num, parseNum, plural } from './format';
 import type { SetEntry, Workout, WorkoutExercise } from './types';
@@ -6,9 +7,9 @@ import type { SetEntry, Workout, WorkoutExercise } from './types';
 type Mode = 'reps' | 'time';
 export type Setting = { label: string; short: string; unit: string };
 
-const SLOPE: Setting = { label: 'Pente (%)', short: 'pente', unit: ' %' };
-const RESISTANCE: Setting = { label: 'Résistance', short: 'résistance', unit: '' };
-const LEVEL: Setting = { label: 'Niveau', short: 'niveau', unit: '' };
+const SLOPE: Setting = localized({ label: 'Pente (%)', short: 'pente', unit: ' %' }, ['label', 'short', 'unit']);
+const RESISTANCE: Setting = localized({ label: 'Résistance', short: 'résistance', unit: '' }, ['label', 'short']);
+const LEVEL: Setting = localized({ label: 'Niveau', short: 'niveau', unit: '' }, ['label', 'short']);
 
 /** Réglage affiché sur la machine, à noter à la place d'une charge. */
 const SETTINGS: Record<string, Setting> = {

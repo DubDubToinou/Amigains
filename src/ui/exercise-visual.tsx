@@ -4,6 +4,7 @@ import { AccessibilityInfo, View } from 'react-native';
 
 import type { Exercise } from '@/data/catalog';
 import { muscleImage, posesOf } from '@/data/visuals';
+import { tr } from '@/i18n';
 
 import { Icon } from './icons';
 import { IconButton, Txt } from './kit';
@@ -55,7 +56,7 @@ export function ExerciseVisual({ exercise: e }: { exercise: Exercise }) {
   return (
     <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: BACK, alignItems: 'center' }}>
       {poses ? (
-        <View accessible accessibilityRole="image" accessibilityLabel={`Démonstration : ${e.name}`} style={{ width: '100%', maxWidth: 340, aspectRatio: 1 }}>
+        <View accessible accessibilityRole="image" accessibilityLabel={tr('Démonstration : {0}', e.name)} style={{ width: '100%', maxWidth: 340, aspectRatio: 1 }}>
           {/* Les deux images restent montées, pour que le passage de l'une à l'autre soit immédiat. */}
           {poses.map((source, i) => (
             <Image
@@ -65,14 +66,14 @@ export function ExerciseVisual({ exercise: e }: { exercise: Exercise }) {
           ))}
         </View>
       ) : (
-        <View accessible accessibilityRole="image" accessibilityLabel={`Muscle travaillé : ${e.muscle}`} style={{ alignItems: 'center', paddingVertical: 18, gap: 6 }}>
+        <View accessible accessibilityRole="image" accessibilityLabel={tr('Muscle travaillé : {0}', tr(e.muscle))} style={{ alignItems: 'center', paddingVertical: 18, gap: 6 }}>
           <Image source={muscle} contentFit="contain" style={{ width: 150, height: 150 }} />
-          <Txt v="small" style={{ color: '#23493A' }}>Muscle travaillé : {e.muscle}</Txt>
+          <Txt v="small" style={{ color: '#23493A' }}>{tr('Muscle travaillé : {0}', tr(e.muscle))}</Txt>
         </View>
       )}
       {poses && muscle ? (
         <Image
-          source={muscle} contentFit="contain" accessibilityLabel={`Muscle travaillé : ${e.muscle}`}
+          source={muscle} contentFit="contain" accessibilityLabel={tr('Muscle travaillé : {0}', tr(e.muscle))}
           style={{ position: 'absolute', left: 12, bottom: 12, width: 58, height: 58 }}
         />
       ) : null}
@@ -80,7 +81,7 @@ export function ExerciseVisual({ exercise: e }: { exercise: Exercise }) {
         <View style={{ position: 'absolute', right: 6, top: 6 }}>
           <IconButton
             icon={playing ? 'pause' : 'play'} color={INK}
-            label={playing ? 'Mettre l’animation en pause' : 'Lancer l’animation'} onPress={() => setPlaying((p) => !p)}
+            label={playing ? tr('Mettre l’animation en pause') : tr('Lancer l’animation')} onPress={() => setPlaying((p) => !p)}
           />
         </View>
       ) : null}

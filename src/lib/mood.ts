@@ -1,4 +1,5 @@
 import { getExercise } from '@/data/catalog';
+import { tr } from '@/i18n';
 
 import type { ActiveWorkout, Check, WorkoutExercise } from './types';
 import { roundKg } from './workout';
@@ -16,17 +17,17 @@ export function planFor(c: Pick<Check, 'sleep' | 'energy' | 'sore'>): Plan {
   const strain = (c.sleep === 1 ? 1 : 0) + (c.energy === 1 ? 1 : 0) + (c.sore === 3 ? 1 : 0);
   if (strain >= 2)
     return {
-      level: 'court', title: 'On fait court', dropSets: 2, factor: 0.9,
-      text: 'Deux séries de moins et 10 % en moins sur les charges. Venir suffit, aujourd’hui.',
+      level: 'court', title: tr('On fait court'), dropSets: 2, factor: 0.9,
+      text: tr('Deux séries de moins et 10 % en moins sur les charges. Venir suffit, aujourd’hui.'),
     };
   if (strain === 1)
     return {
-      level: 'leger', title: 'On allège', dropSets: 1, factor: 0.95,
-      text: 'Une série de moins et 5 % en moins sur les charges.',
+      level: 'leger', title: tr('On allège'), dropSets: 1, factor: 0.95,
+      text: tr('Une série de moins et 5 % en moins sur les charges.'),
     };
   return {
-    level: 'normal', title: 'Feu vert', dropSets: 0, factor: 1,
-    text: 'Rien à changer : ta séance reste comme prévu.',
+    level: 'normal', title: tr('Feu vert'), dropSets: 0, factor: 1,
+    text: tr('Rien à changer : ta séance reste comme prévu.'),
   };
 }
 

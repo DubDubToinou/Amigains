@@ -4,6 +4,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DEFAULT_LOOK, type AvatarItem, type AvatarSlot, type Look } from '@/data/avatar';
+import { localized, tr } from '@/i18n';
 import { itemsOf, owns, shuffle, totalOf, unpaid } from '@/lib/avatar';
 import { num, plural } from '@/lib/format';
 import { saveLook, useStore } from '@/store/store';
@@ -15,7 +16,7 @@ import { Button, Chip, Row, Txt } from '@/ui/kit';
 import { MAX_WIDTH, useColors } from '@/ui/theme';
 
 type Section = { slot: AvatarSlot; title: string; crop?: Crop };
-const TABS: { id: string; label: string; sections: Section[] }[] = [
+const TABS: { id: string; label: string; sections: Section[] }[] = localized([
   { id: 'corps', label: 'Corps', sections: [{ slot: 'build', title: 'Musculature', crop: 'corps' }, { slot: 'shape', title: 'Silhouette', crop: 'corps' }, { slot: 'skin', title: 'Peau' }] },
   { id: 'cheveux', label: 'Cheveux', sections: [{ slot: 'hairColor', title: 'Couleur' }, { slot: 'hair', title: 'Coiffure', crop: 'visage' }] },
   { id: 'visage', label: 'Visage', sections: [{ slot: 'beard', title: 'Barbe', crop: 'visage' }, { slot: 'eyes', title: 'Yeux' }, { slot: 'mood', title: 'Expression', crop: 'visage' }, { slot: 'glasses', title: 'Lunettes', crop: 'visage' }] },
@@ -23,7 +24,7 @@ const TABS: { id: string; label: string; sections: Section[] }[] = [
   { id: 'bas', label: 'Bas', sections: [{ slot: 'bottomColor', title: 'Couleur du bas' }, { slot: 'bottom', title: 'Bas', crop: 'bas' }, { slot: 'shoesColor', title: 'Couleur des chaussures' }, { slot: 'shoes', title: 'Chaussures', crop: 'pieds' }] },
   { id: 'accessoires', label: 'Accessoires', sections: [{ slot: 'head', title: 'Sur la tête', crop: 'visage' }, { slot: 'headColor', title: 'Couleur du couvre-chef' }, { slot: 'extra', title: 'En plus', crop: 'corps' }] },
   { id: 'decor', label: 'Décor', sections: [{ slot: 'decor', title: 'Décor', crop: 'corps' }] },
-];
+], ['label', 'title']);
 const RATIO: Record<Crop, number> = { corps: 0.72, visage: 1, haut: 1, bas: 0.86, pieds: 1.45 };
 
 export default function AvatarScreen() {
@@ -43,8 +44,8 @@ export default function AvatarScreen() {
 
   const save = async () => {
     if (total && !(await confirm(
-      toPay.length === 1 ? `Acheter « ${toPay[0].item.name} » ?` : `Acheter ${toPay.length} articles ?`,
-      `${toPay.length > 1 ? `${toPay.map((x) => x.item.name).join(', ')}. ` : ''}${num(total)} jetons. Il t’en restera ${num(coins - total)}.`, 'Acheter',
+      toPay.length === 1 ? tr('Acheter « {0} » ?', toPay[0].item.name) : tr('Acheter {0} articles ?', toPay.length),
+      `${toPay.length > 1 ? `${toPay.map((x) => x.item.name).join(', ')}. ` : ''}${tr('{0} jetons. Il t’en restera {1}.', num(total), num(coins - total))}`, tr('Acheter'),
     ))) return;
     saveLook(look, toPay);
     router.back();
@@ -54,13 +55,13 @@ export default function AvatarScreen() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 12, gap: 10 }}>
         <View>
-          <AvatarStage look={look} height={Math.max(200, Math.min(340, height * 0.36))} label="Aperçu de mon avatar" />
+          <AvatarStage look={look} height={Math.max(200, Math.min(340, height * 0.36))} label={tr('Aperçu de mon avatar')} />
           <Row style={{ position: 'absolute', top: 10, right: 10, gap: 4, backgroundColor: c.surface, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 5 }}>
             <Icon name="coin" size={18} color={c.gold} />
             <Txt v="strong" c="gold" accessibilityLabel={plural(coins, 'jeton')}>{num(coins)}</Txt>
           </Row>
           <Pressable
-            accessibilityRole="button" accessibilityLabel="Tenue au hasard" onPress={() => setDraft(shuffle(look, purchases))}
+            accessibilityRole="button" accessibilityLabel={tr('Tenue au hasard')} onPress={() => setDraft(shuffle(look, purchases))}
             style={({ pressed }) => ({ position: 'absolute', bottom: 10, right: 10, width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, opacity: pressed ? 0.6 : 1 })}>
             <Icon name="shuffle" size={22} color={c.accent} />
           </Pressable>
@@ -84,13 +85,13 @@ export default function AvatarScreen() {
             </Choices>
           </View>
         ))}
-        <Txt v="small" c="muted">Essaie tout ce que tu veux : tu ne paies qu’en enregistrant. Une couleur achetée sert pour tous tes vêtements. Ta carrure se choisit librement, elle ne suit ni ton poids ni tes mesures.</Txt>
+        <Txt v="small" c="muted">{tr('Essaie tout ce que tu veux : tu ne paies qu’en enregistrant. Une couleur achetée sert pour tous tes vêtements. Ta carrure se choisit librement, elle ne suit ni ton poids ni tes mesures.')}</Txt>
       </ScrollView>
       <View style={{ borderTopWidth: 1, borderColor: c.line, backgroundColor: c.surface, paddingHorizontal: 16, paddingTop: 12, paddingBottom: inset.bottom + 12 }}>
         <View style={{ width: '100%', maxWidth: MAX_WIDTH - 32, alignSelf: 'center' }}>
           <Button
             icon={total ? 'bag' : 'check'} onPress={save} disabled={missing > 0}
-            label={missing > 0 ? `Encore ${plural(missing, 'jeton')} pour cette tenue` : total ? `Acheter et enregistrer, ${num(total)} jetons` : 'Enregistrer'}
+            label={missing > 0 ? tr('Encore {0} pour cette tenue', plural(missing, 'jeton')) : total ? tr('Acheter et enregistrer, {0} jetons', num(total)) : tr('Enregistrer')}
           />
         </View>
       </View>
@@ -123,7 +124,7 @@ function Option({ item, look, crop, on, owned, decor, onPress }: {
   );
   const a11y = {
     accessibilityRole: 'radio' as const, accessibilityState: { checked: on },
-    accessibilityLabel: owned ? item.name : `${item.name}, ${num(item.price)} jetons`, onPress,
+    accessibilityLabel: owned ? item.name : `${item.name}, ${tr('{0} jetons', num(item.price))}`, onPress,
   };
   if (!crop)
     return (

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
+import { tr } from '@/i18n';
+
 import { Icon, type IconName } from './icons';
 import { Card, ListRow, Row, Txt } from './kit';
 import { useColors, type Colors } from './theme';
@@ -70,7 +72,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
       {items.map((x, i) => (
         <Pressable
           key={x.key} disabled={!x.onPress} onPress={x.onPress} accessible accessibilityRole={x.onPress ? 'button' : undefined}
-          accessibilityLabel={`${x.title}. ${x.text ?? ''}${x.state === 'done' ? '. Étape passée' : ''}`}
+          accessibilityLabel={`${x.title}. ${x.text ?? ''}${x.state === 'done' ? tr('. Étape passée') : ''}`}
           style={{ flexDirection: 'row', gap: 14 }}>
           <View style={{ alignItems: 'center', gap: 4, paddingBottom: 4 }}>
             <View
@@ -140,7 +142,7 @@ export function Choice<T extends string | number>({ label, options, value, onCha
           const on = o.value === value;
           return (
             <Pressable
-              key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${label} : ${o.label}`}
+              key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={tr('{0} : {1}', label, o.label)}
               onPress={() => onChange(o.value)}
               style={{
                 flex: 1, minHeight: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,

@@ -3,11 +3,13 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { tr } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import {
   blockPerson, deletePost, errorText, report, setLike, type Metric, type Person, type Post, type ReportTarget, type SharedWorkout,
 } from '@/lib/community';
 import { ago, duration, num, plural, volumeLabel } from '@/lib/format';
+import { translateShared } from '@/lib/share';
 import { useFace, useMyFace, type Face } from '@/lib/looks';
 import { supabase } from '@/lib/supabase';
 
@@ -25,14 +27,14 @@ export function WithAccount({ children }: { children: (me: string) => ReactNode 
   if (session) return <>{children(session.user.id)}</>;
   return supabase ? (
     <Empty
-      title="Entraîne-toi avec les autres"
-      text="Partage tes séances, compare ton XP avec tes amis et relève des défis à plusieurs."
-      action={<Button label="Se connecter" onPress={() => router.push('/sign-in')} />}
+      title={tr('Entraîne-toi avec les autres')}
+      text={tr('Partage tes séances, compare ton XP avec tes amis et relève des défis à plusieurs.')}
+      action={<Button label={tr('Se connecter')} onPress={() => router.push('/sign-in')} />}
     />
   ) : (
     <Empty
-      title="La communauté arrive bientôt"
-      text="Le serveur n’est pas encore configuré. Tout le reste de l’application fonctionne sans compte."
+      title={tr('La communauté arrive bientôt')}
+      text={tr('Le serveur n’est pas encore configuré. Tout le reste de l’application fonctionne sans compte.')}
     />
   );
 }
@@ -45,7 +47,7 @@ export async function attempt(job: () => Promise<unknown>): Promise<boolean> {
     await job();
     return true;
   } catch (e) {
-    notice('Action impossible', errorText(e));
+    notice(tr('Action impossible'), errorText(e));
     return false;
   }
 }
@@ -82,21 +84,21 @@ export function SafetyMenu({
   const c = useColors();
   return (
     <View style={{ gap: 6, backgroundColor: c.sunken, borderRadius: 12, padding: 12 }}>
-      <Txt v="strong">Signaler</Txt>
+      <Txt v="strong">{tr('Signaler')}</Txt>
       {REASONS.map((r) => (
         <Pressable
           key={r} accessibilityRole="button" style={{ minHeight: 42, justifyContent: 'center' }}
           onPress={async () => {
-            if (await attempt(() => report(type, id, r))) notice('Merci', 'Ton signalement a été transmis à la modération.');
+            if (await attempt(() => report(type, id, r))) notice(tr('Merci'), tr('Ton signalement a été transmis à la modération.'));
           }}>
-          <Txt>{r}</Txt>
+          <Txt>{tr(r)}</Txt>
         </Pressable>
       ))}
       {authorId ? (
         <Button
-          kind="danger" label="Bloquer cette personne"
+          kind="danger" label={tr('Bloquer cette personne')}
           onPress={async () => {
-            const ok = await confirm('Bloquer cette personne ?', 'Vous ne verrez plus rien l’un de l’autre. Elle n’en sera pas informée.', 'Bloquer');
+            const ok = await confirm(tr('Bloquer cette personne ?'), tr('Vous ne verrez plus rien l’un de l’autre. Elle n’en sera pas informée.'), tr('Bloquer'));
             if (ok && (await attempt(() => blockPerson(authorId)))) onHidden();
           }}
         />
@@ -105,7 +107,8 @@ export function SafetyMenu({
   );
 }
 
-export function SharedWorkoutView({ w }: { w: SharedWorkout }) {
+export function SharedWorkoutView({ w: saved }: { w: SharedWorkout }) {
+  const w = translateShared(saved);
   const c = useColors();
   return (
     <View style={{ backgroundColor: c.sunken, borderRadius: 12, padding: 12, gap: 6 }}>
@@ -120,7 +123,7 @@ export function SharedWorkoutView({ w }: { w: SharedWorkout }) {
           <Txt v="label">{e.best}</Txt>
         </Row>
       ))}
-      {w.exercises.length > 6 ? <Txt v="small" c="muted">et {plural(w.exercises.length - 6, 'autre exercice', 'autres exercices')}</Txt> : null}
+      {w.exercises.length > 6 ? <Txt v="small" c="muted">{tr('et {0}', plural(w.exercises.length - 6, 'autre exercice', 'autres exercices'))}</Txt> : null}
     </View>
   );
 }
@@ -155,27 +158,27 @@ export function PostCard({
         </Pressable>
         {mine ? (
           <IconButton
-            icon="trash" label="Supprimer la publication"
+            icon="trash" label={tr('Supprimer la publication')}
             onPress={async () => {
-              if ((await confirm('Supprimer cette publication ?', 'Ses commentaires seront supprimés aussi.', 'Supprimer')) &&
+              if ((await confirm(tr('Supprimer cette publication ?'), tr('Ses commentaires seront supprimés aussi.'), tr('Supprimer'))) &&
                 (await attempt(() => deletePost(post)))) onGone();
             }}
           />
         ) : (
-          <IconButton icon="more" label="Signaler ou bloquer" onPress={() => setMenu(!menu)} />
+          <IconButton icon="more" label={tr('Signaler ou bloquer')} onPress={() => setMenu(!menu)} />
         )}
       </Row>
       {menu ? <SafetyMenu type="post" id={post.id} authorId={post.author.id} onHidden={onGone} /> : null}
       {post.body ? <Txt>{post.body}</Txt> : null}
       {post.photoUrl ? (
-        <Image source={{ uri: post.photoUrl, cacheKey: post.photo! }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" accessibilityLabel={`Photo publiée par ${post.author.display_name}`} />
+        <Image source={{ uri: post.photoUrl, cacheKey: post.photo! }} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 12 }} contentFit="cover" accessibilityLabel={tr('Photo publiée par {0}', post.author.display_name)} />
       ) : null}
-      {post.audience === 'friends' ? <Txt v="small" c="muted">Visible par ses amis seulement</Txt> : null}
+      {post.audience === 'friends' ? <Txt v="small" c="muted">{tr('Visible par ses amis seulement')}</Txt> : null}
       {post.workout ? <SharedWorkoutView w={post.workout} /> : null}
       <Row style={{ gap: 20 }}>
         <Action icon={post.liked ? 'heartOn' : 'heart'} color={post.liked ? c.accent : c.muted} n={post.likes}
-          label={post.liked ? 'Retirer mon j’aime' : 'J’aime'} onPress={like} />
-        <Action icon="comment" color={c.muted} n={post.comments} label="Commentaires"
+          label={post.liked ? tr('Retirer mon j’aime') : tr('J’aime')} onPress={like} />
+        <Action icon="comment" color={c.muted} n={post.comments} label={tr('Commentaires')}
           onPress={open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } })} />
       </Row>
     </Card>
@@ -214,7 +217,7 @@ export function RankRow({ rank, person, me, value, sub }: { rank: number; person
       </View>
       <Avatar person={person} size={36} />
       <View style={{ flex: 1 }}>
-        <Txt v="strong">{person.display_name}{mine ? ' (toi)' : ''}</Txt>
+        <Txt v="strong">{person.display_name}{mine ? tr(' (toi)') : ''}</Txt>
         {sub ? <Txt v="small" c="muted">{sub}</Txt> : null}
       </View>
       <Txt v="heading">{value}</Txt>
@@ -226,9 +229,9 @@ export function RankRow({ rank, person, me, value, sub }: { rank: number; person
 export function ProfileButton() {
   const face = useMyFace();
   const open = () => router.push('/profile');
-  if (!face) return <IconButton icon="profile" size={28} label="Mon profil" onPress={open} />;
+  if (!face) return <IconButton icon="profile" size={28} label={tr('Mon profil')} onPress={open} />;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Mon profil" onPress={open} hitSlop={4} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+    <Pressable accessibilityRole="button" accessibilityLabel={tr('Mon profil')} onPress={open} hitSlop={4} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
       <FaceDisc face={face} size={44} />
     </Pressable>
   );
