@@ -12,7 +12,7 @@ export const dueSupplements = (list: Supplement[], intakes: Intake[], date: stri
 export const LOW_STOCK = 7;
 
 /** iOS garde 64 notifications au plus : on répartit les jours à venir entre les compléments. */
-const SLOTS = 48;
+const SLOTS = 40;
 
 /**
  * Rappels à programmer à partir de maintenant. Une prise cochée supprime le rappel du jour, et

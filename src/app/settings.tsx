@@ -29,6 +29,9 @@ export default function Settings() {
         <WeekBar done={p.week.done} target={p.week.target} />
         <Txt v="small" c="muted">Le changement vaut dès cette semaine. Les semaines passées ne bougent pas.</Txt>
       </Card>
+      <Card>
+        <ListRow title="Mes jours d’entraînement" subtitle="Jours, séances et heures habituelles" onPress={() => router.push('/training')} />
+      </Card>
       <Txt v="heading">Mon objectif</Txt>
       <ObjectivePicker value={s.objective} onChange={(objective) => updateSettings({ objective })} />
       <Card>

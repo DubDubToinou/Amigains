@@ -113,6 +113,7 @@ export default function RootLayout() {
           <Stack.Screen name="slim" options={{ title: 'Finesse' }} />
           <Stack.Screen name="evening" options={{ title: 'Ma soirée' }} />
           <Stack.Screen name="morning" options={{ title: 'Mon matin' }} />
+          <Stack.Screen name="training" options={{ title: 'Mes jours' }} />
           <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
           <Stack.Screen name="photos/index" options={{ title: 'Mes photos' }} />
           <Stack.Screen name="photos/new" options={{ title: 'Photo du mois' }} />

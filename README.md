@@ -72,6 +72,8 @@ séance, soirée, semaine, compléments).
 - Le **bilan du matin** (`src/lib/morning.ts`) demande la météo du corps, dit où en est la semaine, une habitude et
   l'objectif du jour, en musculation, fitness ou bien-être selon l'objectif choisi. Le type de journée vient des défis du
   jour (`src/lib/daily.ts`).
+- Les **jours d'entraînement** (`src/lib/schedule.ts`) donnent à chaque jour une séance et une heure, modifiables le matin
+  même. Un rappel part une heure avant. Un jour hors de ces habitudes est un jour de repos, pour les défis aussi.
 - Sept matins sont calculés d'avance, puis recalculés à chaque séance et à chaque ouverture. Sans ouverture, ils s'arrêtent.
 - Un texte de notification se lit écran verrouillé : ni poids, ni sommeil, ni météo du corps.
 - iOS garde 64 notifications au plus : vérifier le total avant d'ajouter un sujet.

@@ -12,8 +12,8 @@ import { adapt } from '@/lib/mood';
 import { activeTweak, FIXES, referenceWorkouts, variantOf } from '@/lib/plateau';
 import { accessories, prescription } from '@/lib/season';
 import type {
-  ActiveWorkout, Bet, BodyWeight, Bonus, Check, DayPlan, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
-  Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, Tweak, TweakKind, Waist, Workout,
+  ActiveWorkout, Bet, BodyWeight, Bonus, Check, DayPlan, DaySlot, Evening, FoodSettings, GhostPick, Goal, HealthDay, Intake, Meal, Pause, Photo,
+  Purchase, RestDay, RestKind, Routine, Season, SetEntry, Settings, Supplement, TimeOfDay, TrainingDay, Tweak, TweakKind, Waist, Workout,
   WorkoutExercise,
 } from '@/lib/types';
 import { bestOf, finishWorkout, isFilled, lastPerformance, roundKg, weekStart } from '@/lib/workout';
@@ -44,6 +44,9 @@ export type State = {
   purchases: Purchase[];
   bets: Bet[];
   bonuses: Bonus[];
+  /** Habitudes d'entraînement, et heures choisies pour un jour précis. */
+  schedule: TrainingDay[];
+  slots: DaySlot[];
   /** Défis du jour adaptés, jour par jour. */
   plans: DayPlan[];
   /** Objectif montré à la cordée : un objectif local, ou la régularité (`semaine`). */
@@ -64,7 +67,7 @@ const initial: State = {
   ready: false,
   settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
-  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], ropeGoal: null,
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
@@ -136,6 +139,17 @@ export function setWeeklyTarget(target: number) {
   const { weeklyTargets, weeklyTarget } = state.settings;
   const past = weeklyTargets.length ? weeklyTargets.filter((t) => t.from < from) : [{ from: 0, target: weeklyTarget }];
   updateSettings({ weeklyTarget: target, weeklyTargets: [...past, { from, target }] });
+}
+
+/** Enregistre les jours d'entraînement. L'objectif de la semaine les suit. */
+export function saveSchedule(schedule: TrainingDay[]) {
+  set({ schedule });
+  if (schedule.length) setWeeklyTarget(Math.min(6, schedule.length));
+}
+/** Heure de la séance du jour, ou `null` pour la retirer aujourd'hui. */
+export function setSlot(time: TimeOfDay | null) {
+  const date = dayKey(Date.now());
+  set({ slots: [...state.slots.filter((s) => s.date > date), { date, time }] });
 }
 
 export const toggleFavorite = (id: string) =>

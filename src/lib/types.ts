@@ -75,10 +75,17 @@ export type TweakKind = 'leger' | 'variante' | 'souffle';
 /** Changement temporaire choisi pour débloquer un exercice. */
 export type Tweak = { exerciseId: string; kind: TweakKind; from: number; until: number; swap: string | null };
 
+export type TimeOfDay = { hour: number; minute: number };
+export type SessionPick = { type: 'auto' } | { type: 'program'; id: string } | { type: 'routine'; id: string };
+/** Habitude d'entraînement : un jour de la semaine (0 pour lundi), son heure et sa séance. */
+export type TrainingDay = { weekday: number; time: TimeOfDay; pick: SessionPick };
+/** Choix fait pour une date : son heure, ou `null` si la séance est retirée ce jour-là. */
+export type DaySlot = { date: string; time: TimeOfDay | null };
+
 export type RestKind = 'marche' | 'etirement' | 'sommeil';
 export type RestDay = { date: string; kind: RestKind };
 
-export type DayMode = 'seance' | 'debut' | 'reprise' | 'leger' | 'semaine' | 'enchaine' | 'fatigue' | 'pause';
+export type DayMode = 'seance' | 'debut' | 'reprise' | 'leger' | 'semaine' | 'enchaine' | 'fatigue' | 'prevu' | 'pause';
 export type QuestKind =
   | 'seance' | 'series' | 'exercices' | 'minutes' | 'volume' | 'etirement' | 'libre' | 'cardio' | 'lourd' | 'longues'
   | 'zone' | 'objectif' | 'repos' | 'marche' | 'meteo' | 'soiree';
@@ -101,7 +108,7 @@ export type Settings = {
   /** Rappel quand aucune séance n'a eu lieu depuis deux jours. */
   reminders: boolean;
   /** Heure du bilan du matin, `null` s'il est coupé. */
-  morning: { hour: number; minute: number } | null;
+  morning: TimeOfDay | null;
   /** Rappel de la soirée de récupération. */
   eveningReminder: boolean;
   /** Bilan de la semaine, le dimanche soir. */

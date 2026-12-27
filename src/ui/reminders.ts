@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import type { MorningData } from '@/lib/morning';
 import { askPermission, syncTopic } from '@/lib/notify';
-import { eveningReminders, morningReminders, trainingReminder, weeklyReminder } from '@/lib/reminders';
+import { eveningReminders, morningReminders, trainingReminders, weeklyReminder } from '@/lib/reminders';
 import { supplementReminders } from '@/lib/supplements';
 import { updateSettings, useStore } from '@/store/store';
 import { useLife } from '@/ui/hooks';
@@ -16,10 +16,12 @@ export function useMorningData(): MorningData {
   const seasons = useStore((s) => s.seasons);
   const goals = useStore((s) => s.goals);
   const health = useStore((s) => s.health);
+  const schedule = useStore((s) => s.schedule);
+  const slots = useStore((s) => s.slots);
   const life = useLife();
   return useMemo(
-    () => ({ ...life, workouts, settings, routines, seasons, goals, health }),
-    [life, workouts, settings, routines, seasons, goals, health],
+    () => ({ ...life, workouts, settings, routines, seasons, goals, health, schedule, slots }),
+    [life, workouts, settings, routines, seasons, goals, health, schedule, slots],
   );
 }
 
@@ -46,7 +48,7 @@ export function useReminders() {
     if (!ready) return;
     const now = Date.now();
     syncTopic('matin', morningReminders(data, now));
-    syncTopic('rappel', trainingReminder(data, now));
+    syncTopic('rappel', trainingReminders(data, now));
     syncTopic('semaine', weeklyReminder(data, now));
   }, [ready, data, visit]);
   useEffect(() => {
