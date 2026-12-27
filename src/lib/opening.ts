@@ -1,9 +1,5 @@
-export type Opening = 'unfold' | 'sweep';
 /** Étapes d'un mouvement : [milliseconde, valeur]. */
 export type Track = [ms: number, value: number][];
-
-/** Durée de chaque ouverture, avec un court arrêt sur le logo. */
-export const END: Record<Opening, number> = { unfold: 2000, sweep: 2250 };
 
 const STEPS = 12;
 const ease = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
@@ -25,14 +21,4 @@ export function glide(track: Track) {
     }
   }
   return { inputRange, outputRange };
-}
-
-/** Milliseconde où un mouvement qui décroît atteint une valeur. */
-export function moment(track: Track, value: number) {
-  const { inputRange, outputRange } = glide(track);
-  const i = outputRange.findIndex((v) => v <= value);
-  if (i < 0) return inputRange[inputRange.length - 1];
-  if (i === 0) return inputRange[0];
-  const part = (outputRange[i - 1] - value) / (outputRange[i - 1] - outputRange[i]);
-  return inputRange[i - 1] + part * (inputRange[i] - inputRange[i - 1]);
 }
