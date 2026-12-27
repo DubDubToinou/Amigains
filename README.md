@@ -21,7 +21,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
-   `0002_ensemble.sql` puis `0003_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
+   `0002_ensemble.sql`, `0003_invitations.sql` puis `0004_recompenses_invitations.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. Copie `.env.example` en `.env.local` et renseigne l'URL et la clé publique du projet.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
 5. Dans **Authentication > Providers**, active les réseaux voulus. Chacun demande un identifiant et un secret créés sur
@@ -69,16 +69,22 @@ Chaque compte a un code personnel (Communauté > Inviter), à partager par n'imp
 l'entre devient amie dans les deux sens. Un code changé ne marche plus. `amigains://invite?code=ABCDEFGH` ouvre l'écran
 avec le code rempli, pour une future page web d'invitation.
 
+Quand un nouvel inscrit (compte de moins de 14 jours) entre un code puis termine sa première séance, la personne qui
+l'a invité gagne 100 jetons et lui 50, pour dix invités au plus (`INVITE_COINS`). Le serveur dit qui a gagné, le téléphone
+ajoute les jetons.
+
 ## Notifications
 
 Elles sont toutes programmées par le téléphone, sans serveur, et coupées au départ. `src/lib/reminders.ts` décide quoi
-envoyer et quand, `src/lib/notify.ts` les programme, un sujet à la fois (matin, séance, soirée, semaine, compléments).
+envoyer et quand, `src/lib/notify.ts` les programme, un sujet à la fois (matin, séance, soirée, semaine, compléments, amis).
 
 - Le **bilan du matin** (`src/lib/morning.ts`) dit où en est la semaine, une habitude et l'objectif du jour, en musculation,
   fitness ou bien-être selon l'objectif choisi. Le type de journée vient des défis du jour (`src/lib/daily.ts`).
 - Sept matins sont calculés d'avance, puis recalculés à chaque séance et à chaque ouverture. Sans ouverture, ils s'arrêtent.
 - Un texte de notification se lit écran verrouillé : ni poids, ni sommeil, ni météo du corps.
-- iOS garde 64 notifications au plus : vérifier le total avant d'ajouter un sujet.
+- L'idée d'**inviter un ami** arrive le premier samedi du mois à 11 h, seulement avec un compte, sans pause, avec une séance
+  récente et sans invitation partagée depuis 30 jours.
+- iOS garde 64 notifications au plus et le total possible est de 64 : vérifier le total avant d'ajouter un sujet.
 
 Les notifications venues d'autres personnes (encouragement, invitation, duel) demandent un serveur d'envoi : pas encore faites.
 
@@ -118,8 +124,9 @@ Les droits d'accès de la base se testent sur un Postgres vide :
 createdb sc_test
 psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
-  -f supabase/migrations/0003_invitations.sql \
-  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql
+  -f supabase/migrations/0003_invitations.sql -f supabase/migrations/0004_recompenses_invitations.sql \
+  -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql \
+  -f supabase/tests/recompenses_invitations.sql
 ```
 
 ## Avant une publication sur les magasins

@@ -106,6 +106,8 @@ export type Settings = {
   eveningReminder: boolean;
   /** Bilan de la semaine, le dimanche soir. */
   weeklyReview: boolean;
+  /** Idée d'inviter un ami, une fois par mois. */
+  inviteReminder: boolean;
   barKg: number;
   /** Couleur des disques gagnés, achetée dans la boutique. */
   plates: string;

@@ -48,6 +48,8 @@ export type State = {
   plans: DayPlan[];
   /** Objectif montré à la cordée : un objectif local, ou la régularité (`semaine`). */
   ropeGoal: string | null;
+  /** Dernière fois que le message d'invitation a été partagé. */
+  invitedAt: number | null;
   food: FoodSettings;
   meals: Meal[];
   favoriteMeals: string[];
@@ -62,9 +64,9 @@ export type State = {
 
 const initial: State = {
   ready: false,
-  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, barKg: 20, plates: 'or' },
+  settings: { onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: false, morning: null, eveningReminder: false, weeklyReview: false, inviteReminder: false, barKg: 20, plates: 'or' },
   workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null,
-  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], ropeGoal: null,
+  checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], ropeGoal: null, invitedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
 };
@@ -464,6 +466,7 @@ export const buy = (item: string, price: number) =>
 export function addBonus(id: string, coins: number) {
   if (!state.bonuses.some((b) => b.id === id)) set({ bonuses: [...state.bonuses, { id, coins, at: Date.now() }] });
 }
+export const markInvited = () => set({ invitedAt: Date.now() });
 export const setRopeGoal = (ropeGoal: string | null) => set({ ropeGoal });
 export const addBet = (amount: number, target: number, deadline: string) =>
   set({ bets: [...state.bets, { id: newId(), amount, target, at: Date.now(), deadline }] });

@@ -11,6 +11,7 @@ import { AppState, useColorScheme } from 'react-native';
 
 import { onAuth } from '@/lib/auth';
 import { syncHealth } from '@/lib/health-sync';
+import { claimInvites } from '@/lib/invite';
 import { onNotificationTap } from '@/lib/notify';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
@@ -20,10 +21,10 @@ import { FONT, useColors } from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-const sync = () => void syncWorkouts().then(pushRopeProgress).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 /** Seuls écrans qu'une notification peut ouvrir. */
-const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements'];
+const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
 
 export default function RootLayout() {
   const dark = useColorScheme() === 'dark';

@@ -1,12 +1,12 @@
 import { morningFor, type MorningData } from '@/lib/morning';
-import { eveningReminders, morningReminders, trainingReminder, weeklyReminder } from '@/lib/reminders';
+import { eveningReminders, inviteReminder, morningReminders, trainingReminder, weeklyReminder } from '@/lib/reminders';
 import type { Objective, Settings } from '@/lib/types';
 
 import { three, workout } from './helpers';
 
 const settings: Settings = {
   onboarded: true, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 },
-  eveningReminder: true, weeklyReview: true, barKg: 20, plates: 'or',
+  eveningReminder: true, weeklyReview: true, inviteReminder: false, barKg: 20, plates: 'or',
 };
 const day = (d: number, h = 18) => new Date(2026, 11, d, h); // Lundi 21 décembre 2026
 const on = (...days: number[]) => days.sort((a, b) => b - a).map((d) => workout(day(d), [three()]));
@@ -81,4 +81,19 @@ test('soirée, semaine et rappel de séance', () => {
   expect(weeklyReminder(d, at(27, 20))[0].at).toBe(new Date(2027, 0, 3, 19).getTime());
   expect(trainingReminder(d, at(23, 20))[0].at).toBe(at(25, 18));
   expect(morningReminders(d, at(23, 7)).length + 5 + 1 + 1 + 1 + 48).toBeLessThanOrEqual(64);
+});
+
+test('l’idée d’inviter arrive le premier samedi du mois, au bon moment seulement', () => {
+  const s = { settings: { ...settings, inviteReminder: true } };
+  const active = data({ ...s, workouts: on(28) });
+  const ids = (d: MorningData, invitedAt: number | null, now: number) => inviteReminder(d, invitedAt, now).map((n) => n.id);
+  expect(ids(active, null, at(29))).toEqual(['amis:2027-01-02']);
+  expect(new Date(inviteReminder(active, null, at(29))[0].at).getHours()).toBe(11);
+  expect(ids(data({ ...s, workouts: on(1) }), null, at(2))).toEqual(['amis:2026-12-05']);
+  expect(ids(data({ ...s, workouts: on(5) }), null, at(5, 12))).toEqual([]); // Le prochain est trop loin.
+  expect(ids(active, at(20), at(29))).toEqual([]);
+  expect(ids(active, new Date(2026, 10, 1).getTime(), at(29))).toEqual(['amis:2027-01-02']);
+  expect(ids(data({ ...s, workouts: on(10) }), null, at(29))).toEqual([]);
+  expect(ids(data({ ...s, workouts: on(28), pauses: [{ id: 'p', from: '2026-12-28', to: null }] }), null, at(29))).toEqual([]);
+  expect(ids(data({ workouts: on(28) }), null, at(29))).toEqual([]);
 });

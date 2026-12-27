@@ -1,4 +1,5 @@
-import { addDays, dayKey, dayTime, plural } from './format';
+import { INVITE_COINS } from './economy';
+import { addDays, dayKey, daysBetween, dayTime, plural } from './format';
 import { computeProgress } from './game';
 import { morningFor, type MorningData } from './morning';
 import { isPaused } from './pause';
@@ -64,4 +65,27 @@ export function weeklyReminder(d: MorningData, now: number): Planned[] {
     : week.done >= week.target ? `Objectif atteint : ${plural(week.done, 'séance')}. Streak de ${plural(streak, 'semaine')}.`
       : `${plural(week.done, 'séance')} sur ${week.target}. Chacune compte, la prochaine semaine commence demain.`;
   return [{ id: `semaine:${day}`, at: at(day, 19), url: '/stats', title: 'Ta semaine', body }];
+}
+
+/** Premier samedi du mois qui contient `day`. */
+function firstSaturday(day: string): string {
+  const first = `${day.slice(0, 7)}-01`;
+  return addDays(first, (6 - new Date(dayTime(first)).getDay() + 7) % 7);
+}
+
+/**
+ * Une idée par mois : le premier samedi à 11 h. Rien si la personne a déjà invité dans les 30 jours,
+ * est en pause, ou ne s'est pas entraînée depuis deux semaines.
+ */
+export function inviteReminder(d: MorningData, invitedAt: number | null, now: number): Planned[] {
+  if (!d.settings.inviteReminder) return [];
+  const saturday = firstSaturday(dayKey(now));
+  const day = at(saturday, 11) > now ? saturday : firstSaturday(addDays(`${saturday.slice(0, 7)}-28`, 5));
+  const last = d.workouts[0]?.startedAt;
+  if (!last || daysBetween(dayKey(last), day) > 14 || isPaused(d.pauses, day)) return [];
+  if (invitedAt && daysBetween(dayKey(invitedAt), day) < 30) return [];
+  return [{
+    id: `amis:${day}`, at: at(day, 11), url: '/invite', title: 'Et si tu t’entraînais avec un ami ?',
+    body: `Invite-le : ${INVITE_COINS.host} jetons pour toi, ${INVITE_COINS.guest} pour ton ami, dès sa première séance.`,
+  }];
 }

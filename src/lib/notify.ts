@@ -14,6 +14,7 @@ const CHANNELS = {
   matin: 'Bilan du matin',
   soiree: 'Ma soirée',
   semaine: 'Bilan de la semaine',
+  amis: 'Inviter un ami',
 } as const;
 export type Topic = Exclude<keyof typeof CHANNELS, typeof REST>;
 
