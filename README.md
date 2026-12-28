@@ -80,8 +80,10 @@ comprise avec le domaine, suffit : 10 Mo, HTML seulement, sans PHP.
 Chaque page existe en français à la racine et en anglais dans `en/`, avec un bouton FR / EN. Un changement de texte se fait dans
 les deux. Les captures anglaises sont dans `en/img/`.
 
-Les boutons App Store et Google Play de l'accueil (deux par page, dans les deux langues) contiennent `idAPP_STORE`, à remplacer
-par l'identifiant donné par Apple. Ne mettre ces pages en ligne qu'une fois l'application publiée sur les deux magasins.
+Les boutons App Store et Google Play de l'accueil sont cachés tant que l'application n'est pas publiée. `site/magasins.js`
+interroge la fonction Supabase `supabase/functions/magasins`, qui cherche la fiche sur chaque magasin et garde la réponse dix
+minutes. Rien à changer le jour de la sortie. Elle vérifie elle-même la clé publique du projet, d'où le déploiement avec
+`npx supabase functions deploy magasins --no-verify-jwt --project-ref jdlzgymbhjopmoyproti`.
 
 Le formulaire passe par la fonction Supabase `supabase/functions/contact`, qui envoie le message à contact@amigains.com et ne garde
 rien en base. Pour l'activer :

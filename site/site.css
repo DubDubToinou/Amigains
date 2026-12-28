@@ -38,6 +38,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .ouverture { background: linear-gradient(#087546, #04502F); padding: 0 var(--marge); overflow: clip; }
 .ouverture .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 24px; align-items: center; }
 .ouverture .texte { padding-block: 56px 96px; }
+[hidden] { display: none !important; }
 .magasins { display: flex; flex-wrap: wrap; gap: 14px; }
 .ouverture .magasins { margin-top: 32px; }
 .ouverture .intro { max-width: 27em; }

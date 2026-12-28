@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <script src="https.js"></script>
+<script src="magasins.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amigains, la muscu entre amis</title>
-<meta name="description" content="L’application de musculation qui suit tes séances, t’explique 1 324 exercices et te fait progresser avec tes amis. Disponible maintenant sur iOS et Android.">
+<meta name="description" content="L’application de musculation qui suit tes séances, t’explique 1 324 exercices et te fait progresser avec tes amis. Pour iOS et Android.">
 <link rel="canonical" href="https://amigains.com/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Amigains, la muscu entre amis">
-<meta property="og:description" content="L’application de musculation qui suit tes séances, t’explique 1 324 exercices et te fait progresser avec tes amis. Disponible maintenant sur iOS et Android.">
+<meta property="og:description" content="L’application de musculation qui suit tes séances, t’explique 1 324 exercices et te fait progresser avec tes amis. Pour iOS et Android.">
 <meta property="og:image" content="https://amigains.com/img/partage.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#087546">
@@ -30,8 +31,8 @@
   <div class="texte">
     <h1>La muscu, c’est mieux entre amis</h1>
     <p class="intro">Amigains note tes séries, t’explique les exercices et te classe avec tes amis chaque semaine. Tu sais quoi soulever, et tu as une bonne raison d’y retourner.</p>
-    <p class="magasins"><a class="bouton" href="https://apps.apple.com/app/idAPP_STORE">App Store</a> <a class="bouton" href="https://play.google.com/store/apps/details?id=com.dubdubtoinou.amigains">Google Play</a></p>
-    <small>Disponible maintenant sur iOS et Android.</small>
+    <p class="magasins" hidden><a class="bouton" data-magasin="ios" hidden>App Store</a> <a class="bouton" data-magasin="android" hidden>Google Play</a></p>
+    <small id="dispo">Bientôt disponible sur iOS et Android.</small>
   </div>
   <div class="trio">
     <div class="tel"><img src="img/stats.webp" width="624" height="1350" alt="Statistiques : séances, heures et tonnes soulevées sur 30 jours"></div>
@@ -113,13 +114,13 @@
   </div>
 </section>
 
-<section class="bande telecharger">
+<section class="bande telecharger" hidden>
   <div class="large">
     <div>
       <h2>Disponible maintenant</h2>
-      <p class="intro">Télécharge Amigains sur iOS ou Android, et invite tes amis à te suivre.</p>
+      <p class="intro">Télécharge Amigains et invite tes amis à te suivre.</p>
     </div>
-    <p class="magasins"><a class="bouton" href="https://apps.apple.com/app/idAPP_STORE">App Store</a> <a class="bouton" href="https://play.google.com/store/apps/details?id=com.dubdubtoinou.amigains">Google Play</a></p>
+    <p class="magasins" hidden><a class="bouton" data-magasin="ios" hidden>App Store</a> <a class="bouton" data-magasin="android" hidden>Google Play</a></p>
   </div>
 </section>
 <footer>
