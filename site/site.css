@@ -88,6 +88,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .telecharger { background: linear-gradient(#087546, #04502F); }
 .telecharger .large { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; }
 .telecharger .intro { margin-top: 14px; }
+.telecharger small { display: block; margin-top: 14px; font-size: 16px; color: var(--menthe); }
 
 /* Contact */
 .contact { background: linear-gradient(#087546, #04502F); padding: 0 var(--marge) clamp(64px, 9vw, 120px); }
@@ -126,3 +127,28 @@ footer a { display: inline-block; padding: 6px 0; }
 }
 @media (max-width: 480px) { .tete img { height: 30px; } .tete nav { gap: 16px; } .tete nav .secondaire { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .bouton { transition: none; } }
+
+/* Outils et guide */
+.outil .grand { font-size: clamp(38px, 5vw, 56px); font-weight: 800; line-height: 1.1; color: var(--vert); overflow-wrap: anywhere; }
+.outil form .etiquette { font-weight: 600; margin-bottom: -14px; }
+.dessin { display: flex; align-items: center; gap: 5px; min-height: 130px; padding-left: 26px; background: linear-gradient(#7F9689, #7F9689) center / 100% 12px no-repeat; overflow: hidden; }
+.dessin span { flex: 0 1 38px; height: 128px; display: grid; place-items: center; border-radius: 8px; background: #C8202F; color: #fff; font-size: 14px; font-weight: 700; }
+.dessin [data-kg="20"] { background: #1F5FBF; }
+.dessin [data-kg="15"] { height: 116px; background: #F2B705; color: var(--encre); }
+.dessin [data-kg="10"] { height: 104px; background: #23703D; }
+.dessin [data-kg="5"] { height: 84px; background: #E8EAED; color: var(--encre); border: 1.5px solid #7F9689; }
+.dessin [data-kg="2.5"] { height: 68px; background: #3A4047; }
+.dessin [data-kg="1.25"] { height: 56px; background: #9AA3AD; color: var(--encre); }
+.guide { background: var(--clair); color: var(--encre); }
+.guide .large { max-width: 760px; }
+.guide h2 { font-size: clamp(28px, 3.2vw, 40px); margin-top: 56px; }
+.guide h2:first-child { margin-top: 0; }
+.guide p, .guide ul { margin-top: 16px; }
+.guide li { margin-top: 8px; }
+table { width: 100%; margin-top: 24px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 8px 12px 0; border-bottom: 1px solid #B9CCC1; text-align: left; }
+th { font-weight: 700; }
+td { white-space: nowrap; }
+td:first-child { white-space: normal; }
+.outil .tel { max-width: 320px; margin-inline: auto; }
+@media (max-width: 480px) { .guide table { font-size: 15px; } }

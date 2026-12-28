@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script src="https.js"></script>
+<script src="magasins.js" defer></script>
+<script src="outils.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcul des disques à mettre sur la barre | Amigains</title>
+<meta name="description" content="Quels disques mettre de chaque côté de la barre ? Entre le poids total et la barre, le calcul est immédiat. Avec un tableau de 40 à 140 kg.">
+<link rel="canonical" href="https://amigains.com/calcul-disques-barre.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amigains.com/calcul-disques-barre.html">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Calcul des disques à mettre sur la barre | Amigains">
+<meta property="og:description" content="Quels disques mettre de chaque côté de la barre ? Entre le poids total et la barre, le calcul est immédiat. Avec un tableau de 40 à 140 kg.">
+<meta property="og:image" content="https://amigains.com/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#087546">
+<link rel="alternate" hreflang="fr" href="https://amigains.com/calcul-disques-barre.html">
+<link rel="alternate" hreflang="en" href="https://amigains.com/en/plate-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://amigains.com/en/plate-calculator.html">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="contact outil">
+<header class="tete large">
+  <a class="lien-logo" href="index.html"><img src="img/logo.svg" alt="Amigains, accueil" width="149" height="36"></a>
+  <nav aria-label="Menu"><a href="index.html">L’application</a><span class="langues"><span aria-current="true">FR</span><a href="en/plate-calculator.html" hreflang="en" lang="en" aria-label="English">EN</a></span></nav>
+</header>
+<main class="duo large">
+  <div>
+    <h1>Quels disques mettre sur la barre ?</h1>
+    <p class="intro">Entre le poids total que tu veux soulever, barre comprise. Tu vois les disques à mettre de chaque côté.</p>
+  </div>
+  <form id="outil">
+    <label for="total">Poids total, en kg <input id="total" type="number" inputmode="decimal" min="7" max="500" step="0.5" value="77.5"></label>
+    <label for="barre">Poids de la barre
+      <select id="barre"><option value="20">20 kg</option><option value="15">15 kg</option><option value="10">10 kg</option><option value="7">7 kg</option></select>
+    </label>
+    <p class="etiquette">De chaque côté, en kg</p>
+    <output class="grand" id="resultat" for="total barre">25 + 2,5 + 1,25</output>
+    <div class="dessin" id="dessin" aria-hidden="true"></div>
+  </form>
+</main>
+</div>
+
+<section class="bande guide">
+  <div class="large">
+    <h2>Les charges courantes avec une barre de 20 kg</h2>
+    <table>
+      <tr><th scope="col">Poids total</th><th scope="col">Disques de chaque côté, en kg</th></tr>
+      <tr><td>40 kg</td><td>10</td></tr>
+      <tr><td>50 kg</td><td>15</td></tr>
+      <tr><td>60 kg</td><td>20</td></tr>
+      <tr><td>70 kg</td><td>25</td></tr>
+      <tr><td>80 kg</td><td>25 + 5</td></tr>
+      <tr><td>90 kg</td><td>25 + 10</td></tr>
+      <tr><td>100 kg</td><td>25 + 15</td></tr>
+      <tr><td>120 kg</td><td>25 + 25</td></tr>
+      <tr><td>140 kg</td><td>25 + 25 + 10</td></tr>
+    </table>
+    <h2>Le calcul à la main</h2>
+    <p>Enlève le poids de la barre, puis divise par deux. Pour 77,5 kg avec une barre de 20 kg : 57,5 kg de disques, soit 28,75 kg de chaque côté. Commence par le plus lourd : 25, puis 2,5, puis 1,25.</p>
+    <h2>Combien pèse la barre ?</h2>
+    <p>Une barre olympique pèse 20 kg, ou 15 kg pour le modèle plus fin. Les barres courtes et les barres EZ sont plus légères, et leur poids change d’une salle à l’autre : regarde l’embout, il est souvent écrit dessus.</p>
+    <p>Tu ne sais pas quel poids viser ? Pars de ton <a href="calcul-1rm.html">1RM estimé</a>.</p>
+  </div>
+</section>
+
+<section class="bande telecharger">
+  <div class="large">
+    <div>
+      <h2>La barre, sans calcul</h2>
+      <p class="intro">Pendant la séance, Amigains affiche les disques à mettre pour chaque exercice à la barre. <a href="index.html">Découvrir l’application</a>.</p>
+      <small id="dispo">Bientôt disponible sur iOS et Android.</small>
+    </div>
+    <p class="magasins" hidden><a class="bouton" data-magasin="ios" hidden>App Store</a> <a class="bouton" data-magasin="android" hidden>Google Play</a></p>
+  </div>
+</section>
+<footer>
+  <div class="large">
+    <nav aria-label="Informations">
+      <a href="calcul-1rm.html">Calcul du 1RM</a>
+      <a href="calcul-disques-barre.html">Calcul des disques</a>
+      <a href="carnet-de-musculation.html">Carnet de musculation</a>
+      <a href="contact.html">Contact</a>
+      <a href="confidentialite.html">Confidentialité</a>
+      <a href="supprimer-mon-compte.html">Supprimer mon compte</a>
+      <a href="mentions-legales.html">Mentions légales</a>
+    </nav>
+    <p>Dessins des exercices : <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a></p>
+  </div>
+</footer>
+</body>
+</html>
