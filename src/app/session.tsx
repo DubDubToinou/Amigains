@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -84,7 +84,10 @@ function SetRow({ ex, set, index }: { ex: WorkoutExercise; set: SetEntry; index:
   const toggle = () => {
     if (running) toggleStopwatch(ex.id, set.id);
     const r = toggleSet(ex.id, set.id);
-    if (r.ok) return buzz('set');
+    if (r.ok) {
+      if (!set.done) Keyboard.dismiss(); // Série validée : la saisie est finie. Elle est déjà enregistrée.
+      return buzz('set');
+    }
     buzz('error');
     notice(time ? tr('Durée manquante') : tr('Répétitions manquantes'), tr('Renseigne la série avant de la valider.'));
   };
