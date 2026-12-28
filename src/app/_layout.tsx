@@ -7,7 +7,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Appearance, AppState, Platform } from 'react-native';
+import { Appearance, AppState, Keyboard, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { refreshLanguage, tr, useLanguage } from '@/i18n';
@@ -74,6 +74,12 @@ export default function RootLayout() {
     if (!ready) return;
     sync();
   }, [ready, workouts]);
+
+  // Quitter l'app retire le focus du champ en cours, sinon le clavier se rouvrirait au retour.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'background') Keyboard.dismiss(); });
+    return () => sub.remove();
+  }, []);
 
   // Android peut changer de langue sans fermer l'app.
   useEffect(() => {

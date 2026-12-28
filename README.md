@@ -221,6 +221,12 @@ Les notifications venues d'autres personnes (encouragement, invitation, duel) de
 - **Programme tiré d'une séance libre** (`src/lib/routine-from.ts`) : proposé à partir de 3 exercices et 8 séries, sauf séance
   allégée, programme semblable (trois quarts des exercices en commun) ou limite gratuite atteinte.
 
+## Clavier
+
+- **Série validée** : la coche ferme le clavier. La valeur est enregistrée pendant la saisie, rien n'est perdu.
+- **Retour dans l'application** : le clavier ne se rouvre jamais seul. `src/app/_layout.tsx` retire le focus en quittant
+  l'application ; sur Android, `plugins/clavier-ferme-au-retour.js` règle aussi la fenêtre, ce qui demande de recompiler.
+
 ## Noter l'application
 
 La fenêtre de notation d'Apple ou de Google s'ouvre sur l'accueil à partir de la deuxième ouverture, puis une fois par mois,
