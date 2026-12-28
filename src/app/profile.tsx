@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/auth';
 import { dateLabel, duration, plural } from '@/lib/format';
 import type { ThemeChoice } from '@/lib/types';
 import { updateSettings, useStore } from '@/store/store';
+import { branded } from '@/ui/brand';
 import { Wallet } from '@/ui/game';
 import { useProgress } from '@/ui/hooks';
 import { Button, Card, Chip, IconButton, ListRow, Page, Row, Txt } from '@/ui/kit';
@@ -26,7 +27,7 @@ export default function ProfileScreen() {
   return (
     <Page>
       <Stack.Screen
-        options={{ headerRight: () => <IconButton icon="settings" label={tr('Réglages')} onPress={() => router.push('/settings')} /> }}
+        options={branded(tr('Profil'), <IconButton icon="settings" label={tr('Réglages')} onPress={() => router.push('/settings')} />)}
       />
       <MyFace />
       {session ? <MyName me={session.user.id} /> : null}

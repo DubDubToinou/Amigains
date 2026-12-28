@@ -12,6 +12,7 @@ import { SEASON_WEEKS, seasonWeek } from '@/lib/season';
 import { logWeight, useStore } from '@/store/store';
 import { Bars } from '@/ui/charts';
 import { Disc } from '@/ui/blocks';
+import { BrandBar } from '@/ui/brand';
 import { notice } from '@/ui/dialogs';
 import { QuestList } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
@@ -39,6 +40,7 @@ export default function Goals() {
 
   return (
     <Page top>
+      <BrandBar />
       <Txt v="title">{tr('Objectifs')}</Txt>
       {paused ? (
         <Card style={{ paddingVertical: 8 }}>

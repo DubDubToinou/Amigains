@@ -8,6 +8,7 @@ import { tr } from '@/i18n';
 import { plural } from '@/lib/format';
 import { useStore } from '@/store/store';
 
+import { BrandBar } from './brand';
 import { ExerciseThumb } from './exercise-visual';
 import { Icon } from './icons';
 import { Chip, Txt } from './kit';
@@ -38,7 +39,12 @@ export function ExerciseList({
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: top }}>
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', gap: 10, paddingTop: 12 }}>
-        {title ? <Txt v="title" style={{ paddingHorizontal: 16 }}>{title}</Txt> : null}
+        {title ? (
+          <View style={{ paddingHorizontal: 16, gap: 10 }}>
+            <BrandBar />
+            <Txt v="title">{title}</Txt>
+          </View>
+        ) : null}
         <View
           style={{
             flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 16, paddingHorizontal: 12,

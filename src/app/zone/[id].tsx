@@ -7,6 +7,7 @@ import { dateLabel, plural, shortDate, volumeLabel } from '@/lib/format';
 import { byMuscle, byZone, split, topExercises, weeklySets, type Period } from '@/lib/stats';
 import { allowedPeriod, usePremium } from '@/lib/premium';
 import { useStore } from '@/store/store';
+import { branded } from '@/ui/brand';
 import { Bars } from '@/ui/charts';
 import { bestLabel } from '@/ui/labels';
 import { useNow } from '@/ui/hooks';
@@ -31,7 +32,7 @@ export default function ZoneScreen() {
 
   return (
     <Page>
-      <Stack.Screen options={{ title: ZONES[id] }} />
+      <Stack.Screen options={branded(ZONES[id])} />
       <PeriodPicker value={period} onChange={(v) => router.setParams({ period: v })} />
       {stat ? (
         <>

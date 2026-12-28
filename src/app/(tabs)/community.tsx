@@ -13,6 +13,7 @@ import {
   cheerText, climb, duelLeft, fetchCheers, fetchDuels, fetchLives, fetchRelays, fetchRopes, relayWeek,
 } from '@/lib/together';
 import { Disc } from '@/ui/blocks';
+import { BrandBar } from '@/ui/brand';
 import { useLoad, useNow } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
 import { MyName } from '@/ui/my-name';
@@ -25,13 +26,11 @@ export default function Community() {
   const [tab, setTab] = useState<Tab>('feed');
   return (
     <Page top>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Txt v="title">{tr('Communauté')}</Txt>
-        <Row>
-          <Button kind="plain" icon="invite" label={tr('Inviter')} style={{ minHeight: 44, paddingVertical: 6 }} onPress={() => router.push('/invite')} />
-            <ProfileButton />
-        </Row>
-      </Row>
+      <BrandBar>
+        <Button kind="plain" icon="invite" label={tr('Inviter')} style={{ minHeight: 44, paddingVertical: 6 }} onPress={() => router.push('/invite')} />
+        <ProfileButton />
+      </BrandBar>
+      <Txt v="title">{tr('Communauté')}</Txt>
       <WithAccount>
         {(me) => (
           <>
