@@ -38,7 +38,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .ouverture { background: linear-gradient(#087546, #04502F); padding: 0 var(--marge); overflow: clip; }
 .ouverture .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 24px; align-items: center; }
 .ouverture .texte { padding-block: 56px 96px; }
-.ouverture .bouton { margin-top: 32px; }
+[hidden] { display: none !important; }
+.magasins { display: flex; flex-wrap: wrap; gap: 14px; }
+.ouverture .magasins { margin-top: 32px; }
 .ouverture .intro { max-width: 27em; }
 .ouverture small { display: block; margin-top: 16px; font-size: 16px; color: var(--menthe); }
 .tel { border: 7px solid #020A06; border-radius: 13% / 6.1%; background: #020A06; overflow: hidden; box-shadow: 0 30px 50px -18px rgb(0 20 10 / .55); }
@@ -83,9 +85,9 @@ a { color: inherit; text-underline-offset: 3px; }
 .gratuit dt { font-weight: 700; font-size: 24px; line-height: 1.2; color: var(--vif); }
 .gratuit dd { margin-top: 8px; color: #C4D9CD; }
 
-.testeurs { background: linear-gradient(#087546, #04502F); }
-.testeurs .large { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; }
-.testeurs .intro { margin-top: 14px; }
+.telecharger { background: linear-gradient(#087546, #04502F); }
+.telecharger .large { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; }
+.telecharger .intro { margin-top: 14px; }
 
 /* Contact */
 .contact { background: linear-gradient(#087546, #04502F); padding: 0 var(--marge) clamp(64px, 9vw, 120px); }

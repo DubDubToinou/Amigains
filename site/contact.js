@@ -23,11 +23,6 @@ const { sujet, nom, email, message, site } = form.elements;
 const bouton = form.querySelector('button');
 const retour = document.getElementById('retour');
 
-const adapter = () => { document.getElementById('aide').hidden = sujet.value !== 'test'; };
-if (location.hash === '#test') sujet.value = 'test';
-sujet.addEventListener('change', adapter);
-adapter();
-
 function dire(texte, erreur) {
   retour.className = erreur ? 'erreur' : '';
   retour.textContent = texte;
@@ -59,7 +54,6 @@ form.addEventListener('submit', async (e) => {
     else if (!reponse.ok) proposerEmail();
     else {
       form.reset();
-      adapter();
       dire(textes.ok);
     }
   } catch {

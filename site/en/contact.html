@@ -5,12 +5,12 @@
 <script src="../https.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact Amigains</title>
-<meta name="description" content="A question, a problem, or keen to test Amigains before it launches? Write to us.">
+<meta name="description" content="A question, a problem or an idea for Amigains? Write to us.">
 <link rel="canonical" href="https://amigains.com/en/contact.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Contact Amigains">
-<meta property="og:description" content="A question, a problem, or keen to test Amigains before it launches? Write to us.">
+<meta property="og:description" content="A question, a problem or an idea for Amigains? Write to us.">
 <meta property="og:image" content="https://amigains.com/en/img/partage.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#087546">
@@ -29,26 +29,25 @@
 <main class="duo large">
   <div>
     <h1>Write to us</h1>
-    <p class="intro">A question, a problem, an idea, or keen to test the app before it launches? We read everything and reply by email.</p>
+    <p class="intro">A question, a problem, an idea? We read everything and reply by email.</p>
     <p class="adresse"><a href="mailto:contact@amigains.com">contact@amigains.com</a></p>
   </div>
   <form id="formulaire" action="https://jdlzgymbhjopmoyproti.supabase.co/functions/v1/contact" method="post">
     <label for="sujet">Subject
       <select id="sujet" name="sujet">
         <option value="question">I have a question</option>
-        <option value="test">I want to test on Android</option>
         <option value="probleme">Something isn’t working</option>
         <option value="autre">Something else</option>
       </select>
     </label>
     <label for="nom">Your first name <input id="nom" name="nom" autocomplete="given-name" maxlength="80" required></label>
-    <label for="email">Your email <span id="aide" hidden>The one for the Google account on your phone, so you can get access to the test.</span>
+    <label for="email">Your email
       <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></label>
     <label for="message">Your message <textarea id="message" name="message" maxlength="4000" required></textarea></label>
     <label class="piege" aria-hidden="true">Leave this field empty <input name="site" tabindex="-1" autocomplete="off"></label>
     <p id="retour" role="status"></p>
     <button class="bouton" type="submit">Send</button>
-    <p class="infos">Your first name, email and message are only used to reply to you, and to give you access to the test if you ask for it. <a href="privacy.html">Privacy policy</a></p>
+    <p class="infos">Your first name, email and message are only used to reply to you. <a href="privacy.html">Privacy policy</a></p>
   </form>
 </main>
 </div>
