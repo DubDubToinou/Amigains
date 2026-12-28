@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,12 +43,20 @@ function NumInput({
   const c = useColors();
   const shown = value === null ? '' : minutes ? clock(value) : num(value);
   const [draft, setDraft] = useState<string | null>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   return (
     <TextInput
-      accessibilityLabel={label} selectTextOnFocus maxLength={minutes ? 8 : 6} maxFontSizeMultiplier={1.4}
+      // Sur Android, `selectTextOnFocus` sélectionne encore quand le champ change de taille, même d'un pixel. L'affichage
+      // des disques peut le provoquer après le premier chiffre, que le suivant efface alors. On sélectionne donc nous-mêmes.
+      ref={input} selectTextOnFocus={Platform.OS !== 'android' && shown !== ''}
+      accessibilityLabel={label} maxLength={minutes ? 8 : 6} maxFontSizeMultiplier={1.4}
       keyboardType={integer ? 'number-pad' : 'decimal-pad'} placeholder="–" placeholderTextColor={c.muted}
       value={draft ?? shown}
-      onFocus={() => setDraft(value !== null && minutes ? num(value / 60) : shown)}
+      onFocus={() => {
+        const text = value !== null && minutes ? num(value / 60) : shown;
+        setDraft(text);
+        if (Platform.OS === 'android' && text) input.current?.setSelection(0, text.length);
+      }}
       onBlur={() => setDraft(null)}
       onChangeText={(t) => {
         setDraft(t);
