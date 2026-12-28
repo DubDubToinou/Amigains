@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../https.js"></script>
+<script src="../magasins.js" defer></script>
+<script src="../outils.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1RM calculator: estimate your one-rep max | Amigains</title>
+<meta name="description" content="Free one-rep max calculator: enter a set and get your estimated 1RM, plus the loads to use from 75 to 95% of your max.">
+<link rel="canonical" href="https://amigains.com/en/one-rep-max-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amigains.com/en/one-rep-max-calculator.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="1RM calculator: estimate your one-rep max | Amigains">
+<meta property="og:description" content="Free one-rep max calculator: enter a set and get your estimated 1RM, plus the loads to use from 75 to 95% of your max.">
+<meta property="og:image" content="https://amigains.com/en/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#087546">
+<link rel="alternate" hreflang="fr" href="https://amigains.com/calcul-1rm.html">
+<link rel="alternate" hreflang="en" href="https://amigains.com/en/one-rep-max-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://amigains.com/en/one-rep-max-calculator.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<div class="contact outil">
+<header class="tete large">
+  <a class="lien-logo" href="index.html"><img src="../img/logo.svg" alt="Amigains, home" width="149" height="36"></a>
+  <nav aria-label="Menu"><a href="index.html">The app</a><span class="langues"><a href="../calcul-1rm.html" hreflang="fr" lang="fr" aria-label="Français">FR</a><span aria-current="true">EN</span></span></nav>
+</header>
+<main class="duo large">
+  <div>
+    <h1>One-rep max calculator</h1>
+    <p class="intro">Your 1RM is the most weight you can lift once. Enter a recent set and get an estimate, without having to try a max.</p>
+  </div>
+  <form id="outil">
+    <label for="poids">Weight lifted, in kg <input id="poids" type="number" inputmode="decimal" min="1" max="500" step="0.5" value="80"></label>
+    <label for="reps">Reps completed, 1 to 12 <input id="reps" type="number" inputmode="numeric" min="1" max="12" step="1" value="8"></label>
+    <p class="etiquette">Your estimated 1RM</p>
+    <output class="grand" id="resultat" for="poids reps">101.3 kg</output>
+  </form>
+</main>
+</div>
+
+<section class="bande guide">
+  <div class="large">
+    <h2>Loads based on your 1RM</h2>
+    <table>
+      <tr><th scope="col">Share of 1RM</th><th scope="col">Load</th><th scope="col">Reps you can expect, roughly</th></tr>
+      <tr><td>95%</td><td><span data-part="95">96.2 kg</span></td><td>2</td></tr>
+      <tr><td>90%</td><td><span data-part="90">91.2 kg</span></td><td>3</td></tr>
+      <tr><td>85%</td><td><span data-part="85">86.1 kg</span></td><td>5</td></tr>
+      <tr><td>80%</td><td><span data-part="80">81 kg</span></td><td>7</td></tr>
+      <tr><td>75%</td><td><span data-part="75">76 kg</span></td><td>10</td></tr>
+    </table>
+    <h2>How it’s calculated</h2>
+    <p>We use the Epley formula: 1RM = weight × (1 + reps ÷ 30). With 80 kg for 8 reps, that’s 80 × 1.267, or 101.3 kg.</p>
+    <p>It’s an estimate. It’s more accurate with a short set taken close to failure. Past 12 reps it stops being reliable, which is why the calculator stops there.</p>
+    <h2>What a 1RM is for</h2>
+    <ul>
+      <li>Picking your load when a program asks for, say, 5 reps at 80%.</li>
+      <li>Comparing two different sets: 80 kg for 8 reps and 90 kg for 4 come out almost the same.</li>
+      <li>Tracking your bench press, squat or deadlift without testing your max.</li>
+    </ul>
+    <p>When it’s time to load the bar, there’s the <a href="plate-calculator.html">plate calculator</a>.</p>
+  </div>
+</section>
+
+<section class="bande telecharger">
+  <div class="large">
+    <div>
+      <h2>Your 1RM, always up to date</h2>
+      <p class="intro">Amigains works it out again with every set you log. <a href="index.html">See the app</a>.</p>
+      <small id="dispo">Coming soon to iOS and Android.</small>
+    </div>
+    <p class="magasins" hidden><a class="bouton" data-magasin="ios" hidden>App Store</a> <a class="bouton" data-magasin="android" hidden>Google Play</a></p>
+  </div>
+</section>
+<footer>
+  <div class="large">
+    <nav aria-label="Information">
+      <a href="one-rep-max-calculator.html">1RM calculator</a>
+      <a href="plate-calculator.html">Plate calculator</a>
+      <a href="workout-log.html">Workout log</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="delete-my-account.html">Delete my account</a>
+      <a href="legal-notice.html">Legal notice</a>
+    </nav>
+    <p>Exercise drawings: <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a></p>
+  </div>
+</footer>
+</body>
+</html>

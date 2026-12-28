@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../https.js"></script>
+<script src="../magasins.js" defer></script>
+<script src="../outils.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plate calculator: what to load on the bar, in kg | Amigains</title>
+<meta name="description" content="Which plates go on each side of the bar? Enter the total weight and your bar to find out. Includes a chart from 40 to 140 kg.">
+<link rel="canonical" href="https://amigains.com/en/plate-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://amigains.com/en/plate-calculator.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Plate calculator: what to load on the bar, in kg | Amigains">
+<meta property="og:description" content="Which plates go on each side of the bar? Enter the total weight and your bar to find out. Includes a chart from 40 to 140 kg.">
+<meta property="og:image" content="https://amigains.com/en/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#087546">
+<link rel="alternate" hreflang="fr" href="https://amigains.com/calcul-disques-barre.html">
+<link rel="alternate" hreflang="en" href="https://amigains.com/en/plate-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://amigains.com/en/plate-calculator.html">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<div class="contact outil">
+<header class="tete large">
+  <a class="lien-logo" href="index.html"><img src="../img/logo.svg" alt="Amigains, home" width="149" height="36"></a>
+  <nav aria-label="Menu"><a href="index.html">The app</a><span class="langues"><a href="../calcul-disques-barre.html" hreflang="fr" lang="fr" aria-label="Français">FR</a><span aria-current="true">EN</span></span></nav>
+</header>
+<main class="duo large">
+  <div>
+    <h1>Which plates go on the bar?</h1>
+    <p class="intro">Enter the total weight you want to lift, bar included. You’ll see which plates to put on each side.</p>
+  </div>
+  <form id="outil">
+    <label for="total">Weight in total, in kg <input id="total" type="number" inputmode="decimal" min="7" max="500" step="0.5" value="77.5"></label>
+    <label for="barre">Bar weight
+      <select id="barre"><option value="20">20 kg</option><option value="15">15 kg</option><option value="10">10 kg</option><option value="7">7 kg</option></select>
+    </label>
+    <p class="etiquette">On each side, in kg</p>
+    <output class="grand" id="resultat" for="total barre">25 + 2.5 + 1.25</output>
+    <div class="dessin" id="dessin" aria-hidden="true"></div>
+  </form>
+</main>
+</div>
+
+<section class="bande guide">
+  <div class="large">
+    <h2>Common loads with a 20 kg bar</h2>
+    <table>
+      <tr><th scope="col">Total weight</th><th scope="col">Plates on each side, in kg</th></tr>
+      <tr><td>40 kg</td><td>10</td></tr>
+      <tr><td>50 kg</td><td>15</td></tr>
+      <tr><td>60 kg</td><td>20</td></tr>
+      <tr><td>70 kg</td><td>25</td></tr>
+      <tr><td>80 kg</td><td>25 + 5</td></tr>
+      <tr><td>90 kg</td><td>25 + 10</td></tr>
+      <tr><td>100 kg</td><td>25 + 15</td></tr>
+      <tr><td>120 kg</td><td>25 + 25</td></tr>
+      <tr><td>140 kg</td><td>25 + 25 + 10</td></tr>
+    </table>
+    <h2>Working it out by hand</h2>
+    <p>Take away the weight of the bar, then divide by two. For 77.5 kg with a 20 kg bar, that’s 57.5 kg of plates, or 28.75 kg on each side. Start with the heaviest: 25, then 2.5, then 1.25.</p>
+    <h2>How much does the bar weigh?</h2>
+    <p>An Olympic bar weighs 20 kg, or 15 kg for the thinner model. Short bars and EZ bars are lighter, and their weight varies from gym to gym: check the end cap, it’s often written there.</p>
+    <p>Not sure what weight to aim for? Start from your <a href="one-rep-max-calculator.html">estimated 1RM</a>.</p>
+  </div>
+</section>
+
+<section class="bande telecharger">
+  <div class="large">
+    <div>
+      <h2>Load the bar without the maths</h2>
+      <p class="intro">During your workout, Amigains shows the plates to load for each barbell exercise. <a href="index.html">See the app</a>.</p>
+      <small id="dispo">Coming soon to iOS and Android.</small>
+    </div>
+    <p class="magasins" hidden><a class="bouton" data-magasin="ios" hidden>App Store</a> <a class="bouton" data-magasin="android" hidden>Google Play</a></p>
+  </div>
+</section>
+<footer>
+  <div class="large">
+    <nav aria-label="Information">
+      <a href="one-rep-max-calculator.html">1RM calculator</a>
+      <a href="plate-calculator.html">Plate calculator</a>
+      <a href="workout-log.html">Workout log</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="delete-my-account.html">Delete my account</a>
+      <a href="legal-notice.html">Legal notice</a>
+    </nav>
+    <p>Exercise drawings: <a href="https://repdb.co">Exercise data by RepDB (repdb.co)</a></p>
+  </div>
+</footer>
+</body>
+</html>
