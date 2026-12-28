@@ -5,6 +5,7 @@ import { tr } from '@/i18n';
 import type { Objective } from '@/lib/types';
 import { setWeeklyTarget, updateSettings } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
+import { BrandBar } from '@/ui/brand';
 import { Button, Page, Txt } from '@/ui/kit';
 import { ObjectivePicker, TargetPicker } from '@/ui/pickers';
 
@@ -13,6 +14,7 @@ export default function Onboarding() {
   const [target, setTarget] = useState(3);
   return (
     <Page top>
+      <BrandBar />
       <Txt v="hero">{tr('Quel est ton objectif ?')}</Txt>
       <Txt c="muted">{tr('Il règle les séries, les répétitions et le repos proposés. Tu pourras le changer.')}</Txt>
       <ObjectivePicker value={objective} onChange={setObjective} />

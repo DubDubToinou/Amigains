@@ -16,6 +16,7 @@ import { dueSupplements } from '@/lib/supplements';
 import { weekDays } from '@/lib/workout';
 import { startEmpty, startProgram, startRoutine, useStore } from '@/store/store';
 import { WeekBar } from '@/ui/barbell';
+import { BrandBar } from '@/ui/brand';
 import { begin } from '@/ui/begin';
 import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
@@ -57,10 +58,10 @@ export default function Home() {
 
   return (
     <Page top>
-      <Row style={{ justifyContent: 'space-between' }}>
+      <BrandBar>
         <Wallet streak={p.streak} coins={p.coins} level={p.level} />
         <ProfileButton />
-      </Row>
+      </BrandBar>
 
       <GlossCard>
         <Txt v="title" c="onGloss">{tr('Ta semaine')}</Txt>

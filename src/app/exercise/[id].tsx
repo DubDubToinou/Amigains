@@ -8,6 +8,7 @@ import { clock, dateLabel, kg, plural } from '@/lib/format';
 import { barMode } from '@/lib/plates';
 import { bestOf, exerciseHistory } from '@/lib/workout';
 import { toggleFavorite, useStore } from '@/store/store';
+import { branded } from '@/ui/brand';
 import { Bars } from '@/ui/charts';
 import { ExerciseVisual } from '@/ui/exercise-visual';
 import { Button, Card, Empty, IconButton, Page, Row, Txt } from '@/ui/kit';
@@ -37,14 +38,13 @@ export default function ExerciseScreen() {
   return (
     <Page>
       <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconButton
-              icon={fav ? 'starOn' : 'star'} color={fav ? c.gold : c.muted}
-              label={fav ? tr('Retirer des favoris') : tr('Ajouter aux favoris')} onPress={() => toggleFavorite(id)}
-            />
-          ),
-        }}
+        options={branded(
+          tr('Exercice'),
+          <IconButton
+            icon={fav ? 'starOn' : 'star'} color={fav ? c.gold : c.muted}
+            label={fav ? tr('Retirer des favoris') : tr('Ajouter aux favoris')} onPress={() => toggleFavorite(id)}
+          />,
+        )}
       />
       <Txt v="title">{e.name}</Txt>
       <ExerciseVisual exercise={e} />

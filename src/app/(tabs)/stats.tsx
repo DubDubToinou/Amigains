@@ -11,6 +11,7 @@ import { byZone, calendar, missingZones, split, topExercises, totals, type Perio
 import { weeklyVolume } from '@/lib/workout';
 import { useStore } from '@/store/store';
 import { Disc } from '@/ui/blocks';
+import { BrandBar } from '@/ui/brand';
 import { BodyMap, Scale } from '@/ui/body';
 import { Bars } from '@/ui/charts';
 import { useNow, useProgress } from '@/ui/hooks';
@@ -55,6 +56,7 @@ export default function Stats() {
   if (!workouts.length)
     return (
       <Page top>
+        <BrandBar />
         <Txt v="title">{tr('Statistiques')}</Txt>
         <Empty
           title={tr('Rien à mesurer pour l’instant')}
@@ -76,6 +78,7 @@ export default function Stats() {
 
   return (
     <Page top>
+      <BrandBar />
       <Txt v="title">{tr('Statistiques')}</Txt>
       <PeriodPicker value={period} onChange={setPeriod} />
 
