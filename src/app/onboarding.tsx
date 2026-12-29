@@ -30,7 +30,7 @@ export default function Onboarding() {
           intro={(
             <View style={{ gap: 2 }}>
               <Txt v="title">{tr('Crée ton avatar')}</Txt>
-              <Txt v="small" c="muted">{tr('{0} jetons offerts pour commencer. Tu as déjà un compte ? Touche « Plus tard » : ton avatar reviendra à la connexion.', WELCOME.coins)}</Txt>
+              <Txt v="small" c="muted">{tr('{0} jetons offerts pour commencer. Si tu as déjà un compte, touche « Plus tard » : ton avatar reviendra à la connexion.', WELCOME.coins)}</Txt>
             </View>
           )}
         />

@@ -21,7 +21,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
 
 1. Crée un projet sur [supabase.com](https://supabase.com/dashboard).
 2. Dans **SQL Editor**, exécute dans l'ordre `supabase/migrations/0001_communaute.sql`,
-   `0002_ensemble.sql`, `0003_invitations.sql`, `0004_recompenses_invitations.sql`, `0005_avatars.sql` puis `0006_publications.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
+   `0002_ensemble.sql`, `0003_invitations.sql`, `0004_recompenses_invitations.sql`, `0005_avatars.sql`, `0006_publications.sql` puis `0007_sauvegarde_conditions.sql`. Le deuxième crée aussi l'espace de stockage privé `photos`.
 3. L'adresse et la clé publique du projet Amigains sont dans `.env`. Pour brancher un autre projet, copie `.env.example` en
    `.env.local`, qui est prioritaire.
 4. Dans **Authentication > URL Configuration**, ajoute `amigains://auth/callback` aux adresses de redirection.
@@ -71,6 +71,28 @@ Les boutons **Story Instagram** et **Story Facebook** ouvrent directement l'édi
 - l'application Instagram ou Facebook est installée ;
 - Amigains tourne en version de développement ou publiée, car Expo Go ne contient pas `react-native-share`.
 
+## Fonctions mises de côté
+
+`src/lib/features.ts` masque ce qui ne sort pas dans la première version : cordée, séance à deux, duels, relais, défis de groupe, repas,
+saison, photos du mois, analyses et mise sur soi. Le code, les données et les tests restent. Passer une ligne à `true` rend la fonction et
+ses écrans. Une saison déjà commencée et des photos déjà prises restent accessibles à qui en a. Avant de rouvrir les repas, remettre les codes-barres dans le texte
+d'autorisation de la caméra (`app.json` et `locales/en.json`).
+
+## Conditions d'utilisation
+
+Le texte est dans `src/data/terms.ts`, en français et en anglais. L'app l'affiche dans l'écran `terms`, et
+`node --experimental-strip-types scripts/conditions.mjs` refait les pages du site ; un test vérifie qu'elles sont identiques. Changer
+`TERMS_VERSION` redemande l'accord de tous. Il est demandé à la création du compte, et à l'entrée de la communauté pour les comptes plus
+anciens. La base en garde la version et la date (`terms_acceptances`).
+
+## Sauvegarde sur le compte
+
+`src/lib/backup.ts` choisit ce qui part : achats, bonus, mises, programmes, objectifs, jours d'entraînement, pauses, saisons, favoris,
+premières fois, défis du jour et réglages d'entraînement. L'objectif de poids de corps ne part pas. Les jetons gagnés grâce à une donnée privée (météo du corps, soirée,
+repos) partent sous forme de bonus, sans la réponse. `src/lib/backup-sync.ts` envoie le tout quelques secondes après un changement, dans une
+seule ligne de la table `backups`. Son numéro de version évite qu'un téléphone en retard efface le travail d'un autre : il relit, réunit,
+puis renvoie. Rien ne part avant l'accord aux conditions.
+
 ## Site amigains.com
 
 Le site est dans `site/`, en HTML sans étape de construction : accueil, contact, mentions légales, confidentialité et suppression
@@ -104,7 +126,8 @@ Tout est calculé dans `src/lib/game.ts` à partir de l'historique, sans donnée
 
 - **Streak** : semaines consécutives où l'objectif hebdomadaire est atteint. Il est hebdomadaire et non quotidien pour
   que les jours de repos ne soient jamais pénalisés.
-- **XP et niveaux** : gagnés par séance, exercice, série et record, avec un plafond par séance.
+- **XP et niveaux** : gagnés par séance, exercice, série et record, avec un plafond par séance. Un niveau rapporte 50 jetons, ou 200 tous
+  les cinq niveaux, et cinq articles d'avatar se gagnent aux niveaux 3, 5, 10, 15 et 20 (`level` dans `src/data/avatar.ts`).
 - **Jetons** : gagnés par séance, exercice, record, quête, badge, retour, jour de repos et duel. Ils servent dans la
   boutique, pour l'avatar, pour les mises sur soi et pour les encouragements en or. Ils ne s'achètent pas.
 - **Quêtes** : trois par semaine et un défi par mois, tirés de façon stable selon la date.
@@ -127,7 +150,7 @@ jetons prennent un jour une valeur réelle, ce calcul devra passer sur le serveu
 
 ## Avatar et photo de profil
 
-Profil > Créer mon avatar. Musculature, silhouette, peau, yeux, coiffures et tenues simples sont gratuits ; le reste s'achète en
+Il se crée à la première ouverture, avec 150 jetons offerts, ou plus tard dans Profil. Musculature, silhouette, peau, yeux, coiffures et tenues simples sont gratuits ; le reste s'achète en
 jetons, après un essai libre. Il remplace l'initiale partout où une personne apparaît, et se voit en pied sur son profil.
 
 - L'avatar se désactive dans le profil. Une photo le remplace : prise dans la galerie, ou reprise de Facebook, Google, X ou LinkedIn
@@ -139,8 +162,8 @@ jetons, après un essai libre. Il remplace l'initiale partout où une personne a
   toutes les carrures.
 - Une couleur de vêtement s'achète une fois et sert pour le haut, le bas, les chaussures et le couvre-chef.
 - La carrure se choisit : elle n'est jamais déduite du poids ou des mesures.
-- Avec un compte, l'avatar est enregistré en ligne (`0005_avatars.sql`), visible par tous ou par les amis seulement. Les achats
-  restent sur le téléphone : sur un nouveau, seuls les articles portés sont retrouvés.
+- Avec un compte, l'avatar est enregistré en ligne (`0005_avatars.sql`), visible par tous ou par les amis seulement. À la
+  première connexion, celui déjà en ligne passe avant celui créé sur ce téléphone.
 
 ## Amigains Premium
 
@@ -255,7 +278,7 @@ ajoute les jetons.
 
 ## Ce qui reste sur le téléphone
 
-Repas, compléments, météo du corps, tour de taille, photos du mois et mesures de la montre ne sont jamais envoyés, même
+Repas, compléments, météo du corps, poids, tour de taille, notes du soir, jours de repos, photos du mois et mesures de la montre ne sont jamais envoyés, même
 avec un compte. Une photo ne part en ligne que si la personne la publie, une par une, ou la choisit comme photo de profil. La cordée ne reçoit qu'une phrase et
 un pourcentage, un duel seulement un pourcentage de progrès.
 
@@ -307,8 +330,11 @@ createdb sc_test
 psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
   -f supabase/migrations/0003_invitations.sql -f supabase/migrations/0004_recompenses_invitations.sql \
+  -f supabase/migrations/0005_avatars.sql -f supabase/migrations/0006_publications.sql \
+  -f supabase/migrations/0007_sauvegarde_conditions.sql \
   -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql \
-  -f supabase/tests/recompenses_invitations.sql
+  -f supabase/tests/recompenses_invitations.sql -f supabase/tests/avatars.sql -f supabase/tests/publications.sql \
+  -f supabase/tests/sauvegarde_conditions.sql
 ```
 
 ## Publier sur Google Play

@@ -2404,7 +2404,7 @@ export const EN: Record<string, string> = {
 
   // Première ouverture
   'Crée ton avatar': 'Create your avatar',
-  '{0} jetons offerts pour commencer. Tu as déjà un compte ? Touche « Plus tard » : ton avatar reviendra à la connexion.': '{0} free tokens to get started. Already have an account? Tap “Later”: your avatar will come back when you sign in.',
+  '{0} jetons offerts pour commencer. Si tu as déjà un compte, touche « Plus tard » : ton avatar reviendra à la connexion.': '{0} free tokens to get started. If you already have an account, tap “Later”: your avatar will come back when you sign in.',
 
   // Conditions d'utilisation
   'Conditions d’utilisation': 'Terms of use',
