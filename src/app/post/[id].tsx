@@ -12,7 +12,7 @@ import { buy } from '@/store/store';
 import { confirm } from '@/ui/dialogs';
 import { useLoad, useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, Field, IconButton, Loading, Page, Row, Txt } from '@/ui/kit';
-import { Action, attempt, Avatar, PostCard, SafetyMenu, WithAccount } from '@/ui/social';
+import { Action, attempt, Avatar, HiddenNote, PostCard, SafetyMenu, WithAccount } from '@/ui/social';
 import { useColors } from '@/ui/theme';
 
 export default function PostScreen() {
@@ -112,6 +112,7 @@ function CommentRow({ comment, me, reply, answered, canDelete, onGone, onChange,
         <View style={{ flex: 1 }}>
           <Txt v="small" c="muted">{comment.author.display_name}, {ago(Date.parse(comment.created_at), now)}</Txt>
           <Txt v={comment.gold ? 'strong' : 'body'}>{comment.body}</Txt>
+          {comment.hidden ? <HiddenNote /> : null}
           {comment.gold ? <Txt v="label" c="gold">{tr('Encouragement en or')}</Txt> : null}
           <Row style={{ gap: 18 }}>
             <Action icon={comment.liked ? 'heartOn' : 'heart'} size={18} color={comment.liked ? c.accent : c.muted} n={comment.likes}
