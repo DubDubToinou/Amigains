@@ -15,7 +15,7 @@ import { Disc } from '@/ui/blocks';
 import { BrandBar } from '@/ui/brand';
 import { notice } from '@/ui/dialogs';
 import { QuestList } from '@/ui/game';
-import { useNow, useProgress } from '@/ui/hooks';
+import { useFeature, useNow, useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Empty, Field, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { goalText } from '@/ui/labels';
@@ -31,6 +31,7 @@ export default function Goals() {
   const pauses = useStore((s) => s.pauses);
   const steps = useStore((s) => s.steps);
   const season = useStore((s) => s.seasons).find((x) => !x.endedAt);
+  const withSeasons = useFeature('seasons');
   const paused = isPaused(pauses, dayKey(now));
   const firsts = trackStates(workouts, weights, steps);
   const week = season ? seasonWeek(season, now) : 0;
@@ -79,10 +80,12 @@ export default function Goals() {
       <Button icon="plus" label={tr('Ajouter un objectif')} onPress={() => router.push('/goal-new')} />
 
       <Card>
-        <ListRow
-          title={tr('Ma saison')} left={<Disc icon="flag" />} onPress={() => router.push('/season')}
-          subtitle={season ? (week > SEASON_WEEKS ? tr('Terminée, ton film est prêt') : tr('Semaine {0} sur {1}', week, SEASON_WEEKS)) : tr('12 semaines, un seul grand objectif')}
-        />
+        {withSeasons ? (
+          <ListRow
+            title={tr('Ma saison')} left={<Disc icon="flag" />} onPress={() => router.push('/season')}
+            subtitle={season ? (week > SEASON_WEEKS ? tr('Terminée, ton film est prêt') : tr('Semaine {0} sur {1}', week, SEASON_WEEKS)) : tr('12 semaines, un seul grand objectif')}
+          />
+        ) : null}
         <ListRow
           title={tr('Mes premières fois')} left={<Disc icon="medal" />} onPress={() => router.push('/firsts')}
           subtitle={tr('{0} sur {1}', plural(firsts.reduce((n, x) => n + x.next, 0), 'étape franchie', 'étapes franchies'), firsts.reduce((n, x) => n + x.track.steps.length, 0))}

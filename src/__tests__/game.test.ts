@@ -1,3 +1,4 @@
+import { levelCoins } from '@/lib/economy';
 import { computeProgress, levelFor, unlockedBy } from '@/lib/game';
 import { targetFor } from '@/lib/targets';
 import type { Settings } from '@/lib/types';
@@ -86,4 +87,13 @@ test('deux ans d’historique se calculent vite', () => {
   const t = performance.now();
   computeProgress(list, settings, now);
   expect(performance.now() - t).toBeLessThan(500);
+});
+
+test('chaque niveau rapporte des jetons, plus tous les cinq niveaux', () => {
+  expect([1, 2, 3, 4, 5, 6, 10].map(levelCoins)).toEqual([0, 50, 100, 150, 350, 400, 750]);
+  const w = workout(day(22), Array.from({ length: 8 }, (_, i) => three(String(25 + i))));
+  const won = unlockedBy(w.id, [w], settings)!;
+  expect(won).toMatchObject({ levelUp: 2, levelFrom: 1 });
+  const parts = [...won.quests, ...won.badges].reduce((n, x) => n + x.coins, 0);
+  expect(won.coins).toBe(won.gain.coins + parts + 50);
 });

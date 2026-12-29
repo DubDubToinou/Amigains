@@ -76,7 +76,7 @@ function leftovers() {
   const names = new Set([...FOODS, ...PROGRAMS].map((x) => x.name));
   for (const file of files(SRC)) {
     const where = relative(SRC, file);
-    if (/^data.(foods|programs|avatar|visuals|anatomy)/.test(where)) continue;
+    if (/^data.(foods|programs|avatar|visuals|anatomy|terms)/.test(where)) continue;
     const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const visit = (node: ts.Node) => {
       if (ts.isCallExpression(node) && TRANSLATING.test(node.expression.getText())) {

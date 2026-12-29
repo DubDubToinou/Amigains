@@ -14,7 +14,7 @@ import {
 } from '@/lib/together';
 import { Disc } from '@/ui/blocks';
 import { BrandBar } from '@/ui/brand';
-import { useLoad, useNow } from '@/ui/hooks';
+import { useFeature, useLoad, useNow } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, ListRow, Loading, Page, Row, Segmented, Txt } from '@/ui/kit';
 import { MyName } from '@/ui/my-name';
 import { attempt, Avatar, metricText, PostCard, ProfileButton, RankRow, WithAccount } from '@/ui/social';
@@ -24,6 +24,8 @@ type Tab = 'feed' | 'together' | 'friends' | 'challenges';
 
 export default function Community() {
   const [tab, setTab] = useState<Tab>('feed');
+  const withTogether = useFeature('together');
+  const withChallenges = useFeature('challenges');
   return (
     <Page top>
       <BrandBar>
@@ -41,10 +43,10 @@ export default function Community() {
                 { value: 'feed', label: tr('Fil') },
                 { value: 'together', label: tr('Ensemble') },
                 { value: 'friends', label: tr('Classement') },
-                { value: 'challenges', label: tr('Défis') },
+                ...(withChallenges ? [{ value: 'challenges' as const, label: tr('Défis') }] : []),
               ]}
             />
-            {tab === 'feed' ? <Feed me={me} /> : tab === 'together' ? <Together me={me} /> : tab === 'friends' ? <Friends me={me} /> : <Challenges me={me} />}
+            {tab === 'feed' ? <Feed me={me} /> : tab === 'together' ? <>{withTogether ? <Together me={me} /> : null}<Places /></> : tab === 'friends' ? <Friends me={me} /> : <Challenges me={me} />}
           </>
         )}
       </WithAccount>
@@ -174,13 +176,16 @@ function Together({ me }: { me: string }) {
         ))}
         {legs.length ? null : <Txt c="muted">{tr('Un programme qui passe d’ami en ami, avec un conseil à chaque fois.')}</Txt>}
       </Card>
-      <Card style={{ paddingVertical: 8 }}>
-        <ListRow title={tr('Ma salle')} subtitle={tr('Les gens d’ici, et quelqu’un pour t’assurer')} left={<Disc icon="pin" />} onPress={() => router.push('/gym')} />
-        <ListRow title={tr('Mon cercle')} subtitle={tr('Dix personnes, le même objectif')} left={<Disc icon="community" />} onPress={() => router.push('/circle')} />
-      </Card>
     </>
   );
 }
+
+const Places = () => (
+  <Card style={{ paddingVertical: 8 }}>
+    <ListRow title={tr('Ma salle')} subtitle={tr('Les gens d’ici, et quelqu’un pour t’assurer')} left={<Disc icon="pin" />} onPress={() => router.push('/gym')} />
+    <ListRow title={tr('Mon cercle')} subtitle={tr('Dix personnes, le même objectif')} left={<Disc icon="community" />} onPress={() => router.push('/circle')} />
+  </Card>
+);
 
 function Friends({ me }: { me: string }) {
   const [period, setPeriod] = useState<RankPeriod>('week');

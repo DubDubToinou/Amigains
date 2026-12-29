@@ -1,5 +1,5 @@
 import { AVATAR, DEFAULT_LOOK, SLOTS, type Look } from '@/data/avatar';
-import { itemsOf, owns, purchaseId, readLook, shuffle, totalOf, unpaid } from '@/lib/avatar';
+import { available, itemsOf, levelItems, owns, purchaseId, readLook, shuffle, totalOf, unpaid } from '@/lib/avatar';
 import { linkedPhotos } from '@/lib/portrait';
 import * as store from '@/store/store';
 
@@ -53,7 +53,7 @@ test('une couleur achetée sert pour tous les vêtements et ne se paie qu’une 
 
 test('le hasard ne propose que ce qui est possédé et garde le corps', () => {
   const mine = [{ id: '1', item: purchaseId('hair', 'crete'), price: 180, at: 0 }];
-  const next = shuffle({ ...DEFAULT_LOOK, build: 'fit', skin: 's6' }, mine, () => 0.999);
+  const next = shuffle({ ...DEFAULT_LOOK, build: 'fit', skin: 's6' }, mine, 1, () => 0.999);
   expect(unpaid(next, mine)).toEqual([]);
   expect(next).toMatchObject({ build: 'fit', skin: 's6', hair: 'crete' });
 });
@@ -113,4 +113,17 @@ test('photos des réseaux reliés', () => {
     { network: 'Facebook', urls: ['https://platform-lookaside.fbsbx.com/x'] },
     { network: 'Google', urls: ['https://lh3.googleusercontent.com/a/b=s400-c', 'https://lh3.googleusercontent.com/a/b=s96-c'] },
   ]);
+});
+
+test('un article de niveau s’obtient au niveau dit, puis reste acquis', () => {
+  const laurel = AVATAR.head.find((x) => x.id === 'laurier')!;
+  expect(levelItems().map((x) => x.level)).toEqual([3, 5, 10, 15, 20]);
+  expect(available([], 'head', laurel, 9)).toBe(false);
+  expect(available([], 'head', laurel, 10)).toBe(true);
+  const crowned: Look = { ...DEFAULT_LOOK, head: 'laurier' };
+  const get = unpaid(crowned, []);
+  expect([get.length, totalOf(get)]).toEqual([1, 0]);
+  store.saveLook(crowned, get);
+  expect(unpaid(crowned, store.getState().purchases)).toEqual([]);
+  expect(available(store.getState().purchases, 'head', laurel, 1)).toBe(true);
 });

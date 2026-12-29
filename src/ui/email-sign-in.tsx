@@ -34,7 +34,7 @@ function PasswordField({ label, fresh, value, onChange }: { label: string; fresh
   );
 }
 
-/** `run` montre l'erreur et ferme l'écran quand la tâche renvoie `true`. `mayJoin` : l'âge minimum est coché. */
+/** `run` montre l'erreur et ferme l'écran quand la tâche renvoie `true`. `mayJoin` : l'âge minimum et les conditions sont cochés. */
 export function EmailSignIn({ step, onStep, busy, run, mayJoin }: {
   step: EmailStep; onStep: (s: EmailStep) => void; busy: string | null; mayJoin: boolean;
   run: (what: string, job: () => Promise<boolean>) => Promise<void>;
@@ -93,7 +93,7 @@ export function EmailSignIn({ step, onStep, busy, run, mayJoin }: {
         <PasswordField key={mode} label={tr('Mot de passe')} fresh={join} value={password} onChange={setPassword} />
         {join ? (
           <>
-            {mayJoin ? null : <Txt v="small" c="muted">{tr('Pour créer un compte, coche d’abord ton âge en haut de l’écran.')}</Txt>}
+            {mayJoin ? null : <Txt v="small" c="muted">{tr('Pour créer un compte, coche d’abord ton âge et les conditions en haut de l’écran.')}</Txt>}
             <Button
               label={tr('Créer mon compte')} busy={busy === 'join'} disabled={!!busy || !mayJoin || !emailOk || !longEnough}
               onPress={() => run('join', async () => {

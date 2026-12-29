@@ -556,6 +556,13 @@ function Extras({ look, b }: { look: Look; b: Body }) {
       <Rect x={-8} y={141.5} width={16} height={15} rx={2.4} fill="none" stroke={INK} strokeWidth={5} /><Rect x={-8} y={141.5} width={16} height={15} rx={2.4} fill="none" stroke={GOLD} strokeWidth={2.6} />
     </>
   );
+  if (look.extra === 'serviette') return (
+    <Both>
+      <Path d={`M${f(nk - 1)} 59C${f(nk + 7)} 61 ${f(nk + 10)} 69 ${f(nk + 9.5)} 78L${f(nk + 8)} 131H${f(nk - 5)}L${f(nk - 4)} 84C${f(nk - 4)} 76 ${f(nk - 3)} 67 ${f(nk - 1)} 59Z`} fill="#F3F5F2" {...ink()} />
+      <Path d={`M${f(nk + 8.3)} 116L${f(nk + 8.1)} 122H${f(nk - 4.8)}V116Z`} fill="#0C7F4D" />
+      <Shade d={`M${f(nk + 9)} 74L${f(nk + 7.4)} 130H${f(nk + 3)}L${f(nk + 4)} 80Z`} o={0.14} />
+    </Both>
+  );
   if (look.extra === 'medaille') return (
     <>
       <Path d={`M${f(-nk - 3)} 69L0 112L${f(nk + 3)} 69`} stroke={INK} strokeWidth={6.4} fill="none" strokeLinejoin="round" />
@@ -734,6 +741,16 @@ function Headwear({ look }: { look: Look }) {
     case 'bonnet': return <><Circle cx={0} cy={10} r={8} fill="#F3F5F2" {...ink(1.8)} /><Path d="M-32 48C-36 26 -20 14 0 14C20 14 36 26 32 48Z" fill={color} {...ink(1.9)} />{side}<Line d="M-14 18L-17 41M0 15V41M14 18L17 41" color={detail} w={2} /><Rect x={-34} y={39.5} width={68} height={13.5} rx={6} fill={detail} {...ink(1.9)} /><Line d="M-20 43.5V49M-10 43.5V49M0 43.5V49M10 43.5V49M20 43.5V49" color={color} w={1.6} /></>;
     case 'casque': return <><Path d={`M-33 66C-39 ${8 + lift} 39 ${8 + lift} 33 66`} stroke={INK} strokeWidth={6.4} fill="none" /><Line d={`M-33 50C-34 ${17 + lift} -8 ${17 + lift} 6 ${22 + lift}`} color="#57645E" w={1.8} /><Both><Rect x={27} y={58} width={12} height={26} rx={6} fill="#2F3A36" {...ink(1.8)} /><Rect x={36.4} y={62} width={5.4} height={18} rx={2.7} fill="#2BD98A" {...ink(1.4)} /></Both></>;
     case 'couronne': return <G transform={`translate(0 ${lift - 4})`}><Path d="M-23 34L-26 10L-13 21L0 4L13 21L26 10L23 34C12 30 -12 30 -23 34Z" fill={GOLD} {...ink(1.9)} /><Path d="M-22.4 33C-12 29.4 12 29.4 22.4 33L21.8 28C12 24.5 -12 24.5 -21.8 28Z" fill="#D39E12" /><Path d="M25 12L22 32C18 31 15 30.4 11 30C15 26 14.6 23 13.4 21.6Z" fill="#D39E12" />{[[-26, 10], [0, 4], [26, 10]].map(([x, y]) => <Circle key={x} cx={x} cy={y} r={3.2} fill="#FFF3C4" {...ink(1.4)} />)}<Circle cx={0} cy={21} r={3.4} fill="#0C7F4D" {...ink(1.2)} /></G>;
+    case 'laurier': return (
+      <Both>
+        <Line d={`M31 ${62 + lift * 0.3}C32 ${46 + lift * 0.6} 20 ${32 + lift} 4 ${29 + lift}`} color="#9C7410" w={2} />
+        {[[31.5, 58, 100], [30, 47, 118], [25, 38, 140], [17, 32, 158], [8, 29, 172]].map(([x, y, a], i) => (
+          <G key={a} transform={`translate(${x} ${y + lift * (0.3 + 0.175 * i)}) rotate(${a})`}>
+            {[-32, 32].map((r) => <Path key={r} transform={`rotate(${r})`} d="M0 0C3.6 -5 10 -4.6 13.4 0C10 4.6 3.6 5 0 0Z" fill={r < 0 ? GOLD : '#DDA91C'} {...ink(1.3)} />)}
+          </G>
+        ))}
+      </Both>
+    );
     case 'hijab': return (
       <>
         <Path d="M0 19C27 19 38 42 36 70C35 92 38 112 50 128C28 152 -28 152 -50 128C-38 112 -35 92 -36 70C-38 42 -27 19 0 19ZM0 42C-16 42 -26 50 -26 68C-26 88 -19 100 -11 107C-5 111.5 5 111.5 11 107C19 100 26 88 26 68C26 50 16 42 0 42Z" fill={color} fillRule="evenodd" {...ink(2)} />
@@ -823,6 +840,36 @@ function Decor({ id }: { id: string }) {
         <Rect x={-92} y={336} width={184} height={200} rx={6} fill="#0F9259" /><Rect x={-92} y={336} width={184} height={7} rx={3} fill="#F2C230" />
       </>
     );
+    case 'etoiles': return (
+      <>
+        <Rect x={-600} y={-300} width={1200} height={420} fill="#141F3D" />
+        {[[-82, 30, 2.4], [-58, 92, 1.6], [-70, 150, 2], [-34, 20, 1.6], [36, 14, 2], [84, 118, 2.4], [58, 150, 1.6], [88, 190, 1.8], [-88, 214, 1.8], [-130, 70, 2.4], [-170, 130, 1.8], [-210, 40, 2], [140, 60, 2], [180, 150, 2.4], [220, 90, 1.8]].map(([x, y, r]) => (
+          <Path key={`${x}${y}`} d={`M${x} ${y - r * 2.4}L${x + r * 0.7} ${y - r * 0.7}L${x + r * 2.4} ${y}L${x + r * 0.7} ${y + r * 0.7}L${x} ${y + r * 2.4}L${x - r * 0.7} ${y + r * 0.7}L${x - r * 2.4} ${y}L${x - r * 0.7} ${y - r * 0.7}Z`} fill="#FFF3C4" />
+        ))}
+        <Path d="M74 34A24 24 0 1 0 84 74A19 19 0 1 1 74 34Z" fill="#FFF0C2" />
+        <Path d="M-600 290L-300 210L-170 262L-60 214L40 268L150 206L300 260L600 200V500H-600Z" fill="#0F172E" />
+        {floor('#0A1022')}
+      </>
+    );
+    case 'olympe': return (
+      <>
+        {[-3, -2, -1, 0, 1, 2, 3].map((i) => <Path key={i} d={`M0 120L${i * 150 - 40} -300H${i * 150 + 40}Z`} fill="#FFFFFF" opacity={0.35} />)}
+        <Circle cx={0} cy={66} r={62} fill="#FFF6D8" />
+        {[-3, -2, -1, 0, 1, 2].map((i) => {
+          const x = i * 144 + 72;
+          return (
+            <G key={i}>
+              <Rect x={x - 15} y={40} width={30} height={284} fill="#FBF6EA" />
+              <Rect x={x + 5} y={40} width={10} height={284} fill="#D9CDB2" />
+              <Rect x={x - 8} y={40} width={3} height={284} fill="#D9CDB2" /><Rect x={x - 1} y={40} width={3} height={284} fill="#D9CDB2" />
+              <Rect x={x - 22} y={26} width={44} height={14} rx={3} fill="#F2C230" /><Rect x={x - 22} y={318} width={44} height={12} rx={3} fill="#E6DAC0" />
+            </G>
+          );
+        })}
+        <Rect x={-600} y={328} width={1200} height={14} fill="#F4EBD6" />
+        {floor('#D9CDB2', 340)}
+      </>
+    );
     default: return floor(tone(bg, -0.08));
   }
 }
@@ -851,6 +898,16 @@ const CapeCollar = ({ b }: { b: Body }) => (
   </>
 );
 
+/** Ailes dépliées derrière les épaules. */
+const Wings = () => (
+  <Both>
+    <Path d="M6 104C22 70 52 40 88 30C93 42 92 53 87 62C92 68 91 78 84 85C87 93 84 101 76 106C77 115 72 122 63 125C62 134 55 140 45 141C34 146 18 142 6 134Z" fill="#FBFAF3" {...ink()} />
+    <Path d="M87 62C74 66 60 74 50 86M84 85C72 86 60 92 50 102M76 106C66 106 56 110 48 118M63 125C55 124 48 126 42 131" stroke={INK} strokeWidth={1.5} strokeLinecap="round" fill="none" />
+    <Path d="M10 100C28 70 54 48 84 38" stroke={GOLD} strokeWidth={3.4} strokeLinecap="round" fill="none" />
+    <Shade d="M6 120C22 128 40 126 58 118C54 130 50 136 45 141C34 146 18 142 6 134Z" o={0.12} />
+  </Both>
+);
+
 /** Dessin seul. `decor` ajoute le fond choisi ; le parent donne la couleur de repli et les coins. */
 export const AvatarArt = memo(function AvatarArt({ look, crop = 'corps', decor, style }: {
   look: Look; crop?: Crop; decor?: boolean; style?: StyleProp<ViewStyle>;
@@ -865,6 +922,7 @@ export const AvatarArt = memo(function AvatarArt({ look, crop = 'corps', decor, 
       {decor ? <Decor id={look.decor} /> : null}
       {crop === 'corps' ? <Ellipse cx={0} cy={364} rx={b.hi + 26} ry={4.6} fill="#0A1F15" opacity={0.18} /> : null}
       {look.extra === 'cape' ? <Cape b={b} /> : null}
+      {look.extra === 'ailes' && !face ? <Wings /> : null}
       {look.top === 'capuche' && head ? <Path d={`M${f(-b.nk - 11)} 74C${f(-b.nk - 15)} 54 -12 46 0 46C12 46 ${f(b.nk + 15)} 54 ${f(b.nk + 11)} 74Z`} fill={tone(colorOf(look, 'topColor'), -0.35)} {...ink()} /> : null}
       {head ? <G transform={HEAD}><HairBack look={look} color={colorOf(look, 'hairColor')} /></G> : null}
       {face ? null : <Legs look={look} b={b} />}

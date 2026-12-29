@@ -1,11 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { exerciseName, getExercise } from '@/data/catalog';
 import { savedName, tr } from '@/i18n';
 import { useAuth } from '@/lib/auth';
 import { clock, dateLabel, duration, kg, num, plural, volumeLabel } from '@/lib/format';
+import { levelItems } from '@/lib/avatar';
+import { levelCoins } from '@/lib/economy';
 import { REWARDS, unlockedBy } from '@/lib/game';
 import { newId } from '@/lib/id';
 import { setText } from '@/lib/measures';
@@ -81,7 +83,12 @@ export default function WorkoutScreen() {
         {won.gain.xp ? null : <Txt c="muted">{tr('Valide au moins 3 séries ou 10 minutes de cardio pour qu’une séance rapporte de l’XP et des jetons.')}</Txt>}
         {won.gain.comeback ? <Line icon="heart" color={c.accent} text={tr('Bonus de retour')} coins={REWARDS.coins.comeback} /> : null}
         {won.streak ? <Line icon="flame" color={c.streak} text={tr('Streak de {0}', plural(won.streak, 'semaine'))} /> : null}
-        {won.levelUp ? <Line icon="bolt" color={c.xp} text={tr('Niveau {0} atteint', won.levelUp)} /> : null}
+        {won.levelUp ? <Line icon="bolt" color={c.xp} text={tr('Niveau {0} atteint', won.levelUp)} coins={levelCoins(won.levelUp) - levelCoins(won.levelFrom)} /> : null}
+        {won.levelUp ? levelItems().filter((x) => x.level > won.levelFrom && x.level <= won.levelUp!).map((x) => (
+          <Pressable key={x.item.id} accessibilityRole="button" onPress={() => router.push('/avatar')}>
+            <Line icon="star" color={c.gold} text={tr('Pour ton avatar : {0}', x.item.name)} />
+          </Pressable>
+        )) : null}
         {won.quests.map((q) => <Line key={q.id} icon="check" color={c.accent} text={tr('Quête : {0}', q.label)} coins={q.coins} />)}
         {won.badges.map((b) => <Line key={b.id} icon="medal" color={c.gold} text={tr('Badge : {0}', b.label)} coins={b.coins} />)}
       </Card>
@@ -146,7 +153,7 @@ export default function WorkoutScreen() {
   );
 }
 
-function Line({ icon, color, text, coins }: { icon: 'heart' | 'flame' | 'bolt' | 'check' | 'medal' | 'trophy'; color: string; text: string; coins?: number }) {
+function Line({ icon, color, text, coins }: { icon: 'heart' | 'flame' | 'bolt' | 'check' | 'medal' | 'star' | 'trophy'; color: string; text: string; coins?: number }) {
   return (
     <Row>
       <Icon name={icon} size={20} color={color} />

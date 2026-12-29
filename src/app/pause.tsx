@@ -30,7 +30,7 @@ export default function PauseScreen() {
           <Txt c="onGlossMuted">{current.to ? tr('Elle se termine toute seule après le {0}.', dayLabel(current.to)) : tr('Elle dure jusqu’à ce que tu l’arrêtes.')}</Txt>
         </GlossCard>
         <Info icon="flame" title={p.streak ? tr('Ton streak de {0} t’attend', plural(p.streak, 'semaine')) : tr('Ton streak t’attend')} text={tr('Les semaines de pause ne comptent ni pour ni contre toi.')} />
-        <Info icon="flag" title={tr('Tes dates se décalent')} text={tr('Chaque jour de pause repousse d’un jour l’échéance de tes objectifs et de tes mises.')} />
+        <Info icon="flag" title={tr('Tes dates se décalent')} text={tr('Chaque jour de pause repousse d’un jour l’échéance de tes objectifs.')} />
         <Button label={tr('Je reprends')} icon="play" onPress={endPause} />
       </Page>
     );

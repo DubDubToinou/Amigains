@@ -20,9 +20,18 @@ export function readLook(raw: unknown): Look | null {
 
 export type ToPay = { slot: AvatarSlot; item: AvatarItem };
 export const owns = (purchases: Purchase[], slot: AvatarSlot, item: AvatarItem) =>
-  !item.price || purchases.some((p) => p.item === purchaseId(slot, item.id));
+  (!item.price && !item.level) || purchases.some((p) => p.item === purchaseId(slot, item.id));
 
-/** Articles portés à l'essai et pas encore achetés. */
+/** Peut être porté sans payer : possédé, ou offert par le niveau atteint. */
+export const available = (purchases: Purchase[], slot: AvatarSlot, item: AvatarItem, level: number) =>
+  owns(purchases, slot, item) || (!!item.level && item.level <= level);
+
+/** Articles offerts par les niveaux, du premier au dernier. */
+export const levelItems = (): (ToPay & { level: number })[] =>
+  SLOTS.flatMap((slot) => itemsOf(slot).flatMap((item) => (item.level ? [{ slot, item, level: item.level }] : [])))
+    .sort((a, b) => a.level - b.level);
+
+/** Articles portés à l'essai et pas encore acquis : à acheter, ou à recevoir grâce au niveau. */
 export function unpaid(look: Look, purchases: Purchase[]): ToPay[] {
   // La même couleur sur deux vêtements ne se paie qu'une fois.
   const list = new Map<string, ToPay>();
@@ -36,11 +45,11 @@ export function unpaid(look: Look, purchases: Purchase[]): ToPay[] {
 export const totalOf = (list: ToPay[]) => list.reduce((n, x) => n + x.item.price, 0);
 
 /** Tirage au hasard parmi ce que la personne possède. Le corps ne change pas. */
-export function shuffle(look: Look, purchases: Purchase[], random = Math.random): Look {
+export function shuffle(look: Look, purchases: Purchase[], level: number, random = Math.random): Look {
   const fixed: AvatarSlot[] = ['shape', 'build', 'skin', 'eyes'];
   return Object.fromEntries(
     SLOTS.map((s) => {
-      const mine = itemsOf(s).filter((x) => owns(purchases, s, x));
+      const mine = itemsOf(s).filter((x) => available(purchases, s, x, level));
       return [s, fixed.includes(s) ? look[s] : mine[Math.floor(random() * mine.length)].id];
     }),
   ) as Look;

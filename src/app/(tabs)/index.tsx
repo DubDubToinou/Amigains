@@ -20,7 +20,7 @@ import { BrandBar } from '@/ui/brand';
 import { begin } from '@/ui/begin';
 import { Disc } from '@/ui/blocks';
 import { QuestList, Wallet } from '@/ui/game';
-import { useDayPlan, useNow, useProgress } from '@/ui/hooks';
+import { useDayPlan, useFeature, useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, ListRow, Page, Row, Txt } from '@/ui/kit';
 import { openPremium } from '@/ui/premium';
 import { ProfileButton } from '@/ui/social';
@@ -31,6 +31,7 @@ const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 
 export default function Home() {
   const c = useColors();
   const { locked } = usePremium();
+  const withMeals = useFeature('meals');
   const now = useNow(60000);
   const p = useProgress();
   const plan = useDayPlan();
@@ -113,10 +114,12 @@ export default function Home() {
       ) : <Card>
         <Txt v="heading">{tr('Mon quotidien')}</Txt>
         <ListRow title={tr('Mon matin')} subtitle={tr('Où tu en es et l’objectif du jour')} left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
-        <ListRow
-          title={tr('Mes repas')} left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
-          subtitle={food.proteinGoal ? tr('{0} g de protéines sur {1}', num(eaten), num(food.proteinGoal)) : tr('Tes protéines, sans prise de tête')}
-        />
+        {withMeals ? (
+          <ListRow
+            title={tr('Mes repas')} left={<Disc icon="meal" />} onPress={() => router.push('/meals')}
+            subtitle={food.proteinGoal ? tr('{0} g de protéines sur {1}', num(eaten), num(food.proteinGoal)) : tr('Tes protéines, sans prise de tête')}
+          />
+        ) : null}
         <ListRow
           title={tr('Mes compléments')} left={<Disc icon="pill" />} onPress={() => router.push('/supplements')}
           subtitle={!supplements.length ? tr('Tu choisis, je te rappelle') : due.length ? tr('Encore {0} aujourd’hui', plural(due.length, 'prise')) : tr('Tout est pris aujourd’hui')}

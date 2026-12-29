@@ -90,6 +90,7 @@ export default function Settings() {
       )}
       <Card>
         <Txt v="heading">{tr('Mes données')}</Txt>
+        <ListRow title={tr('Conditions d’utilisation')} subtitle={tr('Les règles de la communauté')} left={<Disc icon="flag" />} onPress={() => router.push('/terms')} />
         {PRIVACY_URL ? <ListRow title={tr('Politique de confidentialité')} subtitle={tr('Ce qui reste ici, ce qui part en ligne')} left={<Disc icon="shield" />} onPress={openPrivacy} /> : null}
         <Button
           kind="plain" label={tr('Exporter mes données')}
@@ -104,7 +105,7 @@ export default function Settings() {
             const ok = await confirm(
               tr('Tout effacer ?'),
               session
-                ? tr('Séances, objectifs, photos et réglages seront effacés de ce téléphone et ton compte sera déconnecté. Les séances sauvegardées sur ton compte restent en ligne.')
+                ? tr('Séances, objectifs, photos et réglages seront effacés de ce téléphone et ton compte sera déconnecté. Ce qui est sauvegardé sur ton compte reste en ligne : séances, programmes, objectifs et jetons.')
                 : tr('Séances, objectifs, photos et réglages seront perdus définitivement.'),
               tr('Tout effacer'),
             );
@@ -137,7 +138,7 @@ export default function Settings() {
             onPress={async () => {
               const ok = await confirm(
                 tr('Supprimer ton compte ?'),
-                tr('Ton profil, tes publications et tes séances en ligne seront supprimés définitivement. Celles de ce téléphone restent.{0}', premium.renews ? tr(' Ton abonnement Premium, lui, continue : arrête-le d’abord depuis la page Premium.') : ''),
+                tr('Ton profil, tes publications, tes séances et ta sauvegarde en ligne seront supprimés définitivement. Ce qui est sur ce téléphone reste.{0}', premium.renews ? tr(' Ton abonnement Premium, lui, continue : arrête-le d’abord depuis la page Premium.') : ''),
                 tr('Supprimer'),
               );
               if (!ok) return;

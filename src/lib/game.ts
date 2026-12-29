@@ -9,14 +9,14 @@ import { exerciseName, getExercise, isMachine, type Zone } from '@/data/catalog'
 import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
 import { localized, tr } from '@/i18n';
 
-import { betState } from './economy';
+import { betState, levelCoins } from './economy';
 import { dayKey, daysBetween, dayTime, num, plural } from './format';
 import { trackStates, type StepDone } from './firsts';
 import { enduranceSec, isEndurance, sideMeasure } from './measures';
 import { weekPaused } from './pause';
 import { targetFor } from './targets';
 import type {
-  Bet, BodyWeight, Bonus, Check, DailyQuest, DayPlan, Evening, Pause, Purchase, RestDay, Settings, Workout,
+  Bet, BodyWeight, Bonus, Check, DailyQuest, DayPlan, Evening, Pause, Purchase, QuestKind, RestDay, Settings, Workout,
 } from './types';
 import { nextWeek, weekStart, workoutVolume, workSets } from './workout';
 
@@ -291,14 +291,30 @@ function streaks(
 }
 
 /** Un jour de repos rapporte seulement sans séance ce jour-là, et trois fois par semaine au plus. */
-function restCoins(rests: RestDay[], days: Map<string, Stats>): number {
+function paidRests(rests: RestDay[], trained: (date: string) => boolean): string[] {
   const perWeek = new Map<number, number>();
-  for (const date of new Set(rests.map((x) => x.date))) {
-    if (days.get(date)?.sessions) continue;
+  return [...new Set(rests.map((x) => x.date))].sort().filter((date) => {
+    if (trained(date)) return false;
     const k = weekStart(dayTime(date));
-    perWeek.set(k, Math.min(REWARDS.maxRests, (perWeek.get(k) ?? 0) + 1));
-  }
-  return [...perWeek.values()].reduce((n, x) => n + x, 0) * REWARDS.coins.rest;
+    perWeek.set(k, (perWeek.get(k) ?? 0) + 1);
+    return perWeek.get(k)! <= REWARDS.maxRests;
+  });
+}
+const restId = (date: string) => `repos:${date}`;
+
+/** Défis qui se prouvent par une donnée gardée sur le téléphone : météo du corps, soirée, jour de repos. */
+const PRIVATE_QUESTS: QuestKind[] = ['meteo', 'soiree', 'repos', 'marche'];
+/**
+ * Jetons gagnés grâce à des données qui ne quittent pas le téléphone. La sauvegarde du compte envoie ces gains, sans dire ce qui a été
+ * répondu. Ils portent l'identifiant du défi, pour ne pas compter deux fois là où la preuve existe.
+ */
+export function privateGains(workouts: Workout[], life: Life): Bonus[] {
+  const trained = new Set(workouts.filter(isSession).map((w) => dayKey(w.startedAt)));
+  const quests = life.plans.flatMap((plan) =>
+    dailyQuests(plan.date, emptyStats(), { ...plan, quests: plan.quests.filter((q) => PRIVATE_QUESTS.includes(q.kind)) }, life)
+      .filter((q) => q.done).map((q) => ({ id: q.id, coins: q.coins, at: dayTime(plan.date) })));
+  const rests = paidRests(life.rests, (d) => trained.has(d)).map((d) => ({ id: restId(d), coins: REWARDS.coins.rest, at: dayTime(d) }));
+  return [...quests, ...rests];
 }
 
 export function computeProgress(
@@ -402,7 +418,13 @@ export function computeProgress(
 
   for (const t of trackStates(workouts, life.weights, life.steps))
     coins += t.done.filter(Boolean).length * STEP_COINS + (t.finished ? FIRST_COINS : 0);
-  coins += restCoins(life.rests, days) + life.bonuses.reduce((n, b) => n + b.coins, 0);
+  const rests = paidRests(life.rests, (d) => !!days.get(d)?.sessions).map(restId);
+  // Un gain revenu du compte ne s'ajoute pas à celui que ce téléphone sait déjà prouver.
+  const proven = new Set([...rests, ...all.filter((q) => q.done).map((q) => q.id)]);
+  coins += rests.length * REWARDS.coins.rest + life.bonuses.reduce((n, b) => n + (proven.has(b.id) ? 0 : b.coins), 0);
+
+  const level = levelFor(xp);
+  coins += levelCoins(level.level);
 
   const spent = life.purchases.reduce((n, x) => n + x.price, 0);
   const bets = life.bets.reduce((n, b) => {
@@ -412,7 +434,7 @@ export function computeProgress(
 
   const weekTarget = targetFor(settings, current);
   return {
-    xp, coins: Math.max(0, coins - spent + bets), earned: coins, shields, ...levelFor(xp), streak, bestStreak,
+    xp, coins: Math.max(0, coins - spent + bets), earned: coins, shields, ...level, streak, bestStreak,
     week: { done: weeks.get(current)?.sessions ?? 0, target: weekTarget },
     quests: [
       ...daily(today),
@@ -437,6 +459,8 @@ export function unlockedBy(id: string, workouts: Workout[], settings: Settings, 
     quests: after.quests.filter((q) => q.done && !had.has(q.id)),
     badges: after.badges.filter((b) => b.done && !had.has(b.id)),
     levelUp: after.level > before.level ? after.level : null,
+    /** Une grosse première séance peut faire passer deux niveaux. */
+    levelFrom: before.level,
     streak: after.streak > before.streak ? after.streak : null,
   };
 }
