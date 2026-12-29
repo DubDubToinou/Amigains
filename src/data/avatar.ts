@@ -4,10 +4,12 @@ import { localized } from '@/i18n';
  * Catalogue de l'avatar. Un prix à 0 : compris dès le départ. Le corps, le visage et les couleurs sont toujours gratuits.
  * Les identifiants sont enregistrés sur le téléphone et en ligne : ne pas les renommer.
  */
-export type AvatarItem = { id: string; name: string; price: number; color?: string };
+/** `level` : article offert à partir de ce niveau. Il ne s'achète pas. */
+export type AvatarItem = { id: string; name: string; price: number; color?: string; level?: number };
 
 const free = (id: string, name: string, color?: string): AvatarItem => ({ id, name, price: 0, color });
 const paid = (id: string, name: string, price: number, color?: string): AvatarItem => ({ id, name, price, color });
+const earned = (id: string, name: string, level: number, color?: string): AvatarItem => ({ id, name, price: 0, color, level });
 
 const CLOTH: AvatarItem[] = [
   free('vert', 'Vert', '#0C7F4D'), free('noir', 'Noir', '#26302C'), free('blanc', 'Blanc', '#F3F5F2'), free('gris', 'Gris', '#8F9B95'),
@@ -62,13 +64,15 @@ export const AVATAR = localized({
   shoesColor: CLOTH,
   head: [
     free('aucun', 'Rien'), free('hijab', 'Hijab de sport'), paid('bandeau', 'Bandeau', 80), paid('casquette', 'Casquette', 120), paid('bonnet', 'Bonnet', 120),
-    paid('casque', 'Casque audio', 200), paid('couronne', 'Couronne', 1000),
+    paid('casque', 'Casque audio', 200), paid('couronne', 'Couronne', 1000), earned('laurier', 'Couronne de laurier', 10),
   ],
   headColor: CLOTH,
-  extra: [free('aucun', 'Rien'), paid('gants', 'Gants', 100), paid('ceinture', 'Ceinture de force', 200), paid('medaille', 'Médaille d’or', 350), paid('cape', 'Cape', 800)],
+  extra: [free('aucun', 'Rien'), paid('gants', 'Gants', 100), paid('ceinture', 'Ceinture de force', 200), paid('medaille', 'Médaille d’or', 350), paid('cape', 'Cape', 800),
+    earned('serviette', 'Serviette', 3), earned('ailes', 'Ailes', 15)],
   decor: [
     free('menthe', 'Menthe', '#CBE9D8'), free('ciel', 'Ciel', '#C9E0F0'), free('sable', 'Sable', '#EFE2C8'), free('foret', 'Forêt', '#0B5A38'),
     paid('salle', 'La salle', 200, '#27413A'), paid('coucher', 'Coucher de soleil', 250, '#F6B27A'), paid('montagne', 'Montagne', 300, '#BFDDEA'), paid('podium', 'Podium', 400, '#0A4A30'),
+    earned('etoiles', 'Nuit étoilée', 5, '#1B2A4E'), earned('olympe', 'Olympe', 20, '#F6E3B0'),
   ],
 } satisfies Record<string, AvatarItem[]>, ['name']);
 

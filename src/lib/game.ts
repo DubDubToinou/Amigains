@@ -9,7 +9,7 @@ import { exerciseName, getExercise, isMachine, type Zone } from '@/data/catalog'
 import { FIRST_COINS, STEP_COINS } from '@/data/firsts';
 import { localized, tr } from '@/i18n';
 
-import { betState } from './economy';
+import { betState, levelCoins } from './economy';
 import { dayKey, daysBetween, dayTime, num, plural } from './format';
 import { trackStates, type StepDone } from './firsts';
 import { enduranceSec, isEndurance, sideMeasure } from './measures';
@@ -404,6 +404,9 @@ export function computeProgress(
     coins += t.done.filter(Boolean).length * STEP_COINS + (t.finished ? FIRST_COINS : 0);
   coins += restCoins(life.rests, days) + life.bonuses.reduce((n, b) => n + b.coins, 0);
 
+  const level = levelFor(xp);
+  coins += levelCoins(level.level);
+
   const spent = life.purchases.reduce((n, x) => n + x.price, 0);
   const bets = life.bets.reduce((n, b) => {
     const { status } = betState(b, workouts.filter(isSession), life.pauses, today);
@@ -412,7 +415,7 @@ export function computeProgress(
 
   const weekTarget = targetFor(settings, current);
   return {
-    xp, coins: Math.max(0, coins - spent + bets), earned: coins, shields, ...levelFor(xp), streak, bestStreak,
+    xp, coins: Math.max(0, coins - spent + bets), earned: coins, shields, ...level, streak, bestStreak,
     week: { done: weeks.get(current)?.sessions ?? 0, target: weekTarget },
     quests: [
       ...daily(today),
@@ -437,6 +440,8 @@ export function unlockedBy(id: string, workouts: Workout[], settings: Settings, 
     quests: after.quests.filter((q) => q.done && !had.has(q.id)),
     badges: after.badges.filter((b) => b.done && !had.has(b.id)),
     levelUp: after.level > before.level ? after.level : null,
+    /** Une grosse première séance peut faire passer deux niveaux. */
+    levelFrom: before.level,
     streak: after.streak > before.streak ? after.streak : null,
   };
 }

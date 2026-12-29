@@ -47,6 +47,11 @@ export const DUEL_COINS = { win: 80, progress: 40 };
 /** Un nouvel inscrit entre un code et termine sa première séance : l'un et l'autre gagnent. Dix invités au plus. */
 export const INVITE_COINS = { host: 100, guest: 50, max: 10 };
 
+/** Chaque niveau atteint rapporte des jetons, et davantage tous les cinq niveaux. */
+export const levelBonus = (level: number): number => (level < 2 ? 0 : level % 5 ? 50 : 200);
+/** Total reçu pour tous les niveaux jusqu'à celui-ci. */
+export const levelCoins = (level: number) => Array.from({ length: level }, (_, i) => levelBonus(i + 1)).reduce((n, x) => n + x, 0);
+
 export const STAKES = [50, 100, 150, 300];
 
 export type BetState = { status: 'running' | 'won' | 'lost'; done: number; deadline: string };

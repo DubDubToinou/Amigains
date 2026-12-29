@@ -2386,6 +2386,21 @@ export const EN: Record<string, string> = {
   'Vous êtes amis quand vous vous abonnez l’un à l’autre.': 'You’re friends when you follow each other.',
   'Sur quel exercice ?': 'On which exercise?',
   'Envoyé à {0}': 'Sent to {0}',
+
+  // Récompenses de niveau
+  'Couronne de laurier': 'Laurel wreath',
+  'Serviette': 'Gym towel',
+  'Ailes': 'Wings',
+  'Nuit étoilée': 'Starry night',
+  'Olympe': 'Olympus',
+  'Offert au niveau {0}': 'Free at level {0}',
+  'Plus tard': 'Later',
+  'Pour ton avatar : {0}': 'For your avatar: {0}',
+  'Au niveau {0}, tu reçois {1} jetons.': 'At level {0}, you get {1} tokens.',
+  'Offerts à ton avatar': 'Free for your avatar',
+  'Niveau gagné : {0} jetons, et {1} tous les cinq niveaux.': 'Level up: {0} tokens, and {1} every five levels.',
+
+  'Niv. {0}': 'Lvl {0}',
 };
 
 /** Mots accordés avec un nombre, rangés sous leur singulier français. */
