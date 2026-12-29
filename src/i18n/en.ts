@@ -2394,6 +2394,7 @@ export const EN: Record<string, string> = {
   'Signaler': 'Report',
   'Merci': 'Thank you',
   'Ton signalement a été transmis à la modération.': 'Your report was sent to the moderators.',
+  'Masqué après un signalement. Une question ? contact@amigains.com': 'Hidden after a report. Any questions? contact@amigains.com',
   'Bloquer cette personne': 'Block this person',
   'Bloquer cette personne ?': 'Block this person?',
   'Vous ne verrez plus rien l’un de l’autre. Elle n’en sera pas informée.': 'You’ll no longer see anything from each other. They won’t be told.',

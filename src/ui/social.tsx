@@ -80,6 +80,9 @@ export function Avatar({ person, size = 42 }: { person: Person; size?: number })
 
 const REASONS = ['Spam', 'Harcèlement ou haine', 'Nudité ou contenu sexuel', 'Contenu choquant', 'Conseil dangereux'];
 
+/** Dit à l'auteur pourquoi les autres ne voient plus ce qu'il a écrit. */
+export const HiddenNote = () => <Txt v="small" c="danger">{tr('Masqué après un signalement. Une question ? contact@amigains.com')}</Txt>;
+
 /** Signaler et bloquer, exigés par les magasins d'applications pour tout contenu publié par les membres. */
 export function SafetyMenu({
   type, id, authorId, onHidden,
@@ -92,7 +95,9 @@ export function SafetyMenu({
         <Pressable
           key={r} accessibilityRole="button" style={{ minHeight: 42, justifyContent: 'center' }}
           onPress={async () => {
-            if (await attempt(() => report(type, id, r))) notice(tr('Merci'), tr('Ton signalement a été transmis à la modération.'));
+            if (!(await attempt(() => report(type, id, r)))) return;
+            notice(tr('Merci'), tr('Ton signalement a été transmis à la modération.'));
+            if (type === 'post' || type === 'comment') onHidden(); // Le serveur vient de le masquer.
           }}>
           <Txt>{tr(r)}</Txt>
         </Pressable>
@@ -172,6 +177,7 @@ export function PostCard({
         )}
       </Row>
       {menu ? <SafetyMenu type="post" id={post.id} authorId={post.author.id} onHidden={onGone} /> : null}
+      {post.hidden ? <HiddenNote /> : null}
       {post.body ? <Txt>{post.body}</Txt> : null}
       {post.photos.length ? <PostPhotos photos={post.photos} author={post.author.display_name} /> : null}
       {post.audience === 'friends' ? <Txt v="small" c="muted">{tr('Visible par ses amis seulement')}</Txt> : null}

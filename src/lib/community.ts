@@ -20,9 +20,12 @@ export type Post = {
   /** Photos affichables. L'adresse est temporaire, valable une heure. */
   photos: { path: string; url: string }[];
   author: Person; likes: number; comments: number; liked: boolean;
+  /** Masquée après un signalement : seul son auteur la reçoit encore. */
+  hidden: boolean;
 };
 export type Comment = {
   id: string; parent_id: string | null; body: string; gold: boolean; created_at: string; author: Person; likes: number; liked: boolean;
+  hidden: boolean;
 };
 
 export type Metric = 'sessions' | 'volume' | 'minutes';
@@ -63,7 +66,7 @@ export function errorText(e: unknown): string {
   return tr('Une erreur est survenue. Réessaie dans un instant.');
 }
 
-const POST = `id, body, workout, audience, photo, more_photos, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;
+const POST = `id, body, workout, audience, photo, more_photos, hidden, created_at, author:profiles!posts_author_id_fkey(${PERSON}), likes(count), comments(count)`;
 type Row = Omit<Post, 'likes' | 'comments' | 'liked' | 'photos'> & { likes: { count: number }[]; comments: { count: number }[] };
 
 const photoPaths = (p: Pick<Post, 'photo' | 'more_photos'>) => [...(p.photo ? [p.photo] : []), ...p.more_photos];
@@ -171,7 +174,7 @@ export const fetchComments = async (postId: string, me: string): Promise<Comment
   (ok(
     await db()
       .from('comments')
-      .select(`id, parent_id, body, gold, created_at, author:profiles!comments_author_id_fkey(${PERSON}), likes:comment_likes(count), mine:comment_likes(user_id)`)
+      .select(`id, parent_id, body, gold, hidden, created_at, author:profiles!comments_author_id_fkey(${PERSON}), likes:comment_likes(count), mine:comment_likes(user_id)`)
       .eq('post_id', postId)
       .eq('mine.user_id', me)
       .order('gold', { ascending: false })

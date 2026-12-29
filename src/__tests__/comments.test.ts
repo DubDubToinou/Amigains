@@ -5,7 +5,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 );
 
 const c = (id: string, parent_id: string | null = null): Comment => ({
-  id, parent_id, body: id, gold: false, created_at: '2026-12-27T10:00:00Z', likes: 0, liked: false,
+  id, parent_id, body: id, gold: false, created_at: '2026-12-27T10:00:00Z', likes: 0, liked: false, hidden: false,
   author: { id: 'p', username: 'p', display_name: 'P' },
 });
 
