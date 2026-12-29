@@ -10,14 +10,11 @@ import { getState, saveCheck, useStore } from '@/store/store';
 import { Choice, Info } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
 import { Button, Card, Chip, GlossCard, Page, Row, Txt } from '@/ui/kit';
-import { dailyScreen } from '@/ui/premium';
 
 /** Nuit déjà mesurée par la montre, sinon à renseigner. */
 const nightFrom = (min: number | null | undefined): Level | null => (!min ? null : min < 360 ? 1 : min < 420 ? 2 : 3);
 
-export default dailyScreen(CheckScreen);
-
-function CheckScreen() {
+export default function CheckScreen() {
   const active = useStore((s) => s.active);
   const [today] = useState(() => dayKey(Date.now()));
   const [first] = useState(() => {

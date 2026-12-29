@@ -1,5 +1,5 @@
-import { AVATAR, DEFAULT_LOOK, SLOTS, type Look } from '@/data/avatar';
-import { available, itemsOf, levelItems, owns, purchaseId, readLook, shuffle, totalOf, unpaid } from '@/lib/avatar';
+import { AVATAR, DEFAULT_LOOK, OUTFITS, SLOTS, type Look } from '@/data/avatar';
+import { available, itemsOf, levelItems, owns, purchaseId, readLook, reservedIn, shuffle, totalOf, unpaid } from '@/lib/avatar';
 import { linkedPhotos } from '@/lib/portrait';
 import * as store from '@/store/store';
 
@@ -53,7 +53,7 @@ test('une couleur achetée sert pour tous les vêtements et ne se paie qu’une 
 
 test('le hasard ne propose que ce qui est possédé et garde le corps', () => {
   const mine = [{ id: '1', item: purchaseId('hair', 'crete'), price: 180, at: 0 }];
-  const next = shuffle({ ...DEFAULT_LOOK, build: 'fit', skin: 's6' }, mine, 1, () => 0.999);
+  const next = shuffle({ ...DEFAULT_LOOK, build: 'fit', skin: 's6' }, mine, 1, true, () => 0.999);
   expect(unpaid(next, mine)).toEqual([]);
   expect(next).toMatchObject({ build: 'fit', skin: 's6', hair: 'crete' });
 });
@@ -126,4 +126,20 @@ test('un article de niveau s’obtient au niveau dit, puis reste acquis', () => 
   store.saveLook(crowned, get);
   expect(unpaid(crowned, store.getState().purchases)).toEqual([]);
   expect(available(store.getState().purchases, 'head', laurel, 1)).toBe(true);
+});
+
+test('les tenues Premium se portent avec Premium, sans jamais coûter de jetons ni rester acquises', () => {
+  for (const o of OUTFITS) {
+    const look: Look = { ...DEFAULT_LOOK, ...o.look };
+    expect(readLook(look)).toEqual(look);
+    expect(unpaid(look, [])).toEqual([]);
+    expect(reservedIn(look, null).length).toBeGreaterThanOrEqual(6);
+    // Tenue gardée quand Premium s'arrête, tant qu'on ne la quitte pas.
+    expect(reservedIn(look, look)).toEqual([]);
+  }
+  const mask = AVATAR.head.find((x) => x.id === 'masque')!;
+  expect(owns([], 'head', mask)).toBe(false);
+  expect(available([], 'head', mask, 50, true)).toBe(false);
+  expect(available([], 'head', mask, 1, false)).toBe(true);
+  expect(reservedIn(shuffle(DEFAULT_LOOK, [], 50, true, () => 0.999), null)).toEqual([]);
 });

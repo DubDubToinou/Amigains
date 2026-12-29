@@ -18,7 +18,7 @@ export type Access = 'off' | 'unknown' | 'free' | 'premium';
 export type Membership = {
   access: Access;
   trial: boolean;
-  /** Fin de la période payée, `null` pour un achat à vie. */
+  /** Fin de la période payée, `null` pour un accès offert sans date de fin. */
   until: number | null;
   renews: boolean;
   /** Page du magasin où résilier. */
@@ -75,32 +75,44 @@ export const allowedPeriod = (period: Period, locked: boolean): Period => (perio
 /** La première saison est offerte, et une saison commencée se termine toujours. */
 export const seasonLocked = (seasons: number, locked: boolean) => locked && seasons > 0;
 
-export const FREE_ROUTINES = 3;
-/** Au-delà de trois, seule la création est réservée : les programmes existants restent utilisables. */
+/** Au-delà, seule la création est réservée : ce qui existe déjà reste utilisable, rappels compris. */
+export const [FREE_ROUTINES, FREE_SUPPLEMENTS] = [2, 2];
 export const routinesFull = (count: number, locked: boolean) => locked && count >= FREE_ROUTINES;
+export const supplementsFull = (count: number, locked: boolean) => locked && count >= FREE_SUPPLEMENTS;
 
-/** Défis qui passent par « Mon quotidien » : sans Premium, ils seraient impossibles à finir. */
-const DAILY_LIFE: QuestKind[] = ['repos', 'marche', 'meteo', 'soiree'];
+/** De quoi débuter en salle ou chez soi. Les autres programmes proposés, et leur conseil selon l'objectif, sont réservés. */
+const FREE_PROGRAMS = ['full-body-machines', 'maison'];
+export const programLocked = (id: string, locked: boolean) => locked && !FREE_PROGRAMS.includes(id);
+
+/** Défis qui passent par le jour de repos ou la soirée : sans Premium, ils seraient impossibles à finir. */
+const DAILY_LIFE: QuestKind[] = ['repos', 'marche', 'soiree'];
 export const openQuests = (plan: DayPlan, locked: boolean): DayPlan =>
   (locked ? { ...plan, quests: plan.quests.filter((q) => !DAILY_LIFE.includes(q.kind)) } : plan);
 
 // ---------------------------------------------------------------- Offres
 
-export type OfferKind = 'ANNUAL' | 'MONTHLY' | 'LIFETIME';
-const KINDS: OfferKind[] = ['ANNUAL', 'MONTHLY', 'LIFETIME'];
+/**
+ * Affiche « Prix de lancement ». Vrai seulement tant qu'une hausse est réellement prévue : passer à `false` le jour où les prix montent
+ * dans les magasins, ou si la hausse est abandonnée. Jamais de prix barré qui n'a pas été demandé.
+ */
+export const LAUNCH_PRICE = true;
+
+export type OfferKind = 'ANNUAL' | 'MONTHLY';
+const KINDS: OfferKind[] = ['ANNUAL', 'MONTHLY'];
 
 export type StorePackage = {
   identifier: string;
   packageType: string;
   product: {
     identifier: string;
+    price: number;
     priceString: string;
     pricePerMonthString: string | null;
     introPrice: { price: number; periodUnit: string; periodNumberOfUnits: number } | null;
   };
 };
 
-export type Offer = { id: string; kind: OfferKind; price: string; perMonth: string | null; trial: string | null };
+export type Offer = { id: string; kind: OfferKind; price: string; perMonth: string | null; trial: string | null; /** Économie en % face à douze mois payés au mois. */ saving: number | null };
 
 const UNITS: Record<string, [string, string]> = {
   DAY: ['jour', 'jours'], WEEK: ['semaine', 'semaines'], MONTH: ['mois', 'mois'], YEAR: ['an', 'ans'],
@@ -116,26 +128,27 @@ export function trialOf(intro: StorePackage['product']['introPrice']): string | 
 
 /** Les prix viennent toujours du magasin, dans la monnaie de la personne. `noTrial` : produits dont l'essai est déjà utilisé. */
 export function offersOf(packages: StorePackage[], noTrial: string[] = []): Offer[] {
+  const monthly = packages.find((x) => x.packageType === 'MONTHLY')?.product.price;
   return KINDS.flatMap((kind) => {
     const p = packages.find((x) => x.packageType === kind);
     if (!p) return [];
     return [{
       id: p.identifier, kind, price: p.product.priceString,
       perMonth: kind === 'ANNUAL' ? p.product.pricePerMonthString : null,
-      trial: kind === 'LIFETIME' || noTrial.includes(p.product.identifier) ? null : trialOf(p.product.introPrice),
+      trial: noTrial.includes(p.product.identifier) ? null : trialOf(p.product.introPrice),
+      // Calculée sur les prix réellement demandés, arrondie en dessous : jamais de faux prix barré.
+      saving: (kind === 'ANNUAL' && monthly && Math.max(0, Math.floor(100 - (100 * p.product.price) / (12 * monthly)))) || null,
     }];
   });
 }
 
-const EVERY: Record<OfferKind, string> = localized({ ANNUAL: ' par an', MONTHLY: ' par mois', LIFETIME: '' });
+const EVERY: Record<OfferKind, string> = localized({ ANNUAL: ' par an', MONTHLY: ' par mois' });
 
 export function buttonLabel(o: Offer): string {
-  if (o.kind === 'LIFETIME') return tr('Acheter pour {0}', o.price);
   return o.trial ? tr('Essayer {0} gratuitement', o.trial) : tr('M’abonner pour {0}{1}', o.price, EVERY[o.kind]);
 }
 
 export function termsOf(o: Offer): string {
-  if (o.kind === 'LIFETIME') return tr('{0}, une seule fois. Pas d’abonnement.', o.price);
   const price = `${o.price}${EVERY[o.kind]}`;
   return tr('{0}. L’abonnement se renouvelle tout seul. ', o.trial ? tr('Gratuit pendant {0}, puis {1}', o.trial, price) : price)
     + tr('Tu peux l’arrêter quand tu veux dans les réglages de ton magasin d’applications, au moins 24 heures avant le renouvellement.');

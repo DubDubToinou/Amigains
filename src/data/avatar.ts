@@ -4,12 +4,13 @@ import { localized } from '@/i18n';
  * Catalogue de l'avatar. Un prix à 0 : compris dès le départ. Le corps, le visage et les couleurs sont toujours gratuits.
  * Les identifiants sont enregistrés sur le téléphone et en ligne : ne pas les renommer.
  */
-/** `level` : article offert à partir de ce niveau. Il ne s'achète pas. */
-export type AvatarItem = { id: string; name: string; price: number; color?: string; level?: number };
+/** `level` : article offert à partir de ce niveau. `premium` : compris dans Premium. Ni l'un ni l'autre ne s'achète. */
+export type AvatarItem = { id: string; name: string; price: number; color?: string; level?: number; premium?: boolean };
 
 const free = (id: string, name: string, color?: string): AvatarItem => ({ id, name, price: 0, color });
 const paid = (id: string, name: string, price: number, color?: string): AvatarItem => ({ id, name, price, color });
 const earned = (id: string, name: string, level: number, color?: string): AvatarItem => ({ id, name, price: 0, color, level });
+const reserved = (id: string, name: string, color?: string): AvatarItem => ({ id, name, price: 0, color, premium: true });
 
 const CLOTH: AvatarItem[] = [
   free('vert', 'Vert', '#0C7F4D'), free('noir', 'Noir', '#26302C'), free('blanc', 'Blanc', '#F3F5F2'), free('gris', 'Gris', '#8F9B95'),
@@ -53,32 +54,45 @@ export const AVATAR = localized({
     paid('bicolore', 'Débardeur bicolore', 100), paid('marin', 'Débardeur rayé', 100), paid('basket', 'Débardeur de basket', 200),
     paid('raye', 'T-shirt rayé', 100), paid('stringer', 'Stringer', 150), paid('compression', 'Compression', 200),
     paid('capuche', 'Sweat à capuche', 250), paid('veste', 'Veste de survêtement', 300), paid('kimono', 'Kimono', 450),
+    reserved('heros', 'Combinaison de héros'), reserved('force', 'Maillot de force'), reserved('neon', 'Haut néon'),
   ],
   topColor: CLOTH,
   bottom: [
     free('short', 'Short'), free('jogging', 'Jogging'), free('legging', 'Legging'),
     paid('boxe', 'Short de boxe', 150), paid('bandes', 'Jogging à bandes', 180), paid('camouflage', 'Treillis', 220),
+    reserved('heros', 'Collant de héros'), reserved('force', 'Cuissard et genouillères'), reserved('neon', 'Legging néon'),
   ],
   bottomColor: CLOTH,
-  shoes: [free('baskets', 'Baskets'), paid('montantes', 'Montantes', 150), paid('haltero', 'Haltérophilie', 250), paid('dorees', 'Baskets d’or', 500)],
+  shoes: [free('baskets', 'Baskets'), paid('montantes', 'Montantes', 150), paid('haltero', 'Haltérophilie', 250), paid('dorees', 'Baskets d’or', 500),
+    reserved('heros', 'Bottes de héros'), reserved('force', 'Chaussettes de force'), reserved('neon', 'Baskets néon')],
   shoesColor: CLOTH,
   head: [
     free('aucun', 'Rien'), free('hijab', 'Hijab de sport'), paid('bandeau', 'Bandeau', 80), paid('casquette', 'Casquette', 120), paid('bonnet', 'Bonnet', 120),
     paid('casque', 'Casque audio', 200), paid('couronne', 'Couronne', 1000), earned('laurier', 'Couronne de laurier', 10),
+    reserved('masque', 'Masque de héros'), reserved('bandana', 'Bandana'), reserved('neon', 'Casque audio néon'),
   ],
   headColor: CLOTH,
   extra: [free('aucun', 'Rien'), paid('gants', 'Gants', 100), paid('ceinture', 'Ceinture de force', 200), paid('medaille', 'Médaille d’or', 350), paid('cape', 'Cape', 800),
-    earned('serviette', 'Serviette', 3), earned('ailes', 'Ailes', 15)],
+    earned('serviette', 'Serviette', 3), earned('ailes', 'Ailes', 15),
+    reserved('heros', 'Cape de héros'), reserved('champion', 'Ceinture de champion'), reserved('corde', 'Corde à sauter')],
   decor: [
     free('menthe', 'Menthe', '#CBE9D8'), free('ciel', 'Ciel', '#C9E0F0'), free('sable', 'Sable', '#EFE2C8'), free('foret', 'Forêt', '#0B5A38'),
     paid('salle', 'La salle', 200, '#27413A'), paid('coucher', 'Coucher de soleil', 250, '#F6B27A'), paid('montagne', 'Montagne', 300, '#BFDDEA'), paid('podium', 'Podium', 400, '#0A4A30'),
     earned('etoiles', 'Nuit étoilée', 5, '#1B2A4E'), earned('olympe', 'Olympe', 20, '#F6E3B0'),
+    reserved('ville', 'Ville de nuit', '#2A2350'), reserved('plateau', 'Plateau de force', '#23362E'), reserved('neon', 'Studio néon', '#1E1440'),
   ],
 } satisfies Record<string, AvatarItem[]>, ['name']);
 
 export type AvatarSlot = keyof typeof AVATAR;
 /** Un choix par emplacement. */
 export type Look = Record<AvatarSlot, string>;
+
+/** Tenues complètes comprises dans Premium. Le corps, le visage et les couleurs non citées ne changent pas. */
+export const OUTFITS: { id: string; name: string; look: Partial<Look> }[] = localized([
+  { id: 'heros', name: 'Super-héros', look: { top: 'heros', topColor: 'bleu', bottom: 'heros', bottomColor: 'bleu', shoes: 'heros', shoesColor: 'rouge', head: 'masque', headColor: 'rouge', extra: 'heros', decor: 'ville' } },
+  { id: 'force', name: 'Champion de force', look: { top: 'force', topColor: 'rouge', bottom: 'force', bottomColor: 'rouge', shoes: 'force', shoesColor: 'noir', head: 'bandana', headColor: 'noir', extra: 'champion', decor: 'plateau' } },
+  { id: 'neon', name: 'Fitness néon', look: { top: 'neon', topColor: 'noir', bottom: 'neon', bottomColor: 'noir', shoes: 'neon', shoesColor: 'blanc', head: 'neon', headColor: 'noir', extra: 'corde', decor: 'neon' } },
+], ['name']);
 
 /** Une couleur de vêtement s'achète une fois et sert pour tous. */
 export const CLOTH_SLOTS: AvatarSlot[] = ['topColor', 'bottomColor', 'shoesColor', 'headColor'];

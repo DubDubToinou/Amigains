@@ -36,6 +36,7 @@ export default function Stats() {
   const now = useNow(60000);
   const p = useProgress();
   const withAnalyses = useFeature('analyses');
+  const withSlim = useFeature('slim');
   const withPhotos = useFeature('photos');
   const workouts = useStore((s) => s.workouts);
   const [picked, setPeriod] = useState<Period>('month');
@@ -161,7 +162,7 @@ export default function Stats() {
         </Card>
       ) : null}
 
-      {plateaus.length || withAnalyses || withPhotos ? (
+      {plateaus.length || withAnalyses || withSlim || withPhotos ? (
         <Card>
           {plateaus.map((x) => (
             <ListRow
@@ -169,9 +170,9 @@ export default function Stats() {
               onPress={() => router.push({ pathname: '/plateau/[id]', params: { id: x.exerciseId } })}
             />
           ))}
-          {withAnalyses ? <ListRow title={tr('Ce qui te réussit')} subtitle={tr('Sommeil, horaires, repos et force')} left={<Disc icon="bulb" />} onPress={() => router.push('/insights')} /> : null}
+          {withAnalyses ? <ListRow title={tr('Ce qui te réussit')} subtitle={tr('Sommeil, horaires, repos et force')} left={<Disc icon="bulb" />} right={locked ? <Txt v="label" c="gold">Premium</Txt> : undefined} onPress={() => router.push('/insights')} /> : null}
           {withPhotos ? <ListRow title={tr('Mes photos')} subtitle={tr('Photo du mois, avant et après')} left={<Disc icon="image" />} onPress={() => router.push('/photos')} /> : null}
-          {withAnalyses ? <ListRow title={tr('Finesse en douceur')} subtitle={tr('La tendance, pas la balance du matin')} left={<Disc icon="heart" />} onPress={() => router.push('/slim')} /> : null}
+          {withSlim ? <ListRow title={tr('Finesse en douceur')} subtitle={tr('La tendance, pas la balance du matin')} left={<Disc icon="heart" />} onPress={() => router.push('/slim')} /> : null}
         </Card>
       ) : null}
 

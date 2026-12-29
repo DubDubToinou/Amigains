@@ -15,8 +15,10 @@ export const FEATURES = {
   seasons: false,
   /** Photo du mois, avant et après. */
   photos: false,
-  /** « Ce qui te réussit » et la finesse. */
-  analyses: false,
+  /** « Ce qui te réussit », réservé à Premium. */
+  analyses: true,
+  /** Finesse en douceur. */
+  slim: false,
   /** Mise de jetons sur soi. */
   bets: false,
 } satisfies Record<string, boolean>;

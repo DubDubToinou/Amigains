@@ -16,7 +16,6 @@ import type { SetEntry, WorkoutExercise } from '@/lib/types';
 import { isEndurance, parseMinutes, setText, sideMeasure } from '@/lib/measures';
 import { doneSetCount, lastPerformance, workoutVolume, workSets } from '@/lib/workout';
 import { barMode } from '@/lib/plates';
-import { usePremium } from '@/lib/premium';
 import {
   addSet, adjustRest, discardActive, finishActive, getState, moveExercise, removeExercise, removeSet, renameActive,
   setGhost, setRestSec, stopRest, toggleMode, toggleSet, toggleStopwatch, updateSet, useStore,
@@ -325,7 +324,6 @@ function Elapsed({ from }: { from: number }) {
 }
 
 export default function Session() {
-  const { locked } = usePremium();
   const c = useColors();
   const active = useStore((s) => s.active);
   const workouts = useStore((s) => s.workouts);
@@ -384,7 +382,7 @@ export default function Session() {
         </Row>
       </Card>
 
-      {active.exercises.length && !doneSetCount(active) && !checked && !locked ? (
+      {active.exercises.length && !doneSetCount(active) && !checked ? (
         <Button kind="plain" icon="heart" label={tr('Comment tu te sens ? Adapter la séance')} onPress={() => router.push('/check')} />
       ) : null}
       {hasPast ? (

@@ -1,10 +1,11 @@
 import { PLATES, PREMIUM_PLATES, PREMIUM_WEEK, premiumWeekEnd, SHOP } from '@/lib/economy';
-import { allowedPeriod, buttonLabel, membershipOf, offersOf, openQuests, routinesFull, seasonLocked, termsOf, trialOf, type StorePackage } from '@/lib/premium';
+import { PROGRAMS } from '@/data/programs';
+import { allowedPeriod, buttonLabel, membershipOf, offersOf, openQuests, programLocked, routinesFull, seasonLocked, supplementsFull, termsOf, trialOf, type StorePackage } from '@/lib/premium';
 
-const pack = (packageType: string, priceString: string, days = 0): StorePackage => ({
+const pack = (packageType: string, price: number, days = 0): StorePackage => ({
   identifier: packageType, packageType,
   product: {
-    identifier: packageType.toLowerCase(), priceString, pricePerMonthString: '1,67 €',
+    identifier: packageType.toLowerCase(), price, priceString: `${price.toFixed(2).replace('.', ',')} €`, pricePerMonthString: '2,50 €',
     introPrice: days ? { price: 0, periodUnit: 'DAY', periodNumberOfUnits: days } : null,
   },
 });
@@ -29,26 +30,40 @@ test('périodes longues et saisons suivantes réservées, le reste ouvert', () =
   expect(seasonLocked(5, false)).toBe(false);
 });
 
-test('trois programmes gratuits, puis création réservée', () => {
-  expect([0, 2, 3, 5].map((n) => routinesFull(n, true))).toEqual([false, false, true, true]);
-  expect(routinesFull(50, false)).toBe(false);
+test('deux programmes et deux compléments gratuits, puis création réservée', () => {
+  for (const full of [routinesFull, supplementsFull]) {
+    expect([0, 1, 2, 5].map((n) => full(n, true))).toEqual([false, false, true, true]);
+    expect(full(50, false)).toBe(false);
+  }
 });
 
-test('sans Premium, aucun défi ne passe par « Mon quotidien »', () => {
+test('un programme proposé reste gratuit en salle et à la maison', () => {
+  expect(PROGRAMS.filter((p) => !programLocked(p.id, true)).map((p) => p.place)).toEqual(['salle', 'maison']);
+  expect(PROGRAMS.some((p) => programLocked(p.id, false))).toBe(false);
+});
+
+test('sans Premium, aucun défi ne passe par le jour de repos ou la soirée', () => {
   const quests = (['etirement', 'meteo', 'soiree', 'repos', 'marche'] as const).map((kind) => ({ kind, target: 1, coins: 5 }));
   const plan = { date: '2026-12-27', mode: 'seance' as const, quests };
-  expect(openQuests(plan, true).quests.map((q) => q.kind)).toEqual(['etirement']);
+  expect(openQuests(plan, true).quests.map((q) => q.kind)).toEqual(['etirement', 'meteo']);
   expect(openQuests(plan, false)).toBe(plan);
 });
 
 test('offres : annuel d’abord, prix du magasin, essai seulement s’il est encore possible', () => {
-  const list = [pack('LIFETIME', '49,99 €'), pack('WEEKLY', '1 €'), pack('MONTHLY', '2,99 €'), pack('ANNUAL', '19,99 €', 7)];
+  const list = [pack('LIFETIME', 49.99), pack('WEEKLY', 1), pack('MONTHLY', 2.99), pack('ANNUAL', 29.99, 7)];
   const offers = offersOf(list);
-  expect(offers.map((o) => o.kind)).toEqual(['ANNUAL', 'MONTHLY', 'LIFETIME']);
-  expect(offers.map(buttonLabel)).toEqual(['Essayer 7 jours gratuitement', 'M’abonner pour 2,99 € par mois', 'Acheter pour 49,99 €']);
-  expect(termsOf(offers[0])).toContain('Gratuit pendant 7 jours, puis 19,99 € par an.');
-  expect(termsOf(offers[2])).not.toContain('renouvelle');
+  expect(offers.map((o) => o.kind)).toEqual(['ANNUAL', 'MONTHLY']);
+  expect(offers.map(buttonLabel)).toEqual(['Essayer 7 jours gratuitement', 'M’abonner pour 2,99 € par mois']);
+  expect(termsOf(offers[0])).toContain('Gratuit pendant 7 jours, puis 29,99 € par an.');
   expect(offersOf(list, ['annual'])[0].trial).toBeNull();
+});
+
+test('économie de l’année : calculée sur les vrais prix, jamais arrondie au-dessus, absente sinon', () => {
+  const saving = (year: number, month?: number) => offersOf([pack('ANNUAL', year), ...(month ? [pack('MONTHLY', month)] : [])])[0].saving;
+  expect(saving(29.99, 2.99)).toBe(16);
+  expect(saving(29.99)).toBeNull();
+  expect(saving(40, 2.99)).toBeNull();
+  expect(offersOf([pack('MONTHLY', 2.99)])[0].saving).toBeNull();
 });
 
 test('essai : une semaine se lit 7 jours, un tarif réduit n’est pas un essai', () => {

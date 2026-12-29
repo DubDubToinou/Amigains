@@ -4,8 +4,10 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 
 import { localized, tr } from '@/i18n';
 import { dayKey, dayLabel } from '@/lib/format';
-import { buttonLabel, termsOf, usePremium, type Offer, type OfferKind } from '@/lib/premium';
+import { DEMO, stopDemo } from '@/lib/demo';
+import { buttonLabel, LAUNCH_PRICE, termsOf, usePremium, type Offer, type OfferKind } from '@/lib/premium';
 import { fetchOffers, purchase, restore } from '@/lib/purchases';
+import { Info } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
 import { Icon, type IconName } from '@/ui/icons';
 import { Button, Card, Empty, GlossCard, Loading, Page, Row, Txt } from '@/ui/kit';
@@ -17,14 +19,16 @@ import { useColors } from '@/ui/theme';
 const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : undefined;
 
 const PERKS: { icon: IconName; title: string; text: string }[] = localized([
-  { icon: 'heart', title: 'Mon quotidien', text: 'Bilan du matin, repas, compléments, météo du corps, repos, soirée et montre.' },
-  { icon: 'plus', title: 'Programmes illimités', text: 'Crée tous ceux que tu veux, au lieu de trois.' },
+  { icon: 'plus', title: 'Programmes illimités', text: 'Crée tous ceux que tu veux, au lieu de deux. Et lance tous les programmes proposés.' },
+  { icon: 'exercises', title: 'Le programme conseillé pour toi', text: 'Chaque matin, la bonne séance selon ton objectif et ton rythme.' },
+  { icon: 'profile', title: 'Trois tenues exclusives', text: 'Super-héros, champion de force et fitness néon, pour ton avatar.' },
   { icon: 'bulb', title: 'Ce qui te réussit', text: 'Sommeil, horaires, repos : les liens avec ta force, dès 15 séances.' },
+  { icon: 'pill', title: 'Compléments illimités', text: 'Un rappel pour chacun, au lieu de deux.' },
+  { icon: 'moon', title: 'Récupération', text: 'Ta soirée, tes jours de repos et ta montre, réunis.' },
   { icon: 'stats', title: 'Tes stats sur un an et plus', text: 'Tes totaux, tes zones et tes exercices depuis le premier jour.' },
-  { icon: 'flag', title: 'Des saisons sans limite', text: 'La première est offerte. Enchaîne les suivantes, 12 semaines à la fois.' },
-  { icon: 'exercises', title: 'Deux jeux de disques exclusifs', text: 'Émeraude et aurore, pour ta barre de la semaine.' },
+  { icon: 'medal', title: 'Deux jeux de disques exclusifs', text: 'Émeraude et aurore, pour ta barre de la semaine.' },
 ], ['title', 'text']);
-const NAMES: Record<OfferKind, string> = localized({ ANNUAL: 'Un an', MONTHLY: 'Un mois', LIFETIME: 'À vie' });
+const NAMES: Record<OfferKind, string> = localized({ ANNUAL: 'Un an', MONTHLY: 'Un mois' });
 
 export default function Premium() {
   const m = usePremium();
@@ -36,6 +40,11 @@ export default function Premium() {
         <Txt v="title" c="onGloss">{m.access === 'premium' ? tr('Tu es Premium') : tr('Amigains Premium')}</Txt>
         <Txt c="onGlossMuted">{m.access === 'premium' ? tr('Merci, c’est toi qui fais vivre Amigains.') : tr('Comprends ce qui te fait progresser.')}</Txt>
       </GlossCard>
+      {DEMO ? (
+        <Info icon="shield" title={tr('Version d’essai')} text={tr('Aucun paiement : le bouton d’achat ouvre Premium sans te demander d’argent.')}>
+          {m.access === 'premium' ? <Button kind="plain" label={tr('Revenir à la version gratuite')} onPress={() => void stopDemo()} /> : null}
+        </Info>
+      ) : null}
       <Perks />
       {m.access === 'premium' ? <Member /> : <><Offers /><PremiumWeek /></>}
     </Page>
@@ -64,9 +73,9 @@ function Member() {
   const end = until ? dayLabel(dayKey(until)) : null;
   return (
     <Card>
-      <Txt v="heading">{!end ? tr('À vie') : trial ? tr('Essai gratuit en cours') : tr('Abonnement en cours')}</Txt>
+      <Txt v="heading">{!end ? tr('Premium offert') : trial ? tr('Essai gratuit en cours') : tr('Abonnement en cours')}</Txt>
       <Txt c="muted">
-        {!end ? tr('Ton achat ne s’arrête jamais.') : renews ? tr('Prochain paiement : {0}', end) : tr('Arrêté. Tu gardes tout jusqu’à cette date : {0}', end)}
+        {!end ? tr('Ton accès n’a pas de date de fin.') : renews ? tr('Prochain paiement : {0}', end) : tr('Arrêté. Tu gardes tout jusqu’à cette date : {0}', end)}
       </Txt>
       {end && manageUrl ? (
         <Button
@@ -114,6 +123,12 @@ function Offers() {
     <>
       {offer ? (
         <>
+          {LAUNCH_PRICE ? (
+            <Row>
+              <Icon name="star" size={22} color={c.gold} />
+              <Txt v="heading" style={{ flex: 1 }}>{tr('Prix de lancement')}</Txt>
+            </Row>
+          ) : null}
           <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
             {offers!.map((o) => {
               const on = o === offer;
@@ -124,6 +139,7 @@ function Offers() {
                   <Row>
                     <View style={{ flex: 1 }}>
                       <Txt v="strong">{NAMES[o.kind]}</Txt>
+                      {o.saving ? <Txt v="label" c="gold">{tr('{0} % de moins qu’au mois', o.saving)}</Txt> : null}
                       {o.trial || o.perMonth ? (
                         <Txt v="small" c="muted">{[o.trial && tr('Essai gratuit de {0}', o.trial), o.perMonth && tr('{0} par mois', o.perMonth)].filter(Boolean).join(', ')}</Txt>
                       ) : null}
@@ -143,7 +159,7 @@ function Offers() {
       ) : <Loading />}
       <Button kind="plain" label={tr('Retrouver mon achat')} busy={busy === 'restore'} disabled={!!busy} onPress={recover} />
       <Txt v="small" c="muted" style={{ textAlign: 'center' }}>
-        {tr('Le suivi des séances, les exercices, les amis, l’export et tout ton historique restent gratuits. Premium ne donne ni XP, ni avantage au classement.')}
+        {tr('Le suivi des séances, les exercices, le bilan du matin, la météo du corps, les amis, l’export et tout ton historique restent gratuits. Premium ne donne ni XP, ni avantage au classement.')}
       </Txt>
       <Row style={{ justifyContent: 'center', gap: 24 }}>
         {[[tr('Conditions'), TERMS_URL], [tr('Confidentialité'), PRIVACY_URL]].map(([label, url]) => (url ? (

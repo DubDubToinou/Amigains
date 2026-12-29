@@ -4,6 +4,7 @@ import { Pressable } from 'react-native';
 import { tr } from '@/i18n';
 import { dayKey, plural } from '@/lib/format';
 import { newId } from '@/lib/id';
+import { FREE_SUPPLEMENTS, supplementsFull, usePremium } from '@/lib/premium';
 import { timeLabel } from '@/lib/schedule';
 import { dueSupplements, isTaken, LOW_STOCK } from '@/lib/supplements';
 import type { Supplement } from '@/lib/types';
@@ -12,16 +13,15 @@ import { Disc, Info } from '@/ui/blocks';
 import { useNow } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Txt } from '@/ui/kit';
-import { dailyScreen } from '@/ui/premium';
+import { openPremium } from '@/ui/premium';
 import { useColors } from '@/ui/theme';
 
 const hourText = (at: number) => timeLabel({ hour: new Date(at).getHours(), minute: new Date(at).getMinutes() });
 const whenText = (s: Supplement) => (s.when.type === 'heure' ? tr('À {0}', timeLabel(s.when)) : tr('Juste après ta séance'));
 
-export default dailyScreen(Supplements);
-
-function Supplements() {
+export default function Supplements() {
   const c = useColors();
+  const { locked } = usePremium();
   const today = dayKey(useNow(60000));
   const list = useStore((s) => s.supplements);
   const intakes = useStore((s) => s.intakes);
@@ -74,7 +74,12 @@ function Supplements() {
       ) : (
         <Empty title={tr('Rien à te rappeler')} text={tr('Ajoute ce que tu prends déjà : nom, dose, moment. Je ne conseille aucun produit.')} />
       )}
-      <Button icon="plus" label={tr('Ajouter un complément')} onPress={() => open(newId())} />
+      {supplementsFull(list.length, locked) ? (
+        <>
+          <Txt v="small" c="muted">{tr('Tu as tes {0} compléments gratuits. Supprimes-en un pour le remplacer, ou passe à l’illimité.', FREE_SUPPLEMENTS)}</Txt>
+          <Button icon="star" label={tr('Compléments illimités avec Premium')} onPress={openPremium} />
+        </>
+      ) : <Button icon="plus" label={tr('Ajouter un complément')} onPress={() => open(newId())} />}
       <Info
         icon="shield" title={tr('Bon à savoir')}
         text={tr('En France, la limite pour la créatine en complément est de 3 g par jour. Évite de cumuler les produits, et parles-en à ton médecin ou ton pharmacien, surtout avec un traitement ou pendant une grossesse. Ta liste reste sur ce téléphone.')}

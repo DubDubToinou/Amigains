@@ -65,6 +65,6 @@ export function useReminders() {
     if (ready) syncTopic('amis', signedIn ? inviteReminder(data, invitedAt, Date.now()) : []);
   }, [ready, data, invitedAt, signedIn, visit, language]);
   useEffect(() => {
-    if (ready) syncTopic('complement', locked ? [] : supplementReminders(supplements, intakes, data.workouts, Date.now()));
-  }, [ready, supplements, intakes, data.workouts, visit, locked, language]);
+    if (ready) syncTopic('complement', supplementReminders(supplements, intakes, data.workouts, Date.now()));
+  }, [ready, supplements, intakes, data.workouts, visit, language]);
 }
