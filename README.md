@@ -105,6 +105,9 @@ les deux. Les captures anglaises sont dans `en/img/`.
 Trois pages répondent à des recherches Google : calcul du 1RM, disques à mettre sur la barre, carnet de musculation. Leurs calculs
 sont dans `outils.js`, avec les règles de `src/lib/workout.ts` et `src/lib/plates.ts`. Ajouter toute nouvelle page à `sitemap.xml`.
 
+La partie Premium de l'accueil (`#premium`) est écrite à la main, dans les deux langues. La mettre à jour si les prix changent dans les
+magasins, si `src/lib/premium.ts` change ce qui est réservé, ou si `LAUNCH_PRICE` passe à `false`.
+
 Les boutons App Store et Google Play de l'accueil sont cachés tant que l'application n'est pas publiée. `site/magasins.js`
 interroge la fonction Supabase `supabase/functions/magasins`, qui cherche la fiche sur chaque magasin et garde la réponse dix
 minutes. Rien à changer le jour de la sortie. Elle vérifie elle-même la clé publique du projet, d'où le déploiement avec

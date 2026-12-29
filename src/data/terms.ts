@@ -44,7 +44,10 @@ export const TERMS: Record<'fr' | 'en', Terms> = {
         'Ils disparaissent si tu effaces tes données ou supprimes ton compte.',
       ] },
       { title: 'Prix', text: [
-        'L’application est gratuite. Si une offre payante est proposée un jour, son prix et ses conditions te seront montrés avant tout achat.',
+        'L’application est gratuite. Amigains Premium est un abonnement facultatif, au mois ou à l’année, qui ouvre des fonctions en plus. Son contenu et son prix, taxes comprises, s’affichent dans l’application avant l’achat.',
+        'Le paiement passe par l’App Store ou Google Play. L’abonnement se renouvelle tout seul, sauf si tu l’arrêtes au moins 24 heures avant la fin de la période, dans les réglages de ton magasin d’applications. Un essai gratuit devient payant à la fin si tu ne l’arrêtes pas. Après l’arrêt, tu gardes Premium jusqu’à la fin de la période en cours. Supprimer ton compte n’arrête pas l’abonnement.',
+        'Les remboursements se demandent au magasin d’applications, selon ses règles. Tu gardes tous les droits que la loi te donne, dont le droit de rétractation quand il s’applique.',
+        'Si le prix augmente, tu es prévenu avant, et ton magasin d’applications te demande ton accord quand il est nécessaire.',
       ] },
       { title: 'Ta santé', text: [
         'Amigains n’est pas un service médical. Les séances, les charges et les conseils sont donnés à titre indicatif, et les calculs sont des estimations.',
@@ -101,7 +104,10 @@ export const TERMS: Record<'fr' | 'en', Terms> = {
         'They disappear if you erase your data or delete your account.',
       ] },
       { title: 'Price', text: [
-        'The app is free. If a paid plan is offered one day, its price and conditions will be shown to you before any purchase.',
+        'The app is free. Amigains Premium is an optional subscription, monthly or yearly, that opens extra features. What it includes and its price, taxes included, are shown in the app before you buy.',
+        'Payment goes through the App Store or Google Play. The subscription renews automatically unless you cancel it at least 24 hours before the end of the period, in your app store settings. A free trial becomes a paid subscription at the end if you don’t cancel it. After cancelling, you keep Premium until the end of the current period. Deleting your account doesn’t cancel the subscription.',
+        'Ask your app store for refunds, under its own rules. You keep all the rights the law gives you, including the right of withdrawal where it applies.',
+        'If the price goes up, you are told beforehand, and your app store asks for your consent where it is needed.',
       ] },
       { title: 'Your health', text: [
         'Amigains is not a medical service. Workouts, weights and advice are given for guidance only, and calculations are estimates.',
