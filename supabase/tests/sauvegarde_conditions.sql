@@ -18,6 +18,7 @@ set local role authenticated;
 select pg_temp.login('aaaaaaaa-0000-4000-8000-000000000001');
 insert into public.backups (version, data) values (1, '{"purchases": []}');
 insert into public.terms_acceptances (version) values ('2026-12-29');
+insert into public.terms_acceptances (version) values ('2026-12-29') on conflict (user_id, version) do nothing;
 do $$
 declare n int;
 begin

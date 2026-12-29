@@ -3,6 +3,7 @@ import { getState, markBackup, restoreBackup, subscribe, type State } from '@/st
 import { getAuth } from './auth';
 import { backupHash, readBackup, snapshot } from './backup';
 import { supabase } from './supabase';
+import { hasAccepted } from './terms';
 
 let running: Promise<void> | null = null;
 /** Échange la sauvegarde avec le compte. Un seul échange à la fois. À appeler après `syncWorkouts`, qui rattache le compte. */
@@ -15,7 +16,8 @@ export function syncBackup(): Promise<void> {
 
 async function run() {
   const me = getAuth().session?.user.id;
-  if (!supabase || !me || !getState().ready || getState().account !== me) return;
+  // Un compte plus ancien que les conditions apprend d'abord que cette sauvegarde existe, en les acceptant.
+  if (!supabase || !me || !getState().ready || getState().account !== me || !hasAccepted(getState(), me)) return;
   // Un autre téléphone a pu écrire entre la lecture et l'envoi : on relit, puis on recommence.
   for (let i = 0; i < 4; i++) {
     const { data: row, error } = await supabase.from('backups').select('version, data').eq('user_id', me).maybeSingle();

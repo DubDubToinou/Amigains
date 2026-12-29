@@ -40,6 +40,8 @@ export type State = {
   deleted: string[];
   /** Compte auquel se rapportent `synced` et `deleted`. */
   account: string | null;
+  /** Conditions acceptées, et par quel compte : `null` tant que la connexion n'est pas faite. `sent` : l'accord est noté en ligne. */
+  terms: { version: string; at: number; account: string | null; sent: boolean } | null;
   /** Dernière sauvegarde échangée avec ce compte, `null` si aucune. */
   backup: BackupMark | null;
   /** Avatar choisi, `null` tant qu'il n'est pas créé. */
@@ -92,7 +94,7 @@ export type State = {
 const initial: State = {
   ready: false,
   settings: { theme: 'auto', language: 'auto', onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, reviewPrompt: true, barKg: 20, plates: 'or' },
-  workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null, backup: null, look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false, faceDirty: false, faceFirst: false,
+  workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null, terms: null, backup: null, look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false, faceDirty: false, faceFirst: false,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null, opens: 0, reviewAskedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
@@ -414,7 +416,7 @@ export function mergeRemote(remote: Workout[]) {
 export const markSynced = (ids: string[]) => set({ synced: [...new Set([...state.synced, ...ids])] });
 export const clearDeleted = (ids: string[]) => set({ deleted: state.deleted.filter((d) => !ids.includes(d)) });
 /** Après la suppression du compte : les séances locales redeviennent simplement locales. */
-export const forgetAccount = () => set({ synced: [], deleted: [], account: null, backup: null, ropeGoal: null, faceDirty: !!(state.look || state.portrait), faceFirst: false,
+export const forgetAccount = () => set({ synced: [], deleted: [], account: null, terms: null, backup: null, ropeGoal: null, faceDirty: !!(state.look || state.portrait), faceFirst: false,
   portrait: state.portrait?.file ? { ...state.portrait, path: null } : null });
 
 /**
@@ -423,17 +425,27 @@ export const forgetAccount = () => set({ synced: [], deleted: [], account: null,
  * les programmes et les objectifs.
  */
 export function attachAccount(id: string) {
-  if (state.account === id) return;
+  // Un accord donné juste avant de se connecter vaut pour ce compte, celui d'une autre personne non.
+  const terms = state.terms && !state.terms.account ? { ...state.terms, account: id } : null;
+  if (state.account === id) {
+    if (terms) set({ terms });
+    return;
+  }
   const leaving = state.account ? state.synced : [];
   set({
     ...(state.account && state.backup ? withoutSaved(state, state.backup.keys) : null),
-    account: id, synced: [], deleted: [], backup: null, ropeGoal: null, faceDirty: !state.account && !!(state.look || state.portrait), faceFirst: !state.account,
+    account: id, synced: [], deleted: [], backup: null, ropeGoal: null,
+    terms, faceDirty: !state.account && !!(state.look || state.portrait), faceFirst: !state.account,
     // L'avatar et la photo du compte précédent ne passent pas sur le nouveau.
     ...(state.account ? { look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false } : null),
     workouts: leaving.length ? state.workouts.filter((w) => !leaving.includes(w.id)) : state.workouts,
   });
   if (leaving.length) void write(() => AsyncStorage.multiRemove(leaving.map((w) => WORKOUT + w)));
 }
+
+/** Accord donné sur cet écran, ou retrouvé en ligne (`sent`). */
+export const acceptTerms = (version: string, account: string | null, sent = false) => set({ terms: { version, at: Date.now(), account, sent } });
+export const termsSent = () => { if (state.terms) set({ terms: { ...state.terms, sent: true } }); };
 
 /** Reprend ce que le compte a de plus récent. `mine` : ce téléphone a aussi des changements à envoyer, ils sont gardés. */
 export const restoreBackup = (remote: Backup, mine: boolean) => set(mergeBackup(state, remote, { first: !state.backup, mine }));

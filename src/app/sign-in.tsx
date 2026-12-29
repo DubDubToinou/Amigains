@@ -5,6 +5,8 @@ import { Pressable, View } from 'react-native';
 import { tr } from '@/i18n';
 import { authErrorText, signInWith, type Provider } from '@/lib/auth';
 import { errorText } from '@/lib/community';
+import { acceptTerms } from '@/store/store';
+import { TERMS_VERSION } from '@/data/terms';
 import { enabledNetworks, supabase } from '@/lib/supabase';
 import { Toggle } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
@@ -12,6 +14,7 @@ import { EmailSignIn, type EmailStep } from '@/ui/email-sign-in';
 import { GoogleLogo } from '@/ui/google-logo';
 import { Card, Empty, Page, Txt } from '@/ui/kit';
 import { PrivacyLink } from '@/ui/privacy';
+import { TermsLink } from '@/ui/terms';
 
 /** En France, un enfant plus jeune a besoin de l'accord d'un parent (article 45 de la loi Informatique et Libertés). */
 const MIN_AGE = 15;
@@ -34,6 +37,8 @@ export default function SignIn() {
   const providers = PROVIDERS.filter((p) => !networks || networks[p.id]);
   const byEmail = networks?.email !== false;
   const [oldEnough, setOldEnough] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const mayJoin = oldEnough && agreed;
 
   if (!supabase)
     return (
@@ -47,6 +52,7 @@ export default function SignIn() {
 
   const run = async (what: string, job: () => Promise<boolean>) => {
     setBusy(what);
+    if (agreed) acceptTerms(TERMS_VERSION, null);
     try {
       if (await job()) router.back();
     } catch (e) {
@@ -60,22 +66,27 @@ export default function SignIn() {
     <>
       <Txt v="title">{tr('Rejoins tes amis')}</Txt>
       <Txt c="muted">
-        {tr('Un compte sert à la communauté et sauvegarde tes séances en ligne. Leur détail reste privé. Tes amis voient ton XP et ton nombre de séances de la semaine, du mois et de l’année.')}
+        {tr('Un compte sert à la communauté et sauvegarde en ligne tes séances, tes programmes, tes objectifs et tes jetons. Leur détail reste privé. Tes amis voient ton XP et ton nombre de séances de la semaine, du mois et de l’année.')}
       </Txt>
       <Card>
         <Toggle
           icon="shield" title={tr('J’ai {0} ans ou plus', MIN_AGE)} text={tr('Nécessaire pour avoir un compte. Sans compte, l’app fonctionne aussi.')}
           on={oldEnough} onChange={setOldEnough}
         />
+        <Toggle
+          icon="check" title={tr('J’accepte les conditions d’utilisation')} text={tr('Les règles de la communauté, et ce que l’app fait ou ne fait pas.')}
+          on={agreed} onChange={setAgreed}
+        />
+        <TermsLink />
         <PrivacyLink />
       </Card>
       <View style={{ gap: 10 }}>
         {providers.map((p) => (
           <Pressable
-            key={p.id} accessibilityRole="button" disabled={!!busy || !oldEnough} onPress={() => run(p.id, () => signInWith(p.id))}
+            key={p.id} accessibilityRole="button" disabled={!!busy || !mayJoin} onPress={() => run(p.id, () => signInWith(p.id))}
             style={({ pressed }) => ({
               minHeight: 50, borderRadius: 12, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: p.bg,
-              borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || !oldEnough || (busy && busy !== p.id) ? 0.6 : 1,
+              borderWidth: 1, borderColor: 'rgba(128,128,128,0.5)', opacity: pressed || !mayJoin || (busy && busy !== p.id) ? 0.6 : 1,
             })}>
             {p.id === 'google' ? <GoogleLogo /> : null}
             <Txt v="strong" style={{ color: p.fg }}>{busy === p.id ? tr('Connexion…') : tr('Continuer avec {0}', p.label)}</Txt>
@@ -85,7 +96,7 @@ export default function SignIn() {
       {byEmail ? <Txt v="heading">{providers.length ? tr('Ou par e-mail') : tr('Par e-mail')}</Txt> : null}
     </>
   );
-  const email = byEmail ? <EmailSignIn step={step} onStep={setStep} busy={busy} run={run} mayJoin={oldEnough} /> : null;
+  const email = byEmail ? <EmailSignIn step={step} onStep={setStep} busy={busy} run={run} mayJoin={mayJoin} /> : null;
 
   return (
     <Page>

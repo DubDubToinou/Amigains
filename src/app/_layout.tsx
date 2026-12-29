@@ -21,6 +21,7 @@ import { usePremium } from '@/lib/premium';
 import { startPurchases } from '@/lib/purchases';
 import { pushRopeProgress } from '@/lib/rope-goal';
 import { syncWorkouts } from '@/lib/sync';
+import { syncTerms } from '@/lib/terms';
 import { loadStore, useStore } from '@/store/store';
 import { branded } from '@/ui/brand';
 import { CoinBurst } from '@/ui/coin-burst';
@@ -34,7 +35,7 @@ import { FONT, useColors, useDark } from '@/ui/theme';
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 120 }); // L'ouverture animée prend le relais sur la même image.
 
-const sync = () => void syncWorkouts().then(() => syncBackup().catch(() => {})).then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(() => syncTerms().then(syncBackup).catch(() => {})).then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 /** Seuls écrans qu'une notification peut ouvrir. */
 const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
@@ -176,6 +177,7 @@ function Screens({ onboarded }: { onboarded: boolean }) {
         <Stack.Screen name="zone/[id]" options={{ ...branded(tr('Zone')) }} />
         <Stack.Screen name="settings" options={{ ...branded(tr('Réglages')) }} />
         <Stack.Screen name="sign-in" options={{ ...branded(tr('Connexion')), presentation: 'modal' }} />
+        <Stack.Screen name="terms" options={{ ...branded(tr('Conditions d’utilisation')), presentation: 'modal' }} />
         <Stack.Screen name="auth/callback" options={{ headerShown: false }} />
         <Stack.Screen name="profile-edit" options={{ ...branded(tr('Mon profil public')), presentation: 'modal' }} />
         <Stack.Screen name="post-new" options={{ ...branded(tr('Publier')), presentation: 'modal' }} />

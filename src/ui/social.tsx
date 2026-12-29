@@ -20,13 +20,14 @@ import { useNow } from './hooks';
 import { Icon } from './icons';
 import { Button, Card, Empty, IconButton, Loading, Row, Txt } from './kit';
 import { PostPhotos } from './post-photos';
+import { WithTerms } from './terms';
 import { useColors } from './theme';
 
 /** Affiche `children` avec l'identifiant de la personne connectée, sinon invite à se connecter. */
 export function WithAccount({ children }: { children: (me: string) => ReactNode }) {
   const { ready, session } = useAuth();
   if (!ready) return <Loading />;
-  if (session) return <>{children(session.user.id)}</>;
+  if (session) return <WithTerms me={session.user.id}>{() => children(session.user.id)}</WithTerms>;
   return supabase ? (
     <Empty
       title={tr('Entraîne-toi avec les autres')}

@@ -1,6 +1,12 @@
+/// <reference types="node" />
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
 import { DEFAULT_LOOK, type Look } from '@/data/avatar';
+import { TERMS, TERMS_VERSION } from '@/data/terms';
 import { syncBackup } from '@/lib/backup-sync';
 import { syncFace } from '@/lib/looks';
+import { hasAccepted, syncTerms } from '@/lib/terms';
 import * as store from '@/store/store';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -9,7 +15,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 jest.mock('@/lib/auth', () => ({ getAuth: () => ({ ready: true, session: { user: { id: 'moi' } } }), onAuth: () => () => {}, useAuth: () => ({}) }));
 
 type Row = Record<string, unknown>;
-const mockTables: Record<string, Row | null> = { backups: null, avatars: null };
+const mockTables: Record<string, Row | null> = { backups: null, avatars: null, terms_acceptances: null };
 /** Appelé juste avant une écriture, pour jouer un autre téléphone plus rapide. */
 let mockRival: (() => void) | null = null;
 jest.mock('@/lib/supabase', () => {
@@ -44,8 +50,9 @@ const onlineNames = () => (mockTables.backups!.data as { routines: { id: string 
 beforeAll(store.loadStore);
 beforeEach(async () => {
   await store.eraseAll();
-  Object.assign(mockTables, { backups: null, avatars: null });
+  Object.assign(mockTables, { backups: null, avatars: null, terms_acceptances: null });
   mockRival = null;
+  store.acceptTerms(TERMS_VERSION, null);
   store.attachAccount('moi');
 });
 
@@ -57,6 +64,9 @@ test('envoi, puis nouvelle installation', async () => {
   expect(mockTables.backups!.version).toBe(1); // Rien de nouveau : rien n'est renvoyé.
   await store.eraseAll();
   store.attachAccount('moi');
+  await syncBackup();
+  expect(names()).toEqual([]); // Pas d'échange avant l'accord.
+  store.acceptTerms(TERMS_VERSION, 'moi');
   await syncBackup();
   expect(names()).toEqual(['a']);
   expect(mockTables.backups!.version).toBe(1);
@@ -75,6 +85,34 @@ test('un autre téléphone écrit pendant l’envoi : rien n’est perdu', async
   expect(names()).toEqual(['a', 'b', 'c']);
   expect(onlineNames()).toEqual(['a', 'b', 'c']);
   expect(mockTables.backups!.version).toBe(3);
+});
+
+test('l’accord part en ligne, et se retrouve sur un nouveau téléphone', async () => {
+  await syncTerms();
+  expect(mockTables.terms_acceptances).toEqual({ version: TERMS_VERSION });
+  expect(store.getState().terms!.sent).toBe(true);
+  await store.eraseAll();
+  store.attachAccount('moi');
+  expect(hasAccepted(store.getState(), 'moi')).toBe(false);
+  await syncTerms();
+  expect(hasAccepted(store.getState(), 'moi')).toBe(true);
+});
+
+test('l’accord d’une personne ne vaut pas pour une autre', () => {
+  store.attachAccount('autre');
+  expect(hasAccepted(store.getState(), 'autre')).toBe(false);
+  // Revenir sur le même compte après avoir coché la case à la connexion.
+  store.acceptTerms(TERMS_VERSION, null);
+  store.attachAccount('autre');
+  expect(hasAccepted(store.getState(), 'autre')).toBe(true);
+});
+
+test.each([['fr', 'conditions.html'], ['en', 'en/terms.html']] as const)('le site montre les mêmes conditions que l’app : %s', (lang, file) => {
+  const page = readFileSync(join(__dirname, '../../site', file), 'utf8').replace(/<a href="mailto[^>]*>([^<]*)<\/a>/g, '$1').replace(/\u00a0/g, ' ').replace(/&gt;/g, '>');
+  const t = TERMS[lang];
+  const texts = [t.updated, t.intro, ...t.sections.flatMap((s) => [s.title, ...s.text, ...(s.list ?? [])])];
+  expect(texts.filter((x) => !page.includes(`>${x}<`))).toEqual([]);
+  expect(TERMS.en.sections.map((s) => [s.text.length, s.list?.length])).toEqual(TERMS.fr.sections.map((s) => [s.text.length, s.list?.length]));
 });
 
 const crown: Look = { ...DEFAULT_LOOK, head: 'couronne' };
