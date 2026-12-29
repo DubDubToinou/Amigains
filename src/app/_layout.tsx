@@ -39,7 +39,7 @@ SplashScreen.setOptions({ duration: 120 }); // L'ouverture animée prend le rela
 const sync = () => void syncWorkouts().then(() => syncTerms().then(syncBackup).catch(() => {})).then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 /** Seuls écrans qu'une notification peut ouvrir. */
-const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
+const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite', '/session'];
 
 export default function RootLayout() {
   const dark = useDark();
@@ -98,7 +98,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!shown || !onboarded) return;
     return onNotificationTap((url) => {
-      if ((TAPPED as string[]).includes(url)) router.navigate(url as Href);
+      if ((TAPPED as string[]).includes(url) || url.startsWith('/live/')) router.navigate(url as Href);
     });
   }, [shown, onboarded]);
 
