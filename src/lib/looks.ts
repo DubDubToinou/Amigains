@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import type { Look } from '@/data/avatar';
-import { getState, markFaceSent, portraitSent, restoreFace, sameFace, shownKind, useStore, type OnlineFace } from '@/store/store';
+import { getState, keepFace, markFaceSent, portraitSent, restoreFace, sameFace, shownKind, useStore, type OnlineFace } from '@/store/store';
 
 import { getAuth, onAuth, useAuth } from './auth';
 import { readLook } from './avatar';
@@ -126,20 +126,26 @@ async function run() {
   const me = myId();
   if (!supabase || !me || !getState().ready || getState().account !== me) return;
   // Un changement fait pendant l'envoi repart au tour suivant.
-  for (let i = 0; i < 5 && getState().faceDirty; i++) await send(me);
-  if (getState().faceDirty) return;
+  const sendAll = async () => { for (let i = 0; i < 5 && getState().faceDirty; i++) await send(me); };
+  if (!getState().faceFirst) await sendAll();
+  if (getState().faceDirty && !getState().faceFirst) return;
 
   const before = getState();
   const { data, error } = await supabase.from('avatars').select('kind, look, photo, is_public').eq('user_id', me).maybeSingle();
   if (error) throw error;
   const now = getState();
   // La personne a pu changer d'avatar ou de compte pendant la lecture.
-  if (!data || now.faceDirty || now.account !== me || !sameFace(before, now)) return;
+  if (now.account !== me || !sameFace(before, now)) return;
+  if (now.faceFirst && !data?.look && !data?.photo) {
+    keepFace();
+    return sendAll();
+  }
+  if (!data || (now.faceDirty && !now.faceFirst)) return;
   const online = { ...data, look: readLook(data.look) } as OnlineFace;
   const kind = onlineKind(now);
   const same = JSON.stringify(online.look) === JSON.stringify(readLook(now.look)) && online.photo === (now.portrait?.path ?? null) &&
     online.kind === kind && online.is_public === (kind === 'photo' ? now.portraitPublic : now.lookPublic);
-  if (same) return;
+  if (same) return now.faceFirst ? restoreFace(online) : undefined;
   restoreFace(online);
   if (online.kind === 'photo') request(me, true);
 }

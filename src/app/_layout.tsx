@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { refreshLanguage, tr, useLanguage } from '@/i18n';
 import { onAuth } from '@/lib/auth';
+import { syncBackup, watchBackup } from '@/lib/backup-sync';
 import { syncHealth } from '@/lib/health-sync';
 import { claimInvites } from '@/lib/invite';
 import { syncFace } from '@/lib/looks';
@@ -33,7 +34,7 @@ import { FONT, useColors, useDark } from '@/ui/theme';
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 120 }); // L'ouverture animée prend le relais sur la même image.
 
-const sync = () => void syncWorkouts().then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
+const sync = () => void syncWorkouts().then(() => syncBackup().catch(() => {})).then(pushRopeProgress).then(claimInvites).then(syncFace).catch(() => {}); // Hors ligne : on réessaiera plus tard.
 
 /** Seuls écrans qu'une notification peut ouvrir. */
 const TAPPED: Href[] = ['/', '/morning', '/evening', '/stats', '/supplements', '/invite'];
@@ -56,7 +57,8 @@ export default function RootLayout() {
   useEffect(() => {
     void loadStore();
     startPurchases();
-    return onAuth(sync);
+    const stops = [onAuth(sync), watchBackup()];
+    return () => stops.forEach((stop) => stop());
   }, []);
 
   // Clavier, menus et fenêtres du téléphone suivent aussi le thème choisi. Le web n'a pas cette fonction.

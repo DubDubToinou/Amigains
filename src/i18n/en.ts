@@ -2401,6 +2401,10 @@ export const EN: Record<string, string> = {
   'Niveau gagné : {0} jetons, et {1} tous les cinq niveaux.': 'Level up: {0} tokens, and {1} every five levels.',
 
   'Niv. {0}': 'Lvl {0}',
+
+  // Première ouverture
+  'Crée ton avatar': 'Create your avatar',
+  '{0} jetons offerts pour commencer. Tu as déjà un compte ? Touche « Plus tard » : ton avatar reviendra à la connexion.': '{0} free tokens to get started. Already have an account? Tap “Later”: your avatar will come back when you sign in.',
 };
 
 /** Mots accordés avec un nombre, rangés sous leur singulier français. */

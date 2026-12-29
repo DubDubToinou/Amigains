@@ -6,6 +6,7 @@ import type { Look } from '@/data/avatar';
 import { OBJECTIVES, type Program } from '@/data/programs';
 import { setLanguage } from '@/i18n';
 import { purchaseId, readLook, unpaid, type ToPay } from '@/lib/avatar';
+import { mergeBackup, savedKeys, withoutSaved, type Backup } from '@/lib/backup';
 import { currentPlan, withPlan } from '@/lib/daily';
 import { addDays, dayKey, dayStart } from '@/lib/format';
 import type { StepDone } from '@/lib/firsts';
@@ -20,6 +21,9 @@ import type {
   WorkoutExercise,
 } from '@/lib/types';
 import { bestOf, finishWorkout, isFilled, lastPerformance, roundKg, weekStart } from '@/lib/workout';
+
+/** `hash` résume le contenu, `keys` nomme ce qui est à l'abri en ligne. */
+export type BackupMark = { version: number; hash: string; keys: string[] };
 
 export type State = {
   ready: boolean;
@@ -36,6 +40,8 @@ export type State = {
   deleted: string[];
   /** Compte auquel se rapportent `synced` et `deleted`. */
   account: string | null;
+  /** Dernière sauvegarde échangée avec ce compte, `null` si aucune. */
+  backup: BackupMark | null;
   /** Avatar choisi, `null` tant qu'il n'est pas créé. */
   look: Look | null;
   /** Avatar activé. Sinon, la photo de profil le remplace. */
@@ -46,8 +52,10 @@ export type State = {
   portraitPublic: boolean;
   /** Avatar, photo ou visibilité à envoyer sur le compte. */
   faceDirty: boolean;
+  /** Compte tout juste rattaché : l'avatar déjà en ligne passe avant celui créé à la première ouverture. */
+  faceFirst: boolean;
 
-  // Tout ce qui suit reste sur le téléphone.
+  // La suite reste sur le téléphone, sauf ce que `src/lib/backup.ts` sauvegarde sur le compte.
   checks: Check[];
   pauses: Pause[];
   seasons: Season[];
@@ -84,7 +92,7 @@ export type State = {
 const initial: State = {
   ready: false,
   settings: { theme: 'auto', language: 'auto', onboarded: false, objective: 'muscle', weeklyTarget: 3, weeklyTargets: [], reminders: true, morning: { hour: 8, minute: 0 }, eveningReminder: true, weeklyReview: true, inviteReminder: true, reviewPrompt: true, barKg: 20, plates: 'or' },
-  workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null, look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false, faceDirty: false,
+  workouts: [], active: null, routines: [], goals: [], weights: [], favorites: [], synced: [], deleted: [], account: null, backup: null, look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false, faceDirty: false, faceFirst: false,
   checks: [], pauses: [], seasons: [], tweaks: [], steps: [], rests: [], purchases: [], bets: [], bonuses: [], plans: [], schedule: [], slots: [], ropeGoal: null, invitedAt: null, opens: 0, reviewAskedAt: null,
   food: { proteinGoal: null, showKcal: false }, meals: [], favoriteMeals: [], supplements: [], intakes: [],
   waists: [], evenings: [], photos: [], health: [], healthLinked: false,
@@ -406,24 +414,30 @@ export function mergeRemote(remote: Workout[]) {
 export const markSynced = (ids: string[]) => set({ synced: [...new Set([...state.synced, ...ids])] });
 export const clearDeleted = (ids: string[]) => set({ deleted: state.deleted.filter((d) => !ids.includes(d)) });
 /** Après la suppression du compte : les séances locales redeviennent simplement locales. */
-export const forgetAccount = () => set({ synced: [], deleted: [], account: null, ropeGoal: null, faceDirty: !!(state.look || state.portrait),
+export const forgetAccount = () => set({ synced: [], deleted: [], account: null, backup: null, ropeGoal: null, faceDirty: !!(state.look || state.portrait), faceFirst: false,
   portrait: state.portrait?.file ? { ...state.portrait, path: null } : null });
 
 /**
  * Rattache le téléphone au compte connecté. Si une autre personne s'y connecte, les séances déjà
- * sauvegardées sur le compte précédent quittent le téléphone au lieu de passer sur le nouveau.
+ * sauvegardées sur le compte précédent quittent le téléphone au lieu de passer sur le nouveau. Même règle pour les achats,
+ * les programmes et les objectifs.
  */
 export function attachAccount(id: string) {
   if (state.account === id) return;
   const leaving = state.account ? state.synced : [];
   set({
-    account: id, synced: [], deleted: [], ropeGoal: null, faceDirty: !state.account && !!(state.look || state.portrait),
+    ...(state.account && state.backup ? withoutSaved(state, state.backup.keys) : null),
+    account: id, synced: [], deleted: [], backup: null, ropeGoal: null, faceDirty: !state.account && !!(state.look || state.portrait), faceFirst: !state.account,
     // L'avatar et la photo du compte précédent ne passent pas sur le nouveau.
     ...(state.account ? { look: null, avatarOn: true, portrait: null, lookPublic: true, portraitPublic: false } : null),
     workouts: leaving.length ? state.workouts.filter((w) => !leaving.includes(w.id)) : state.workouts,
   });
   if (leaving.length) void write(() => AsyncStorage.multiRemove(leaving.map((w) => WORKOUT + w)));
 }
+
+/** Reprend ce que le compte a de plus récent. `mine` : ce téléphone a aussi des changements à envoyer, ils sont gardés. */
+export const restoreBackup = (remote: Backup, mine: boolean) => set(mergeBackup(state, remote, { first: !state.backup, mine }));
+export const markBackup = (version: number, hash: string, data: Backup) => set({ backup: { version, hash, keys: savedKeys(data) } });
 
 // ---------------------------------------------------------------- Programmes, objectifs, poids
 
@@ -511,17 +525,21 @@ export function logRest(kind: RestKind) {
 
 export const buy = (item: string, price: number) =>
   set({ purchases: [...state.purchases, { id: newId(), item, price, at: Date.now() }] });
+/** Un choix fait par la personne passe toujours avant ce qui est en ligne. */
+const faceChanged = { faceDirty: true, faceFirst: false };
+/** Rien à reprendre en ligne : l'avatar de ce téléphone peut partir. */
+export const keepFace = () => set({ faceFirst: false });
 /** Enregistre l'avatar et achète d'un coup les articles essayés. */
 export function saveLook(look: Look, toPay: ToPay[]) {
   set({
-    look, avatarOn: true, faceDirty: true,
+    look, avatarOn: true, ...faceChanged,
     purchases: [...state.purchases, ...toPay.map(({ slot, item }) => ({ id: newId(), item: purchaseId(slot, item.id), price: item.price, at: Date.now() }))],
   });
 }
-export const setAvatarOn = (avatarOn: boolean) => set({ avatarOn, faceDirty: true });
+export const setAvatarOn = (avatarOn: boolean) => set({ avatarOn, ...faceChanged });
 /** Nouvelle photo de profil gardée sur le téléphone, ou `null` pour la retirer. */
 export const setPortrait = (file: string | null) =>
-  set(file ? { portrait: { file, path: null }, avatarOn: false, faceDirty: true } : { portrait: null, faceDirty: true });
+  set(file ? { portrait: { file, path: null }, avatarOn: false, ...faceChanged } : { portrait: null, ...faceChanged });
 /** Sans effet si la photo a encore changé pendant l'envoi. */
 export const portraitSent = (file: string, path: string) => {
   if (state.portrait?.file === file) set({ portrait: { file, path } });
@@ -531,14 +549,14 @@ export const shownKind = (s: Pick<State, 'avatarOn' | 'look' | 'portrait'>) =>
   s.avatarOn && s.look ? 'avatar' : s.portrait ? 'photo' : null;
 /** Change la visibilité de ce qui est montré. */
 export const setFacePublic = (open: boolean) =>
-  set({ ...(shownKind(state) === 'photo' ? { portraitPublic: open } : { lookPublic: open }), faceDirty: true });
+  set({ ...(shownKind(state) === 'photo' ? { portraitPublic: open } : { lookPublic: open }), ...faceChanged });
 
 export type OnlineFace = { kind: 'avatar' | 'photo'; look: Look | null; photo: string | null; is_public: boolean };
 /** Avatar et photo retrouvés sur le compte. Ce que porte l'avatar a déjà été payé, peut-être sur un autre téléphone. */
 export function restoreFace(f: OnlineFace) {
   const photo = f.kind === 'photo';
   set({
-    look: f.look, avatarOn: !photo, faceDirty: false, ...(photo ? { portraitPublic: f.is_public } : { lookPublic: f.is_public }),
+    look: f.look, avatarOn: !photo, faceDirty: false, faceFirst: false, ...(photo ? { portraitPublic: f.is_public } : { lookPublic: f.is_public }),
     portrait: !f.photo ? null : state.portrait?.path === f.photo ? state.portrait : { file: null, path: f.photo },
     purchases: [...state.purchases, ...(f.look ? unpaid(f.look, state.purchases) : []).map(({ slot, item }) => ({ id: newId(), item: purchaseId(slot, item.id), price: 0, at: Date.now() }))],
   });
