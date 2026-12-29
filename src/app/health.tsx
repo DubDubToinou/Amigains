@@ -89,7 +89,7 @@ function Health() {
       <Button
         kind="danger" label={tr('Couper le lien')}
         onPress={async () => {
-          if (await confirm(tr('Couper le lien ?'), tr('Les mesures déjà lues sont effacées d’Amigains. Elles restent dans ta montre.'), tr('Couper'))) setHealthLinked(false);
+          if (await confirm(tr('Couper le lien ?'), tr('Les mesures déjà lues sont effacées d’Amigains. Elles restent dans ta montre.'), tr('Couper'), 'danger')) setHealthLinked(false);
         }}
       />
     </Page>

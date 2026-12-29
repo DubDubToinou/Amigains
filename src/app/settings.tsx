@@ -107,7 +107,7 @@ export default function Settings() {
               session
                 ? tr('Séances, objectifs, photos et réglages seront effacés de ce téléphone et ton compte sera déconnecté. Ce qui est sauvegardé sur ton compte reste en ligne : séances, programmes, objectifs et jetons.')
                 : tr('Séances, objectifs, photos et réglages seront perdus définitivement.'),
-              tr('Tout effacer'),
+              tr('Tout effacer'), 'danger',
             );
             if (!ok) return;
             if (session) await signOut();
@@ -139,7 +139,7 @@ export default function Settings() {
               const ok = await confirm(
                 tr('Supprimer ton compte ?'),
                 tr('Ton profil, tes publications, tes séances et ta sauvegarde en ligne seront supprimés définitivement. Ce qui est sur ce téléphone reste.{0}', premium.renews ? tr(' Ton abonnement Premium, lui, continue : arrête-le d’abord depuis la page Premium.') : ''),
-                tr('Supprimer'),
+                tr('Supprimer'), 'danger',
               );
               if (!ok) return;
               setBusy(true);

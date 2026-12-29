@@ -64,7 +64,7 @@ export default function SupplementEdit() {
         <Button
           kind="danger" icon="trash" label={tr('Supprimer')}
           onPress={async () => {
-            if (!(await confirm(tr('Supprimer {0} ?', old.name), tr('Ses rappels s’arrêtent.'), tr('Supprimer')))) return;
+            if (!(await confirm(tr('Supprimer {0} ?', old.name), tr('Ses rappels s’arrêtent.'), tr('Supprimer'), 'danger'))) return;
             deleteSupplement(id);
             router.back();
           }}

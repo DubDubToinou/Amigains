@@ -97,7 +97,7 @@ export default function RoutineScreen() {
         <Button
           kind="danger" icon="trash" label={tr('Supprimer le programme')}
           onPress={async () => {
-            if (!(await confirm(tr('Supprimer ce programme ?'), tr('Tes séances passées sont conservées.'), tr('Supprimer')))) return;
+            if (!(await confirm(tr('Supprimer ce programme ?'), tr('Tes séances passées sont conservées.'), tr('Supprimer'), 'danger'))) return;
             deleteRoutine(id);
             router.back();
           }}

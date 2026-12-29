@@ -300,6 +300,9 @@ L'application suit le thème du téléphone ; la personne peut choisir dans son 
 Les composants les lisent avec `useColors()` : aucune couleur en dur dans les écrans, sauf celles des disques
 olympiques et des marques de connexion. `src/__tests__/theme.test.ts` vérifie les contrastes.
 
+Pour un message ou une confirmation, utilise `notice` et `confirm` (`src/ui/dialogs.ts`), jamais `Alert` de React Native, qui
+affiche la fenêtre du téléphone. Ajoute `'danger'` à `confirm` quand l'action efface ou fait quitter quelque chose.
+
 ## Dessins des exercices
 
 Exercise data by [RepDB (repdb.co)](https://repdb.co). Tous les dessins viennent de cette seule collection, passée aux

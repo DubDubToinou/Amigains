@@ -25,6 +25,7 @@ import { syncTerms } from '@/lib/terms';
 import { loadStore, useStore } from '@/store/store';
 import { branded } from '@/ui/brand';
 import { CoinBurst } from '@/ui/coin-burst';
+import { DialogHost } from '@/ui/dialog-host';
 import { useFeature, usePremiumWeek } from '@/ui/hooks';
 import { OpeningScreen } from '@/ui/opening';
 import { useReminders } from '@/ui/reminders';
@@ -121,6 +122,7 @@ export default function RootLayout() {
         <StatusBar style={dark || opening ? 'light' : 'dark'} />
         {shown && <Screens key={language} onboarded={onboarded} />}
         <CoinBurst />
+        <DialogHost />
         {opening && <OpeningScreen ready={shown} onEnd={() => setOpening(false)} />}
       </ThemeProvider>
     </GestureHandlerRootView>

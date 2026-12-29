@@ -101,7 +101,7 @@ export function SafetyMenu({
         <Button
           kind="danger" label={tr('Bloquer cette personne')}
           onPress={async () => {
-            const ok = await confirm(tr('Bloquer cette personne ?'), tr('Vous ne verrez plus rien l’un de l’autre. Elle n’en sera pas informée.'), tr('Bloquer'));
+            const ok = await confirm(tr('Bloquer cette personne ?'), tr('Vous ne verrez plus rien l’un de l’autre. Elle n’en sera pas informée.'), tr('Bloquer'), 'danger');
             if (ok && (await attempt(() => blockPerson(authorId)))) onHidden();
           }}
         />
@@ -163,7 +163,7 @@ export function PostCard({
           <IconButton
             icon="trash" label={tr('Supprimer la publication')}
             onPress={async () => {
-              if ((await confirm(tr('Supprimer cette publication ?'), tr('Ses commentaires seront supprimés aussi.'), tr('Supprimer'))) &&
+              if ((await confirm(tr('Supprimer cette publication ?'), tr('Ses commentaires seront supprimés aussi.'), tr('Supprimer'), 'danger')) &&
                 (await attempt(() => deletePost(post)))) onGone();
             }}
           />
