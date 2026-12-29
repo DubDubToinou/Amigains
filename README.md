@@ -65,7 +65,7 @@ le menu de partage, sans réglage. Rien n'est publié à la place de la personne
 
 Les boutons **Story Instagram** et **Story Facebook** ouvrent directement l'éditeur de story. Ils apparaissent quand :
 
-- `EXPO_PUBLIC_FACEBOOK_APP_ID` est renseigné dans `.env.local` : c'est l'identifiant de l'app créée sur
+- `EXPO_PUBLIC_FACEBOOK_APP_ID` est renseigné, comme dans `.env` pour Amigains : c'est l'identifiant de l'app créée sur
   [developers.facebook.com](https://developers.facebook.com), la même que pour la connexion Facebook.
   [Meta l'exige](https://developers.facebook.com/blog/post/2022/10/10/introducing-important-update-to-Instagram-sharing-to-stories/) ;
 - l'application Instagram ou Facebook est installée ;
