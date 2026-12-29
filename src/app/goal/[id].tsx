@@ -91,7 +91,7 @@ export default function GoalScreen() {
       <Button
         kind="danger" icon="trash" label={tr('Supprimer l’objectif')}
         onPress={async () => {
-          if (!(await confirm(tr('Supprimer cet objectif ?'), tr('Tes séances sont conservées.'), tr('Supprimer')))) return;
+          if (!(await confirm(tr('Supprimer cet objectif ?'), tr('Tes séances sont conservées.'), tr('Supprimer'), 'danger'))) return;
           router.back();
           deleteGoal(goal.id);
         }}

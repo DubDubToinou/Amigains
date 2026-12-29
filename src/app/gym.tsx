@@ -79,7 +79,7 @@ function GymView({ me }: { me: string }) {
       <Button
         kind="danger" label={tr('Quitter cette salle')}
         onPress={async () => {
-          if ((await confirm(tr('Quitter la salle ?'), tr('Ses membres ne te verront plus, et tu ne les verras plus.'), tr('Quitter'))) && (await attempt(() => leaveGym(me)))) await reload();
+          if ((await confirm(tr('Quitter la salle ?'), tr('Ses membres ne te verront plus, et tu ne les verras plus.'), tr('Quitter'), 'danger')) && (await attempt(() => leaveGym(me)))) await reload();
         }}
       />
       <Button kind="plain" label={tr('Signaler cette salle')} onPress={() => setMenu(menu === gym.id ? null : gym.id)} />

@@ -50,7 +50,7 @@ function DuelView({ id, me }: { id: string; me: string }) {
   if (!data) return error ? <Failed text={error} retry={reload} /> : <Loading />;
   if (!duel || !other) return <Empty title={tr('Duel indisponible')} text={tr('Il a été retiré ou n’est plus visible.')} />;
   const remove = async () => {
-    if ((await confirm(tr('Retirer ce duel ?'), tr('Il disparaîtra pour vous deux.'), tr('Retirer'))) && (await attempt(() => deleteDuel(id)))) router.back();
+    if ((await confirm(tr('Retirer ce duel ?'), tr('Il disparaîtra pour vous deux.'), tr('Retirer'), 'danger')) && (await attempt(() => deleteDuel(id)))) router.back();
   };
 
   if (duel.status !== 'active')

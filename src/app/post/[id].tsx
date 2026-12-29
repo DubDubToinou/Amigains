@@ -125,7 +125,7 @@ function CommentRow({ comment, me, reply, answered, canDelete, onGone, onChange,
           <IconButton
             icon="trash" size={18} label={tr('Supprimer le commentaire')}
             onPress={async () => {
-              if (answered && !(await confirm(tr('Supprimer ce commentaire ?'), tr('Ses réponses seront supprimées aussi.'), tr('Supprimer')))) return;
+              if (answered && !(await confirm(tr('Supprimer ce commentaire ?'), tr('Ses réponses seront supprimées aussi.'), tr('Supprimer'), 'danger'))) return;
               if (await attempt(() => deleteComment(comment.id))) onGone();
             }}
           />
