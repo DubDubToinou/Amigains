@@ -5,7 +5,7 @@ import { Linking, Platform, Pressable, View } from 'react-native';
 import { localized, tr } from '@/i18n';
 import { dayKey, dayLabel } from '@/lib/format';
 import { DEMO, stopDemo } from '@/lib/demo';
-import { buttonLabel, termsOf, usePremium, type Offer, type OfferKind } from '@/lib/premium';
+import { buttonLabel, LAUNCH_PRICE, termsOf, usePremium, type Offer, type OfferKind } from '@/lib/premium';
 import { fetchOffers, purchase, restore } from '@/lib/purchases';
 import { Info } from '@/ui/blocks';
 import { notice } from '@/ui/dialogs';
@@ -123,6 +123,12 @@ function Offers() {
     <>
       {offer ? (
         <>
+          {LAUNCH_PRICE ? (
+            <Row>
+              <Icon name="star" size={22} color={c.gold} />
+              <Txt v="heading" style={{ flex: 1 }}>{tr('Prix de lancement')}</Txt>
+            </Row>
+          ) : null}
           <View accessibilityRole="radiogroup" style={{ gap: 10 }}>
             {offers!.map((o) => {
               const on = o === offer;

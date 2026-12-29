@@ -198,7 +198,8 @@ Pour ouvrir la vente :
 
 1. Dans App Store Connect et Google Play Console, signe les contrats de vente, puis crée un abonnement annuel à 29,99 €
    (avec 7 jours d'essai) et un abonnement mensuel à 2,99 €. Les prix se règlent là, jamais dans le code. L'économie affichée
-   sur l'année (16 %) est calculée à partir de ces deux prix. Ne pas ajouter de prix barré qui n'a jamais été demandé : c'est
+   sur l'année (16 %) est calculée à partir de ces deux prix. L'app affiche « Prix de lancement »
+   (`LAUNCH_PRICE` dans `src/lib/premium.ts`) : à retirer le jour de la hausse, ou si elle est abandonnée. Ne pas ajouter de prix barré qui n'a jamais été demandé : c'est
    une pratique commerciale trompeuse.
 2. Dans RevenueCat, crée le droit d'accès `premium`, rattache-lui les deux produits, puis crée une offre par défaut avec les
    formules **Annual** et **Monthly**.

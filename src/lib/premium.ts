@@ -91,6 +91,12 @@ export const openQuests = (plan: DayPlan, locked: boolean): DayPlan =>
 
 // ---------------------------------------------------------------- Offres
 
+/**
+ * Affiche « Prix de lancement ». Vrai seulement tant qu'une hausse est réellement prévue : passer à `false` le jour où les prix montent
+ * dans les magasins, ou si la hausse est abandonnée. Jamais de prix barré qui n'a pas été demandé.
+ */
+export const LAUNCH_PRICE = true;
+
 export type OfferKind = 'ANNUAL' | 'MONTHLY';
 const KINDS: OfferKind[] = ['ANNUAL', 'MONTHLY'];
 

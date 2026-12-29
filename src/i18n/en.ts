@@ -2157,6 +2157,7 @@ export const EN: Record<string, string> = {
   'Crée tous ceux que tu veux, au lieu de deux. Et lance tous les programmes proposés.': 'Create as many as you want, instead of two. And start every suggested program.',
   'Le programme conseillé pour toi': 'The program recommended for you',
   'Chaque matin, la bonne séance selon ton objectif et ton rythme.': 'Every morning, the right workout for your goal and your pace.',
+  'Prix de lancement': 'Launch price',
   'Trois tenues exclusives': 'Three exclusive outfits',
   'Super-héros, champion de force et fitness néon, pour ton avatar.': 'Superhero, strength champion and neon fitness, for your avatar.',
   'Compléments illimités': 'Unlimited supplements',
