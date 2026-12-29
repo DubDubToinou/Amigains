@@ -33,6 +33,17 @@ do $$ begin
   end;
 end $$;
 
+-- Ce que fait la fonction serveur pour écrire l'e-mail.
+reset role;
+set local role service_role;
+do $$ declare n int; begin
+  update public.reports set mailed_at = now() where mailed_at is null;
+  get diagnostics n = row_count;
+  assert n = 2, 'deux signalements à envoyer';
+  assert (select count(*) from public.posts p join public.profiles a on a.id = p.author_id where p.hidden) = 1, 'publication et auteur lisibles';
+  assert (select count(*) from public.comments where hidden) = 1, 'commentaire lisible';
+end $$;
+
 -- L'équipe la remet en ligne depuis Supabase.
 reset role;
 update public.posts set hidden = false;

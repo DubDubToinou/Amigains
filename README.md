@@ -363,7 +363,7 @@ psql -d sc_test -f supabase/tests/stub_supabase.sql \
   -f supabase/migrations/0001_communaute.sql -f supabase/migrations/0002_ensemble.sql \
   -f supabase/migrations/0003_invitations.sql -f supabase/migrations/0004_recompenses_invitations.sql \
   -f supabase/migrations/0005_avatars.sql -f supabase/migrations/0006_publications.sql \
-  -f supabase/migrations/0007_sauvegarde_conditions.sql -f supabase/migrations/0008_signalements.sql \
+  -f supabase/migrations/0007_sauvegarde_conditions.sql -f supabase/migrations/0008_signalements.sql -f supabase/migrations/0009_signalements_droits.sql \
   -f supabase/tests/rls.sql -f supabase/tests/ensemble.sql -f supabase/tests/invitations.sql \
   -f supabase/tests/recompenses_invitations.sql -f supabase/tests/avatars.sql -f supabase/tests/publications.sql \
   -f supabase/tests/sauvegarde_conditions.sql -f supabase/tests/signalements.sql
