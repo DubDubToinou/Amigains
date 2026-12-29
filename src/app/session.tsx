@@ -259,7 +259,7 @@ function ExerciseCard({ ex, first, last }: { ex: WorkoutExercise; first: boolean
               kind="danger" icon="trash" label={tr('Retirer')} style={{ minHeight: 42, paddingVertical: 6 }}
               onPress={async () => {
                 const done = ex.sets.some((x) => x.done);
-                if (!done || (await confirm(tr('Retirer cet exercice ?'), tr('Ses séries validées seront perdues.'), tr('Retirer'))))
+                if (!done || (await confirm(tr('Retirer cet exercice ?'), tr('Ses séries validées seront perdues.'), tr('Retirer'), 'danger')))
                   removeExercise(ex.id);
               }}
             />
@@ -355,14 +355,14 @@ export default function Session() {
   };
   const finish = async () => {
     if (!doneSetCount(active)) return notice(tr('Aucune série validée'), tr('Coche au moins une série avant de terminer.'));
-    if (left && !(await confirm(tr('Terminer la séance ?'), tr('{0} ne seront pas gardées.', plural(left, 'série non validée', 'séries non validées')), tr('Terminer'))))
+    if (left && !(await confirm(tr('Terminer la séance ?'), left === 1 ? tr('1 série non validée ne sera pas gardée.') : tr('{0} ne seront pas gardées.', plural(left, 'série non validée', 'séries non validées')), tr('Terminer'))))
       return;
     const odd = doubtfulDuration(active, Date.now());
     if (odd) setDoubt(odd);
     else save(null);
   };
   const drop = async () => {
-    if (!(await confirm(tr('Abandonner la séance ?'), tr('Rien ne sera enregistré.'), tr('Abandonner')))) return;
+    if (!(await confirm(tr('Abandonner la séance ?'), tr('Rien ne sera enregistré.'), tr('Abandonner'), 'danger'))) return;
     discardActive();
     router.dismissTo('/');
   };

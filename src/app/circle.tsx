@@ -88,7 +88,7 @@ function CircleView({ me }: { me: string }) {
       <Button
         kind="danger" label={tr('Quitter ce cercle')}
         onPress={async () => {
-          if ((await confirm(tr('Quitter ce cercle ?'), tr('Tu pourras en rejoindre un autre.'), tr('Quitter'))) && (await attempt(() => leaveCircle(me)))) await reload();
+          if ((await confirm(tr('Quitter ce cercle ?'), tr('Tu pourras en rejoindre un autre.'), tr('Quitter'), 'danger')) && (await attempt(() => leaveCircle(me)))) await reload();
         }}
       />
     </>

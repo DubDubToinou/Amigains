@@ -41,7 +41,7 @@ export default function Photos() {
                 <IconButton
                   icon="trash" size={18} label={tr('Supprimer la photo')}
                   onPress={async () => {
-                    if (!(await confirm(tr('Supprimer cette photo ?'), tr('Elle sera effacée de l’application pour de bon.'), tr('Supprimer')))) return;
+                    if (!(await confirm(tr('Supprimer cette photo ?'), tr('Elle sera effacée de l’application pour de bon.'), tr('Supprimer'), 'danger'))) return;
                     removePhoto(p.id);
                     dropPhoto(p.file);
                   }}

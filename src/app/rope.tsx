@@ -190,7 +190,7 @@ function MyRope({ rope, me, reload }: { rope: Rope; me: string; reload: () => Pr
       <Button
         kind="danger" label={tr('Quitter la cordée')}
         onPress={async () => {
-          if (!(await confirm(tr('Quitter la cordée ?'), tr('Les autres continuent sans toi. Il faudra une nouvelle invitation pour revenir.'), tr('Quitter')))) return;
+          if (!(await confirm(tr('Quitter la cordée ?'), tr('Les autres continuent sans toi. Il faudra une nouvelle invitation pour revenir.'), tr('Quitter'), 'danger'))) return;
           if (!(await attempt(() => leaveRope(rope.id, me)))) return;
           setRopeGoal(null);
           await reload();

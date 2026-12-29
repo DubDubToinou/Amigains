@@ -9,7 +9,7 @@ import { confirm } from './dialogs';
 export async function begin(start: () => void) {
   if (getState().active) {
     const replace = await confirm(
-      tr('Une séance est déjà en cours'), tr('Si tu en commences une nouvelle, la séance en cours est perdue.'), tr('La remplacer'),
+      tr('Une séance est déjà en cours'), tr('Si tu en commences une nouvelle, la séance en cours est perdue.'), tr('La remplacer'), 'danger',
     );
     if (!replace) return router.push('/session');
   }

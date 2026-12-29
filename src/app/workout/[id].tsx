@@ -143,7 +143,7 @@ export default function WorkoutScreen() {
       <Button
         kind="danger" icon="trash" label={tr('Supprimer cette séance')}
         onPress={async () => {
-          const ok = await confirm(tr('Supprimer cette séance ?'), tr('L’XP et les jetons qu’elle a rapportés seront retirés.'), tr('Supprimer'));
+          const ok = await confirm(tr('Supprimer cette séance ?'), tr('L’XP et les jetons qu’elle a rapportés seront retirés.'), tr('Supprimer'), 'danger');
           if (!ok) return;
           router.dismissTo('/');
           deleteWorkout(w.id);

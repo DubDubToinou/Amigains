@@ -1455,6 +1455,7 @@ export const EN: Record<string, string> = {
   'Coche au moins une série avant de terminer.': 'Check off at least one set before finishing.',
   'Terminer la séance ?': 'Finish the workout?',
   '{0} ne seront pas gardées.': '{0} won’t be kept.',
+  '1 série non validée ne sera pas gardée.': '1 unchecked set won’t be kept.',
   'Abandonner la séance ?': 'Drop the workout?',
   'Rien ne sera enregistré.': 'Nothing will be saved.',
   'Abandonner': 'Drop it',

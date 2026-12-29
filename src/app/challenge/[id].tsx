@@ -59,7 +59,7 @@ function ChallengeView({ id, me }: { id: string; me: string }) {
         <Button
           kind="danger" label={tr('Supprimer le défi')}
           onPress={async () => {
-            if ((await confirm(tr('Supprimer ce défi ?'), tr('Il disparaîtra pour tous les participants.'), tr('Supprimer'))) &&
+            if ((await confirm(tr('Supprimer ce défi ?'), tr('Il disparaîtra pour tous les participants.'), tr('Supprimer'), 'danger')) &&
               (await attempt(() => deleteChallenge(id)))) router.back();
           }}
         />

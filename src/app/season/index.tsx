@@ -151,7 +151,7 @@ function Current({ s, index, now }: { s: Season; index: number; now: number }) {
           <Button
             kind="danger" label={tr('Arrêter cette saison')}
             onPress={async () => {
-              if (await confirm(tr('Arrêter la saison ?'), tr('Tes séances sont conservées, et ton film reste visible.'), tr('Arrêter'))) endSeason(s.id);
+              if (await confirm(tr('Arrêter la saison ?'), tr('Tes séances sont conservées, et ton film reste visible.'), tr('Arrêter'), 'danger')) endSeason(s.id);
             }}
           />
         </>
