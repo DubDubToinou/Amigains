@@ -183,3 +183,11 @@ td { white-space: nowrap; }
 td:first-child { white-space: normal; }
 .outil .tel { max-width: 320px; margin-inline: auto; }
 @media (max-width: 480px) { .guide table { font-size: 15px; } }
+
+/* Page des testeurs */
+.sous-bouton { margin-top: 16px; font-size: 16px; color: var(--menthe); max-width: 30em; }
+.outil .magasins { margin-top: 32px; }
+.etapes { list-style: none; padding: 0; margin: 28px 0 0; counter-reset: etape; }
+.guide .etapes li { counter-increment: etape; position: relative; margin: 0; padding: 0 0 32px 68px; }
+.etapes li::before { content: counter(etape); position: absolute; left: 0; top: -2px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--vert); color: #fff; font-size: 22px; font-weight: 800; }
+.guide .etapes p { margin-top: 6px; }
