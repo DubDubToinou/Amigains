@@ -178,7 +178,7 @@ navigateur.
 | Compléments à partir du 3e | 2 compléments et leurs rappels |
 | Jour de repos, soirée et montre (et les repas, mis de côté) | Bilan du matin, météo du corps, notifications, pause protégée |
 | Résultats de « Ce qui te réussit » | Suivi des séances, exercices, objectifs |
-| Trois tenues d'avatar : super-héros, gladiateur, astronaute | Tout le reste du catalogue, avec les jetons gagnés |
+| Trois tenues d'avatar : super-héros, champion de force, fitness néon | Tout le reste du catalogue, avec les jetons gagnés |
 | Statistiques sur 1 an et depuis le début | Statistiques jusqu'à 3 mois, historique complet, export |
 | Saisons, à partir de la deuxième | Première saison |
 | Disques émeraude et aurore | Amis, défis, classement, photos |

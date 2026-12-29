@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DEFAULT_LOOK, OUTFITS, type AvatarItem, type AvatarSlot, type Look } from '@/data/avatar';
 import { localized, tr } from '@/i18n';
-import { available, itemsOf, reservedIn, shuffle, totalOf, unpaid } from '@/lib/avatar';
+import { available, colorOf, itemsOf, reservedIn, shuffle, totalOf, unpaid } from '@/lib/avatar';
 import { num, plural } from '@/lib/format';
 import { usePremium } from '@/lib/premium';
 import { saveLook, useStore } from '@/store/store';
@@ -90,7 +90,7 @@ export function AvatarEditor({ onSaved, intro, later }: { onSaved: () => void; i
                 const worn = { ...look, ...o.look };
                 return (
                   <Option
-                    key={o.id} item={{ id: o.id, name: o.name, price: 0, premium: onSale }} crop="corps" look={worn} decor owned={!onSale}
+                    key={o.id} item={{ id: o.id, name: o.name, price: 0, premium: onSale, color: colorOf(worn, 'decor') }} crop="corps" look={worn} decor owned={!onSale}
                     on={(Object.keys(o.look) as AvatarSlot[]).every((s) => look[s] === o.look[s])} onPress={() => setDraft(worn)}
                   />
                 );

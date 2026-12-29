@@ -21,7 +21,7 @@ const TERMS_URL = Platform.OS === 'ios' ? 'https://www.apple.com/legal/internet-
 const PERKS: { icon: IconName; title: string; text: string }[] = localized([
   { icon: 'plus', title: 'Programmes illimités', text: 'Crée tous ceux que tu veux, au lieu de deux. Et lance tous les programmes proposés.' },
   { icon: 'exercises', title: 'Le programme conseillé pour toi', text: 'Chaque matin, la bonne séance selon ton objectif et ton rythme.' },
-  { icon: 'profile', title: 'Trois tenues exclusives', text: 'Super-héros, gladiateur et astronaute, pour ton avatar.' },
+  { icon: 'profile', title: 'Trois tenues exclusives', text: 'Super-héros, champion de force et fitness néon, pour ton avatar.' },
   { icon: 'bulb', title: 'Ce qui te réussit', text: 'Sommeil, horaires, repos : les liens avec ta force, dès 15 séances.' },
   { icon: 'pill', title: 'Compléments illimités', text: 'Un rappel pour chacun, au lieu de deux.' },
   { icon: 'moon', title: 'Récupération', text: 'Ta soirée, tes jours de repos et ta montre, réunis.' },
