@@ -5,6 +5,7 @@ import { currentPlan, isRecovery, type DayInput } from './daily';
 import { addDays, dayKey, daysBetween, plural } from './format';
 import { computeProgress, isSession, type Life } from './game';
 import { planFor } from './mood';
+import { programLocked } from './premium';
 import { profileOf, type Profile } from './profile';
 import { SEASON_WEEKS, seasonWeek } from './season';
 import { plannedOn, timeLabel, usualTime, type PlannedSession } from './schedule';
@@ -19,7 +20,7 @@ export type DayKind = 'seance' | 'repos' | 'reprise' | 'fait' | 'pause';
 /** Ce que le bouton de l'écran ouvre. */
 export type MorningAction =
   | { type: 'program'; id: string } | { type: 'routine'; id: string }
-  | { type: 'open'; to: '/season' | '/comeback' | '/rest-day' | '/evening' | '/pause'; label: string };
+  | { type: 'open'; to: '/season' | '/comeback' | '/rest-day' | '/evening' | '/pause' | '/stats'; label: string };
 
 export type Morning = {
   kind: DayKind;
@@ -70,7 +71,7 @@ function kindOf(d: MorningData, f: Facts, planned: PlannedSession | null): { kin
 const count = (n: number) => plural(n, 'séance');
 
 /** Séance conseillée : la saison en cours, sinon le programme laissé de côté depuis le plus longtemps. */
-function nextSession(d: MorningData, now: number, planned: PlannedSession | null): { name: string; action: MorningAction; picked?: boolean } {
+function nextSession(d: MorningData, now: number, planned: PlannedSession | null, locked: boolean): { name: string; action: MorningAction; picked?: boolean } {
   const { pick } = planned ?? {};
   if (pick?.type === 'routine') {
     const r = d.routines.find((x) => x.id === pick.id && x.exercises.length);
@@ -102,19 +103,24 @@ function nextSession(d: MorningData, now: number, planned: PlannedSession | null
         // Trois séances partagées demandent d'y aller souvent et d'avoir déjà quelques repères.
         : objective === 'muscle' && weeklyTarget >= 3 && d.workouts.length >= 6 ? ['push', 'pull', 'legs']
           : ['full-body-machines'];
-  const p = oldest(PROGRAMS.filter((x) => ids.includes(x.id)));
+  // Sans Premium, le conseil reste dans les programmes gratuits. Un programme déjà choisi pour un jour passe toujours.
+  const open = ids.filter((id) => !programLocked(id, locked));
+  const p = oldest(PROGRAMS.filter((x) => (open.length ? open : ['full-body-machines']).includes(x.id)));
   return { name: p.name, action: { type: 'program', id: p.id } };
 }
 
 const REST_DAY: MorningAction = localized({ type: 'open', to: '/rest-day', label: 'Noter mon repos' }, ['label']);
+const STATS: MorningAction = localized({ type: 'open', to: '/stats', label: 'Voir mes progrès' }, ['label']);
 const EVENING: MorningAction = localized({ type: 'open', to: '/evening', label: 'Préparer ma soirée' }, ['label']);
 
-function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, now: number, planned: PlannedSession | null): Pick<Morning, 'goal' | 'advice' | 'action'> {
+function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, now: number, planned: PlannedSession | null, locked: boolean): Pick<Morning, 'goal' | 'advice' | 'action'> {
+  // La soirée et le jour de repos sont réservés : le bouton du bilan ne mène jamais à une offre.
+  const [evening, rest] = locked ? [STATS, STATS] : [EVENING, REST_DAY];
   switch (kind) {
     case 'pause':
       return { goal: tr('Souffler'), advice: tr('Ta pause est protégée, rien n’est perdu.'), action: { type: 'open', to: '/pause', label: tr('Voir ma pause') } };
     case 'fait':
-      return { goal: tr('Savourer'), advice: tr('Ta séance est faite. Mange bien, bois, et couche-toi tôt.'), action: EVENING };
+      return { goal: tr('Savourer'), advice: tr('Ta séance est faite. Mange bien, bois, et couche-toi tôt.'), action: evening };
     case 'reprise':
       return {
         goal: tr('Une séance courte'), advice: tr('Trois exercices, un peu plus légers. Venir suffit.'),
@@ -122,12 +128,12 @@ function goalOf(d: MorningData, kind: DayKind, mode: DayMode, profile: Profile, 
       };
     case 'repos':
       return {
-        musculation: { goal: tr('Récupérer'), advice: tr('C’est au repos que le muscle se construit. Marche ou étire-toi dix minutes.'), action: REST_DAY },
-        fitness: { goal: tr('Marcher 20 minutes'), advice: tr('À ton allure, dehors si tu peux.'), action: REST_DAY },
-        bienetre: { goal: tr('Souffler 3 minutes'), advice: tr('Quelques respirations lentes, ce soir ou maintenant.'), action: EVENING },
+        musculation: { goal: tr('Récupérer'), advice: tr('C’est au repos que le muscle se construit. Marche ou étire-toi dix minutes.'), action: rest },
+        fitness: { goal: tr('Marcher 20 minutes'), advice: tr('À ton allure, dehors si tu peux.'), action: rest },
+        bienetre: { goal: tr('Souffler 3 minutes'), advice: tr('Quelques respirations lentes, ce soir ou maintenant.'), action: evening },
       }[profile];
     case 'seance': {
-      const next = nextSession(d, now, planned);
+      const next = nextSession(d, now, planned, locked);
       const { action, picked } = next;
       const name = savedName(next.name);
       const o = OBJECTIVES[d.settings.objective];
@@ -179,14 +185,14 @@ function bodyOf(d: MorningData, today: string): string | null {
   return slept < 360 ? tr('{0} Nuit courte : allège sans culpabiliser.', night) : night;
 }
 
-/** Bilan du matin pour le jour de `now`. */
-export function morningFor(d: MorningData, now: number): Morning {
+/** Bilan du matin pour le jour de `now`. `locked` : sans Premium. */
+export function morningFor(d: MorningData, now: number, locked = false): Morning {
   const f = facts(d, now);
   const planned = plannedOn(d, f.today);
   const { kind, mode } = kindOf(d, f, planned);
   const time = kind === 'seance' || kind === 'reprise' ? (planned?.time ?? null) : null;
   const profile = profileOf(d.settings.objective);
   return {
-    kind, profile, time, ...goalOf(d, kind, mode, profile, now, planned), state: stateOf(kind, f), habits: habitsOf(d, kind, f, now), body: bodyOf(d, f.today),
+    kind, profile, time, ...goalOf(d, kind, mode, profile, now, planned, locked), state: stateOf(kind, f), habits: habitsOf(d, kind, f, now), body: bodyOf(d, f.today),
   };
 }

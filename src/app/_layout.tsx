@@ -131,7 +131,7 @@ export default function RootLayout() {
 function Screens({ onboarded }: { onboarded: boolean }) {
   const open = {
     together: useFeature('together'), challenges: useFeature('challenges'), meals: useFeature('meals'), seasons: useFeature('seasons'),
-    photos: useFeature('photos'), analyses: useFeature('analyses'), bets: useFeature('bets'),
+    photos: useFeature('photos'), analyses: useFeature('analyses'), slim: useFeature('slim'), bets: useFeature('bets'),
   };
   return (
     <Stack
@@ -194,6 +194,8 @@ function Screens({ onboarded }: { onboarded: boolean }) {
       </Stack.Protected>
       <Stack.Protected guard={onboarded && open.analyses}>
         <Stack.Screen name="insights" options={{ ...branded(tr('Mes habitudes')) }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.slim}>
         <Stack.Screen name="slim" options={{ ...branded(tr('Finesse')) }} />
       </Stack.Protected>
       <Stack.Protected guard={onboarded && open.meals}>

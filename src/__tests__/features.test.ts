@@ -6,8 +6,9 @@ const season: Season = { id: 's', exerciseId: '25', start: 0, startKg: 60, ended
 const photo: Photo = { id: 'p', date: '2026-12-01', pose: 'face', file: 'p.jpg' };
 
 test('les fonctions mises de côté sont fermées', () => {
-  expect(Object.entries(FEATURES).filter(([, on]) => on)).toEqual([]);
+  expect(Object.entries(FEATURES).filter(([, on]) => on)).toEqual([['analyses', true]]);
   expect(isOpen('meals', none)).toBe(false);
+  expect(isOpen('slim', none)).toBe(false);
 });
 
 test('une saison commencée et des photos déjà prises restent accessibles', () => {

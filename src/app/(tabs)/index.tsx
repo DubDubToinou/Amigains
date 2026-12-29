@@ -10,7 +10,7 @@ import { HEALTH_SOURCE } from '@/lib/health';
 import { newId } from '@/lib/id';
 import { proteinToday } from '@/lib/food';
 import { isPaused } from '@/lib/pause';
-import { FREE_ROUTINES, routinesFull, usePremium } from '@/lib/premium';
+import { FREE_ROUTINES, programLocked, routinesFull, usePremium } from '@/lib/premium';
 import { SEASON_WEEKS, seasonWeek } from '@/lib/season';
 import { dueSupplements } from '@/lib/supplements';
 import { weekDays } from '@/lib/workout';
@@ -31,6 +31,7 @@ const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 
 export default function Home() {
   const c = useColors();
   const { locked } = usePremium();
+  const reserved = locked ? <Txt v="label" c="gold">Premium</Txt> : undefined;
   const withMeals = useFeature('meals');
   const now = useNow(60000);
   const p = useProgress();
@@ -104,14 +105,7 @@ export default function Home() {
         </Card>
       ) : null}
 
-      {locked ? (
-        <Card style={{ paddingVertical: 8 }}>
-          <ListRow
-            title={tr('Mon quotidien')} subtitle={tr('Bilan du matin, repas, météo du corps, soirée')} left={<Disc icon="lock" />}
-            right={<Txt v="label" c="gold">Premium</Txt>} onPress={openPremium}
-          />
-        </Card>
-      ) : <Card>
+      <Card>
         <Txt v="heading">{tr('Mon quotidien')}</Txt>
         <ListRow title={tr('Mon matin')} subtitle={tr('Où tu en es et l’objectif du jour')} left={<Disc icon="bulb" />} onPress={() => router.push('/morning')} />
         {withMeals ? (
@@ -128,10 +122,10 @@ export default function Home() {
           title={tr('Météo du corps')} left={<Disc icon="heart" />} onPress={() => router.push('/check')}
           subtitle={checks.some((x) => x.date === today) ? tr('Répondu aujourd’hui') : tr('Nuit, énergie, courbatures')}
         />
-        {trained ? null : <ListRow title={tr('Jour de repos')} subtitle={tr('Marcher, s’étirer ou dormir compte aussi')} left={<Disc icon="walk" />} onPress={() => router.push('/rest-day')} />}
-        <ListRow title={tr('Ma soirée')} subtitle={tr('Sept minutes pour bien récupérer')} left={<Disc icon="moon" />} onPress={() => router.push('/evening')} />
-        {HEALTH_SOURCE ? <ListRow title={tr('Ma montre')} subtitle={tr('Sommeil, pas et cœur, sans rien noter')} left={<Disc icon="timer" />} onPress={() => router.push('/health')} /> : null}
-      </Card>}
+        {trained ? null : <ListRow title={tr('Jour de repos')} subtitle={tr('Marcher, s’étirer ou dormir compte aussi')} left={<Disc icon="walk" />} right={reserved} onPress={() => router.push('/rest-day')} />}
+        <ListRow title={tr('Ma soirée')} subtitle={tr('Sept minutes pour bien récupérer')} left={<Disc icon="moon" />} right={reserved} onPress={() => router.push('/evening')} />
+        {HEALTH_SOURCE ? <ListRow title={tr('Ma montre')} subtitle={tr('Sommeil, pas et cœur, sans rien noter')} left={<Disc icon="timer" />} right={reserved} onPress={() => router.push('/health')} /> : null}
+      </Card>
 
       <QuestList title={tr('Défis du jour')} note={MODE_NOTE[plan.mode]} quests={p.quests.filter((q) => q.period === 'day')} />
 
@@ -166,11 +160,12 @@ export default function Home() {
       <Card>
         <Txt v="heading">{tr('Programmes proposés')}</Txt>
         <Txt v="small" c="muted">{tr('Réglés pour « {0} » : {1}.', OBJECTIVES[objective].label, OBJECTIVES[objective].hint)}</Txt>
-        {PROGRAMS.map((prog) => (
+        {[...PROGRAMS].sort((a, b) => Number(programLocked(a.id, locked)) - Number(programLocked(b.id, locked))).map((prog) => (
           <ListRow
             key={prog.id} title={savedName(prog.name)}
             subtitle={`${tr(prog.description)} ${plural(prog.exerciseIds.length, 'exercice')}.`}
-            onPress={() => begin(() => startProgram(prog))}
+            right={programLocked(prog.id, locked) ? reserved : undefined}
+            onPress={() => (programLocked(prog.id, locked) ? openPremium() : begin(() => startProgram(prog)))}
           />
         ))}
       </Card>

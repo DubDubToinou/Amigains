@@ -4,6 +4,7 @@ import Purchases, { INTRO_ELIGIBILITY_STATUS, PURCHASES_ERROR_CODE, type Purchas
 import { tr } from '@/i18n';
 
 import { getAuth, onAuth } from './auth';
+import { DEMO, demoOffers, demoPurchase, startDemo } from './demo';
 import { membershipOf, offersOf, setMembership, type Offer, type StoreInfo } from './premium';
 
 /** Clés publiques de RevenueCat. Sans clé, rien n'est vendu et rien n'est réservé. */
@@ -15,7 +16,9 @@ const apply = (info: StoreInfo) => setMembership(membershipOf(info));
 
 /** À appeler une fois au lancement. */
 export function startPurchases() {
-  if (!key || started) return;
+  if (started) return;
+  if (DEMO) return void startDemo();
+  if (!key) return;
   started = true;
   setMembership({ access: 'unknown' });
   Purchases.configure({ apiKey: key });
@@ -41,6 +44,7 @@ async function identify() {
 }
 
 export async function fetchOffers(): Promise<Offer[]> {
+  if (DEMO) return demoOffers();
   packages = (await Purchases.getOfferings()).current?.availablePackages ?? [];
   // Google ne renvoie que les essais encore possibles. Chez Apple, il faut le demander.
   const used = Platform.OS === 'ios'
@@ -54,6 +58,7 @@ export async function fetchOffers(): Promise<Offer[]> {
 export type PurchaseResult = 'done' | 'cancelled' | 'pending';
 
 export async function purchase(offer: Offer): Promise<PurchaseResult> {
+  if (DEMO) return demoPurchase(offer);
   const chosen = packages.find((p) => p.identifier === offer.id);
   if (!chosen) throw new Error(tr('Offre introuvable'));
   try {
@@ -70,6 +75,7 @@ export async function purchase(offer: Offer): Promise<PurchaseResult> {
 
 /** Renvoie `false` si le magasin ne connaît aucun achat. */
 export async function restore(): Promise<boolean> {
+  if (DEMO) return false;
   const info = await Purchases.restorePurchases();
   apply(info);
   return membershipOf(info).access === 'premium';

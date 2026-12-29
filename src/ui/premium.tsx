@@ -66,7 +66,7 @@ export function PremiumWeek() {
   );
 }
 
-/** Écran de « Mon quotidien », réservé à Premium. */
+/** Écran réservé à Premium : soirée, jour de repos, montre. */
 export function dailyScreen(Screen: ComponentType) {
   return function DailyScreen() {
     const { locked } = usePremium();
@@ -74,8 +74,8 @@ export function dailyScreen(Screen: ComponentType) {
     return (
       <Page>
         <PremiumCard
-          title={tr('Mon quotidien')}
-          text={tr('Bilan du matin, repas, compléments, météo du corps, jours de repos, soirée et montre : tout ce qui compte entre deux séances, au même endroit.')}
+          title={tr('Bien récupérer')}
+          text={tr('Ta soirée, tes jours de repos et ta montre : tout ce qui aide ton corps entre deux séances, avec Premium.')}
         />
       </Page>
     );

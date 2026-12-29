@@ -17,6 +17,7 @@ type Point = [x: number, y: number];
 
 const INK = '#1B1714';
 const GOLD = '#F2C230';
+const [BRONZE, LEATHER, METAL] = ['#C08444', '#7A4A28', '#C9D0CC'];
 const ink = (w = 1.7) => ({ stroke: INK, strokeWidth: w, strokeLinejoin: 'round', strokeLinecap: 'round' }) as const;
 
 const f = (n: number) => n.toFixed(1);
@@ -173,7 +174,7 @@ function Legs({ look, b }: { look: Look; b: Body }) {
   const skin = colorOf(look, 'skin');
   const { hx, th: t, calf: q, def } = b;
   const x = hx + 1.6;
-  const covered = look.bottom !== 'short' && look.bottom !== 'boxe';
+  const covered = !['short', 'boxe', 'gladiateur'].includes(look.bottom);
   if (covered) return <Both><Tube s={cut(b.shin, 320, 350)} color={skin} /></Both>;
   return (
     <Both>
@@ -195,8 +196,9 @@ function Bottom({ look, b }: { look: Look; b: Body }) {
   const { hx, th: t, calf: q } = b;
   const x = hx + 1.6;
   const short = kind === 'short' || kind === 'boxe';
-  const tight = kind === 'legging';
-  const [to, grow] = { short: [238, 3.2], boxe: [248, 5], legging: [337, 0.4] }[kind] ?? [344, 2.4];
+  const tight = kind === 'legging' || kind === 'heros';
+  const [to, grow] = { short: [238, 3.2], boxe: [248, 5], legging: [337, 0.4], heros: [337, 0.4], spatial: [344, 3.6] }[kind] ?? [344, 2.4];
+  if (kind === 'gladiateur') return <Skirt b={b} color={color} />;
   const cloth = cut(short || tight ? b.shin : b.pant, 177, to);
   const hips = cut(b.torso, 173, 186);
   const detail = line(color);
@@ -232,10 +234,74 @@ function Bottom({ look, b }: { look: Look; b: Body }) {
           </>
         )}
         {kind === 'jogging' || kind === 'bandes' ? <Path d={band(cut(cloth, to - 7, to), -1, 1, grow + 0.3)} fill={detail} {...ink(1.4)} /> : null}
+        {kind === 'spatial' ? [[204, 208], [246, 268]].map(([y, z]) => <Path key={y} d={band(cut(cloth, y, z), -1, 1, grow + 0.4)} fill={detail} {...ink(1.4)} />) : null}
         {!short && !tight ? <Pen at={[[x - q * 0.8, 326], [x - q * 0.2, 331], [x + q * 0.2, 330], [x + q * 0.7, 325]]} w={1.4} o={0.4} /> : null}
       </Both>
+      {kind === 'heros' ? <Path d={`M${f(-b.hi - 1)} 176H${f(b.hi + 1)}L${f(b.hi - 0.5)} 189C${f(b.hi * 0.6)} 191 ${f(b.hi * 0.34)} 198 5 207H-5C${f(-b.hi * 0.34)} 198 ${f(-b.hi * 0.6)} 191 ${f(-b.hi + 0.5)} 189Z`} fill={colorOf(look, 'shoesColor')} {...ink(1.5)} /> : null}
       <Pen at={[[0, 180], [0.6, 184], [0.4, 190], [0, 195]]} w={1.4} o={0.5} />
     </>
+  );
+}
+
+/** Jupe de lanières cloutées sur une tunique. */
+function Skirt({ b, color }: { b: Body; color: string }) {
+  const [top, low, n] = [b.hi + 1, b.hx + b.th + 5, 7];
+  return (
+    <>
+      <Both><Shade d={band(cut(b.shin, 236, 246))} o={0.2} /></Both>
+      <Path d={`M${f(-top)} 172H${f(top)}L${f(low)} 236Q0 247 ${f(-low)} 236Z`} fill={color} {...ink()} />
+      {Array.from({ length: n }, (_, i) => {
+        const at = (k: number, w: number) => -w + (2 * w * k) / n;
+        const end = 223 + 6 * (1 - ((i - 3) / 3) ** 2);
+        const mid = (at(i, low) + at(i + 1, low)) / 2;
+        const stud = (t: number) => ((at(i, top) + at(i + 1, top)) / 2) * (1 - t) + mid * t;
+        return (
+          <G key={i}>
+            <Path d={`M${f(at(i, top))} 173H${f(at(i + 1, top))}L${f(at(i + 1, low + 1) - 0.6)} ${f(end)}L${f(mid)} ${f(end + 6)}L${f(at(i, low + 1) + 0.6)} ${f(end)}Z`} fill={i % 2 ? LEATHER : tone(LEATHER, 0.1)} {...ink(1.4)} />
+            {[0.35, 0.72].map((t) => <Circle key={t} cx={stud(t)} cy={173 + (end - 173) * t} r={2} fill={GOLD} {...ink(0.9)} />)}
+          </G>
+        );
+      })}
+      <Shade d={`M${f(top)} 173L${f(low + 1)} 224L${f(low)} 236L${f(low * 0.62)} 240L${f(top * 0.55)} 173Z`} o={0.2} />
+    </>
+  );
+}
+
+/** Bottes et jambières : elles montent sur le mollet, donc par-dessus le pantalon. */
+const TALL = ['heros', 'gladiateur', 'spatial'];
+function TallShoes({ look, b }: { look: Look; b: Body }) {
+  const kind = look.shoes;
+  const bare = kind === 'gladiateur';
+  const moon = kind === 'spatial';
+  const color = bare ? colorOf(look, 'skin') : colorOf(look, 'shoesColor');
+  const naked = ['short', 'boxe', 'gladiateur'].includes(look.bottom);
+  const s = naked && !moon ? b.shin : b.pant;
+  const grow = bare ? (naked ? 1.4 : 3.2) : moon ? 4.4 : naked ? 2.4 : 3.2;
+  const x = b.hx + 2;
+  const w = b.calf * 0.46 + (moon ? 6 : 2.6);
+  const e = w + (moon ? 8 : 9);
+  const sole = moon ? '#3A4642' : bare ? LEATHER : tone(color, -0.35);
+  const shaft = cut(s, moon ? 312 : bare ? 280 : 286, moon ? 352 : bare ? 334 : 350);
+  const shell = bare ? BRONZE : color;
+  return (
+    <Both>
+      {bare ? <Path d={band(cut(b.shin, 330, 352))} fill={color} {...ink(1.5)} /> : null}
+      <Path d={`M${f(x - w - 0.8)} 344H${f(x + w + 0.8)}C${f(x + w + 3)} 351 ${f(x + e)} 352 ${f(x + e)} 361H${f(x - w - 2.4)}C${f(x - w - 3)} 355 ${f(x - w - 1.4)} 350 ${f(x - w - 0.8)} 344Z`} fill={color} {...ink(1.6)} />
+      <Shade d={`M${f(x + w + 2)} 352C${f(x + w + 7)} 353.5 ${f(x + e - 0.6)} 356 ${f(x + e - 0.6)} 360.5H${f(x - 1)}C${f(x + 3)} 357 ${f(x + w)} 356 ${f(x + w + 2)} 352Z`} />
+      {bare ? <Line d={`M${f(x - w - 1)} 351L${f(x + w + 6)} 356M${f(x + w + 1)} 347.5L${f(x - w - 1.6)} 357M${f(x + 2)} 351L${f(x + 5)} 360`} color={LEATHER} w={2.6} /> : null}
+      <Path d={`M${f(x - w - 2.8)} ${moon ? 356.5 : 360}H${f(x + e + 0.4)}V363.8H${f(x - w - 2.8)}Z`} fill={sole} {...ink(1.4)} />
+      {moon ? <Line d={`M${f(x - w)} 360.4H${f(x + e - 2)}`} color={METAL} w={1.4} /> : null}
+      <Path d={band(shaft, -1, 1, grow)} fill={shell} {...ink()} />
+      <Shade d={band(shaft, 0.38, 1, grow - 0.8)} />
+      <Lit d={almond(shaft, shaft[0][1] + 6, shaft[shaft.length - 1][1] - 6, -0.45, 0.24)} o={0.24} />
+      {bare ? (
+        <>
+          <Path d={band(cut(s, 278, 284), -1, 1, grow + 0.8)} fill={GOLD} {...ink(1.4)} /><Path d={band(cut(s, 329, 334), -1, 1, grow + 0.8)} fill={GOLD} {...ink(1.4)} />
+          <Line d={`M${f(x + 0.6)} 287V326`} w={1.3} o={0.5} />
+        </>
+      ) : moon ? [312, 332].map((y) => <Path key={y} d={band(cut(s, y, y + 6), -1, 1, grow + 0.9)} fill={METAL} {...ink(1.4)} />)
+        : <Path d={band(cut(s, 283, 290), -1, 1, grow + 1)} fill={GOLD} {...ink(1.4)} />}
+    </Both>
   );
 }
 
@@ -332,6 +398,7 @@ function Hand({ b, color, glove }: { b: Body; color: string; glove: boolean }) {
 
 const SLEEVES: Record<string, [to: number, grow: number]> = {
   tshirt: [129, 1.6], raye: [129, 1.6], manches: [176, 0.9], compression: [176, 0.3], capuche: [177, 2.8], veste: [177, 2.4], kimono: [160, 4],
+  heros: [176, 0.3], spatial: [177, 3.4],
 };
 
 function Arms({ look, b }: { look: Look; b: Body }) {
@@ -340,13 +407,13 @@ function Arms({ look, b }: { look: Look; b: Body }) {
   const detail = line(color);
   const kind = look.top;
   const [to, grow] = SLEEVES[kind] ?? [0, 0];
-  const loose = kind !== 'compression';
+  const loose = kind !== 'compression' && kind !== 'heros';
   const s = loose ? b.sleeve : b.limb;
   const sleeve = to ? cut(s, 80, to) : [];
   const { ax: X, arm: a, fore: o } = b;
   return (
     <Both>
-      <Hand b={b} color={skin} glove={look.extra === 'gants'} />
+      <Hand b={b} color={kind === 'heros' ? colorOf(look, 'shoesColor') : kind === 'spatial' ? METAL : skin} glove={look.extra === 'gants'} />
       {to < 170 ? <><Tube s={b.limb} color={skin} /><ArmMuscles b={b} /></> : null}
       {look.extra === 'gants' && to < 170 ? <Path d={band(cut(b.limb, 169, 178), -1, 1, 1.2)} fill={GOLD} {...ink(1.4)} /> : null}
       {to ? (
@@ -356,7 +423,7 @@ function Arms({ look, b }: { look: Look; b: Body }) {
           {kind === 'raye' ? [118.5].map((y) => <Path key={y} d={band(cut(s, y, y + 4.5), -1, 1, grow - 0.7)} fill={detail} />) : null}
           <Shade d={band(sleeve, 0.38, 1, grow - 0.8)} />
           {kind === 'veste' ? <Path d={band(cut(s, 112, to), 0.05, 0.4, grow)} fill={detail} /> : null}
-          {kind === 'compression' ? <ArmMuscles b={b} /> : null}
+          {loose ? null : <ArmMuscles b={b} />}
           {loose && to > 150 ? (
             <>
               <Pen at={[[X(128) - a * 0.7, 127], [X(131) - a * 0.2, 133], [X(133) + a * 0.2, 133], [X(134) + a * 0.5, 130]]} w={1.7} o={0.45} />
@@ -372,10 +439,35 @@ function Arms({ look, b }: { look: Look; b: Body }) {
           {kind === 'veste' ? <Line d={`M${f(b.jx - a * 0.1)} 77C${f(b.jx + a * 0.9)} 82 ${f(b.jx + a)} 98 ${f(X(114) + a * 0.3)} 114`} color={detail} w={a * 0.34} /> : null}
           {kind === 'raye' || kind === 'tshirt' || kind === 'kimono'
             ? <Path d={band(cut(s, to - 3.6, to - 2.8), -1, 1, grow - 0.7)} fill={detail} />
-            : <Path d={band(cut(s, to - 6, to), -1, 1, grow + 0.2)} fill={detail} {...ink(1.4)} />}
+            : kind === 'heros' ? (
+              <>
+                <Path d={band(cut(s, 156, to), -1, 1, 1.2)} fill={colorOf(look, 'shoesColor')} {...ink(1.4)} /><Shade d={band(cut(s, 156, to), 0.38, 1, 0.4)} />
+                <Path d={band(cut(s, 153, 159), -1, 1, 2)} fill={GOLD} {...ink(1.4)} />
+              </>
+            ) : <Path d={band(cut(s, to - 6, to), -1, 1, grow + 0.2)} fill={kind === 'spatial' ? METAL : detail} {...ink(1.4)} />}
+          {kind === 'spatial' ? [118, 140].map((y) => <Path key={y} d={band(cut(s, y, y + 4), -1, 1, grow + 0.3)} fill={detail} {...ink(1.2)} />) : null}
         </>
       ) : <Shoulder b={b} color={skin} />}
+      {kind === 'cuirasse' ? <Pauldron b={b} /> : null}
     </Both>
+  );
+}
+
+/** Épaulière de bronze et ses lanières. */
+function Pauldron({ b }: { b: Body }) {
+  const { jx: J, arm: a } = b;
+  const o = J + a * 1.42 + 2;
+  return (
+    <>
+      {[-0.5, 0.05, 0.6].map((k) => {
+        const x = J + a * k;
+        return <Path key={k} d={`M${f(x)} 92H${f(x + a * 0.56)}L${f(x + a * 0.62)} 111L${f(x + a * 0.32)} 115L${f(x + a * 0.04)} 111Z`} fill={LEATHER} {...ink(1.3)} />;
+      })}
+      <Path d={`M${f(J - a * 1.05)} 77C${f(J - a * 0.3)} 71 ${f(J + a * 1.1)} 71 ${f(o)} 86C${f(o + 1.4)} 92 ${f(o + 0.6)} 97 ${f(o - 0.4)} 101C${f(J + a * 0.8)} 104 ${f(J)} 102 ${f(J - a * 0.95)} 96C${f(J - a * 1.2)} 90 ${f(J - a * 1.2)} 82 ${f(J - a * 1.05)} 77Z`} fill={BRONZE} {...ink()} />
+      <Shade d={`M${f(J + a * 0.7)} 76C${f(J + a * 1.2)} 78 ${f(o - 0.6)} 84 ${f(o - 0.4)} 90C${f(o)} 94 ${f(o - 0.6)} 98 ${f(o - 1.2)} 100.4C${f(J + a * 1.05)} 101.6 ${f(J + a * 0.9)} 101.6 ${f(J + a * 0.7)} 101.6C${f(J + a * 1.05)} 94 ${f(J + a * 1.05)} 84 ${f(J + a * 0.7)} 76Z`} />
+      <Lit d={`M${f(J - a * 0.5)} 79C${f(J)} 76.4 ${f(J + a * 0.4)} 78 ${f(J + a * 0.4)} 84C${f(J)} 86 ${f(J - a * 0.4)} 85 ${f(J - a * 0.5)} 79Z`} o={0.35} />
+      <Path d={`M${f(J - a * 1.08)} 91C${f(J)} 97.5 ${f(J + a * 0.8)} 99.5 ${f(o + 0.6)} 95.6L${f(o - 0.4)} 101C${f(J + a * 0.8)} 104 ${f(J)} 102 ${f(J - a * 0.95)} 96Z`} fill={GOLD} {...ink(1.2)} />
+    </>
   );
 }
 
@@ -441,18 +533,19 @@ function flank(s: Station[], grow: number) {
   return toPath([...e, ...e.map(([x, y], i) => [x * (1 - 0.5 * Math.sin((Math.min(1, i / (n * 0.55)) * Math.PI) / 2)), y]).reverse()]);
 }
 
-const BARE = ['debardeur', 'bicolore', 'marin', 'basket', 'stringer'];
+const BARE = ['debardeur', 'bicolore', 'marin', 'basket', 'stringer', 'cuirasse'];
 
 function Tank({ look, b }: { look: Look; b: Body }) {
-  const color = colorOf(look, 'topColor');
   const kind = look.top;
-  const trim = stripe(color);
+  const plate = kind === 'cuirasse';
+  const color = plate ? BRONZE : colorOf(look, 'topColor');
+  const trim = plate ? GOLD : stripe(color);
   const { nk, ch, jx, arm: a, hi } = b;
   const thin = kind === 'stringer';
   const [from, to] = [nk + (thin ? 4 : 3.5), nk + (thin ? 8 : b.fem ? 9 : 12.5)];
-  const [low, join] = [thin ? 112 : 94.5, thin ? 116 : 107];
+  const [low, join] = [thin ? 112 : plate ? 84 : 94.5, thin ? 116 : 107];
   const arx = jx - a * 0.62;
-  const neck = `M0 ${low}C${f(nk * 0.75)} ${low - 1} ${f(from - 1)} ${thin ? 96 : 86} ${f(from)} 72.2`;
+  const neck = `M0 ${low}C${f(nk * 0.75)} ${low - 1} ${f(from - 1)} ${thin ? 96 : plate ? 79 : 86} ${f(from)} 72.2`;
   const side = `C${f(thin ? to + 1 : arx)} 84 ${f(thin ? to + 4 : arx - 1)} 95 ${f(ch + 0.8)} ${join}`;
   const edge = `${neck}C${f(from + 1.5)} 71.6 ${f(to - 2)} 72.6 ${f(to)} 73.6${side}`;
   const s = cut(b.torso, join - 0.8, 177);
@@ -468,6 +561,13 @@ function Tank({ look, b }: { look: Look; b: Body }) {
       {kind === 'basket' ? <><Line d="M-9 121H9L0 150" color={trim} w={5} /><Path d={band(cut(s, 171, 176.4), -1, 1, 0.6)} fill={trim} /></> : null}
       <Shade d={flank(s, 1.2)} />
       <Reliefs b={b} k={1} chest={!thin || b.fem} />
+      {plate ? (
+        <>
+          <Both><Lit d={almond(cut(b.torso, 108, 170), 116, 160, -0.5, 0.16)} o={0.22} /></Both>
+          <Path d={band(cut(s, 170, 176.6), -1, 1, 1.2)} fill={GOLD} {...ink(1.3)} />
+          <Circle cx={0} cy={97} r={6} fill={GOLD} {...ink(1.4)} /><Circle cx={0} cy={97} r={2.4} fill="#C23B33" {...ink(1)} />
+        </>
+      ) : null}
       <Both>
         {kind === 'debardeur' || thin ? null : <Path d={edge} fill="none" stroke={trim} strokeWidth={4.6} />}
         <Path d={edge} fill="none" {...ink(1.6)} />
@@ -482,7 +582,7 @@ function Shirt({ look, b }: { look: Look; b: Body }) {
   const color = colorOf(look, 'topColor');
   const detail = line(color);
   const kind = look.top;
-  const [grow, hem, k] = ({ capuche: [3.4, 181, 0], veste: [2.8, 181, 0], kimono: [3, 200, 0], compression: [0.5, 179, 1] } as Record<string, number[]>)[kind] ?? [1.8, 180, 0.62];
+  const [grow, hem, k] = ({ capuche: [3.4, 181, 0], veste: [2.8, 181, 0], kimono: [3, 200, 0], compression: [0.5, 179, 1], heros: [0.5, 179, 1], spatial: [3.6, 181, 0] } as Record<string, number[]>)[kind] ?? [1.8, 180, 0.62];
   const s = cut(b.torso, 66, hem);
   const { nk, wa, hi } = b;
   return (
@@ -501,6 +601,23 @@ function Shirt({ look, b }: { look: Look; b: Body }) {
       {kind === 'veste' ? <Line d={`M0 78V${hem - 1}`} color={detail} w={2.2} /> : null}
       {kind === 'capuche' ? <Path d={`M${f(-wa * 0.8)} 172L${f(-wa * 0.5)} 150H${f(wa * 0.5)}L${f(wa * 0.8)} 172Z`} fill={tone(color, isDark(color) ? 0.08 : -0.08)} {...ink(1.4)} /> : null}
       {kind === 'capuche' || kind === 'veste' ? <Path d={band(cut(b.torso, hem - 7, hem), -1, 1, grow)} fill={detail} {...ink(1.5)} /> : null}
+      {kind === 'heros' ? (
+        <>
+          <Path d="M-12 87H12L14.5 95C13 106 6 113 0 117C-6 113 -13 106 -14.5 95Z" fill={GOLD} {...ink(1.7)} />
+          <Path d="M3.4 90L-6.6 103.4H-1.2L-3.4 113L6.8 99.4H1.2Z" fill={tone(color, -0.1)} {...ink(1.1)} />
+        </>
+      ) : null}
+      {kind === 'spatial' ? (
+        <>
+          <Path d={band(cut(b.torso, 156, 163), -1, 1, grow + 0.6)} fill={METAL} {...ink(1.5)} />
+          <Both><Path d={`M12 110C${f(wa * 0.8)} 108 ${f(wa * 0.9)} 128 ${f(wa * 0.72)} 156`} fill="none" stroke={INK} strokeWidth={5} /><Line d={`M12 110C${f(wa * 0.8)} 108 ${f(wa * 0.9)} 128 ${f(wa * 0.72)} 156`} color={METAL} w={2.6} /></Both>
+          <Rect x={-14} y={102} width={28} height={21} rx={3.4} fill="#E4E8E5" {...ink(1.6)} />
+          <Path d="M8 103H11C13 103 13.2 104 13.2 105V120C13.2 121.6 12.4 122.2 11 122.2H4C7 118 8 110 8 103Z" fill="#000000" opacity={0.14} />
+          <Rect x={-10.5} y={105.5} width={12} height={7} rx={1.4} fill="#26302C" /><Line d="M-9 109.6L-6.4 107.6L-4 110.6L-1 107.6" color="#39F08A" w={1.2} />
+          {['#C23B33', GOLD, '#2BD98A'].map((x, i) => <Circle key={x} cx={-8 + i * 6} cy={117.6} r={2} fill={x} {...ink(0.9)} />)}
+          <Circle cx={8} cy={109} r={3} fill={METAL} {...ink(1.1)} />
+        </>
+      ) : null}
       {kind === 'kimono' ? (
         <>
           <Pen at={[[hi * 0.1, 168], [hi * 0.2, 180], [hi * 0.3, 190], [hi * 0.34, 199]]} o={0.5} />
@@ -522,8 +639,9 @@ function Neck({ look, b }: { look: Look; b: Body }) {
   const kind = look.top;
   const bare = BARE.includes(kind);
   // Échancrure du col : elle descend jusqu'à `low`.
-  const low = kind === 'compression' ? 72 : kind === 'kimono' ? 92 : kind === 'veste' ? 82 : 81;
-  const w = nk + (kind === 'compression' ? 0.6 : 2.4);
+  const suit = kind === 'compression' || kind === 'heros';
+  const low = suit ? 72 : kind === 'kimono' ? 92 : kind === 'veste' ? 82 : 81;
+  const w = nk + (suit ? 0.6 : 2.4);
   const collar = kind === 'kimono' ? `M${f(-w)} 65L0 ${low + 6}L${f(w)} 65` : `M${f(-w)} 65C${f(-w * 0.8)} ${low + 1} ${f(w * 0.8)} ${low + 1} ${f(w)} 65`;
   return (
     <>
@@ -532,9 +650,10 @@ function Neck({ look, b }: { look: Look; b: Body }) {
       <Shade d={`M${f(-nk)} 55H${f(nk)}V63C${f(nk * 0.5)} 69 ${f(-nk * 0.3)} 68 ${f(-nk)} 60Z`} o={0.32} />
       <Both>
         <Line d={`M${f(nk)} 54V62C${f(nk + 0.2)} 65 ${f(nk + 1)} 66.6 ${f(nk + 2)} 68`} w={1.6} />
-        {kind === 'compression' ? null : <Pen at={[[nk * 0.82, 62], [nk * 0.62, 69], [nk * 0.4, bare ? 75 : 73], [2.2, bare ? 79.5 : 76]]} w={1.7} o={0.5} />}
+        {suit ? null : <Pen at={[[nk * 0.82, 62], [nk * 0.62, 69], [nk * 0.4, bare ? 75 : 73], [2.2, bare ? 79.5 : 76]]} w={1.7} o={0.5} />}
       </Both>
-      {kind === 'tshirt' || kind === 'raye' || kind === 'manches' || kind === 'compression' ? <><Path d={collar} fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" /><Path d={collar} fill="none" stroke={detail} strokeWidth={2.4} strokeLinecap="round" /></> : null}
+      {kind === 'tshirt' || kind === 'raye' || kind === 'manches' || suit ? <><Path d={collar} fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" /><Path d={collar} fill="none" stroke={detail} strokeWidth={2.4} strokeLinecap="round" /></> : null}
+      {kind === 'spatial' ? <><Path d={`M${f(-nk - 6)} 63C${f(-nk)} 77 ${f(nk)} 77 ${f(nk + 6)} 63`} fill="none" stroke={INK} strokeWidth={10.6} strokeLinecap="round" /><Path d={`M${f(-nk - 6)} 63C${f(-nk)} 77 ${f(nk)} 77 ${f(nk + 6)} 63`} fill="none" stroke={METAL} strokeWidth={7.4} strokeLinecap="round" /></> : null}
       {kind === 'veste' ? <Both><Path d={`M${f(nk - 0.4)} 58L${f(nk + 6)} 69L0 90V79Z`} fill={detail} {...ink(1.5)} /></Both> : null}
       {kind === 'capuche' ? (
         <>
@@ -563,6 +682,18 @@ function Extras({ look, b }: { look: Look; b: Body }) {
       <Shade d={`M${f(nk + 9)} 74L${f(nk + 7.4)} 130H${f(nk + 3)}L${f(nk + 4)} 80Z`} o={0.14} />
     </Both>
   );
+  if (look.extra === 'ecu') {
+    const [x, y] = [b.ax(160) + 3, 163];
+    return (
+      <>
+        <Circle cx={x} cy={y} r={26} fill={GOLD} {...ink(1.8)} />
+        <Circle cx={x} cy={y} r={21.5} fill={colorOf(look, 'headColor')} {...ink(1.4)} />
+        {[0, 45, 90, 135].map((a) => <Path key={a} transform={`rotate(${a} ${f(x)} ${y})`} d={`M${f(x)} ${y - 20}L${f(x + 3.4)} ${y}L${f(x)} ${y + 20}L${f(x - 3.4)} ${y}Z`} fill={GOLD} {...ink(0.9)} />)}
+        <Circle cx={x} cy={y} r={7} fill={BRONZE} {...ink(1.5)} /><Circle cx={x - 2} cy={y - 2.2} r={2} fill="#FFF3C4" />
+        <Shade d={`M${f(x + 13)} ${y - 21.6}A25.2 25.2 0 0 1 ${f(x - 13)} ${y + 21.6}A29 29 0 0 0 ${f(x + 13)} ${y - 21.6}Z`} o={0.26} />
+      </>
+    );
+  }
   if (look.extra === 'medaille') return (
     <>
       <Path d={`M${f(-nk - 3)} 69L0 112L${f(nk + 3)} 69`} stroke={INK} strokeWidth={6.4} fill="none" strokeLinejoin="round" />
@@ -584,7 +715,7 @@ const cap = (top: number, hairline: string, side = 66) =>
   `M-30.5 ${side}C-34 ${top + 14} -21 ${top} 0 ${top}C21 ${top} 34 ${top + 14} 30.5 ${side}${hairline}Z`;
 const BACK_LINE = 'L27.5 62C27 51 17 44.5 0 44.5C-17 44.5 -27 51 -27.5 62';
 const SHAVED = 'M-27.2 70L-27.4 58C-28.2 40.6 -18 29.8 0 29.8C18 29.8 28.2 40.6 27.4 58L27.2 70C27 56 26 51 21 47C10 44 -10 44 -21 47C-26 51 -27 56 -27.2 70Z';
-const HATS = ['casquette', 'bonnet'];
+const HATS = ['casquette', 'bonnet', 'gladiateur', 'spatial'];
 
 /** Plusieurs ronds avec un seul contour autour de l'ensemble. */
 const Clump = ({ at, color, r }: { at: number[][]; color: string; r?: number }) => (
@@ -595,7 +726,7 @@ const Clump = ({ at, color, r }: { at: number[][]; color: string; r?: number }) 
 );
 
 function HairBack({ look, color }: { look: Look; color: string }) {
-  if (look.head === 'hijab') return null;
+  if (look.head === 'hijab' || look.head === 'spatial') return null;
   const dark = tone(color, -0.25);
   const hat = HATS.includes(look.head);
   switch (look.hair) {
@@ -751,6 +882,40 @@ function Headwear({ look }: { look: Look }) {
         ))}
       </Both>
     );
+    case 'masque': return (
+      <>
+        <Path
+          d="M-29.4 61C-20 54.5 -8 58 0 63C8 58 20 54.5 29.4 61C30.4 72 26 82 14 82.4C7 82 3.4 77 0 75.6C-3.4 77 -7 82 -14 82.4C-26 82 -30.4 72 -29.4 61ZM5.6 71.6C8.4 65.6 16 64.8 20.4 69.4C16.6 75.4 9 76 5.6 71.6ZM-5.6 71.6C-8.4 65.6 -16 64.8 -20.4 69.4C-16.6 75.4 -9 76 -5.6 71.6Z"
+          fill={color} fillRule="evenodd" {...ink(1.9)} />
+        <Shade d="M23 59.4C26 59.4 28 60.4 28.6 61.4C29.4 71 26 80.6 15 81.6C21 77 24.6 70 23 59.4Z" />
+        <Lit d="M-26 62.4C-20 59 -12 59.6 -6 62.4C-12 62.4 -20 63 -25.6 67Z" o={0.3} />
+      </>
+    );
+    case 'gladiateur': return (
+      <>
+        <Path d="M-38 32C-37 -7 37 -7 38 32L28 31C22 12 -22 12 -28 31Z" fill={color} {...ink(2)} />
+        <Line d="M-33 22L-27 25M-27 12L-22 18M-17 5L-14 13M-6 2L-5 11M6 2L5 11M17 5L14 13M27 12L22 18M33 22L27 25" color={tone(color, -0.3)} w={2} />
+        <Path d="M-33 64C-37 30 -20 15 0 15C20 15 37 30 33 64L27.6 60C20 51.6 4 52 3.4 56L2.4 77L0 80L-2.4 77L-3.4 56C-4 52 -20 51.6 -27.6 60Z" fill={BRONZE} {...ink(2)} />
+        <Shade d="M17 20C28 25 35 38 32.4 61C29 57 24 54.6 20 53.6C24 42 23 29 17 20Z" />
+        <Lit d="M-22 28C-18 22 -10 19 -5 19.4C-12 24 -17 31 -19 41C-24 40 -25 33 -22 28Z" o={0.35} />
+        <Path d="M-34 50C-22 41 22 41 34 50L33.4 58C22 48.6 -22 48.6 -33.4 58Z" fill={GOLD} {...ink(1.6)} />
+        <Both>
+          <Path d="M33.4 58L26.6 60C27 74 24 86 15 97C27 96 35 82 33.4 58Z" fill={BRONZE} {...ink(1.8)} />
+          <Circle cx={29.4} cy={64} r={2.4} fill={GOLD} {...ink(1.1)} />
+        </Both>
+      </>
+    );
+    case 'spatial': return (
+      <>
+        <Both><Rect x={42} y={56} width={11} height={25} rx={5} fill={color} {...ink(1.8)} /></Both>
+        <Ellipse cx={0} cy={67} rx={39} ry={46} fill="#8FD3E8" opacity={0.16} />
+        <Path d="M0 10C30 10 49 34 49 68C49 100 30 124 0 124C-30 124 -49 100 -49 68C-49 34 -30 10 0 10ZM0 22C-24 22 -39 42 -39 68C-39 94 -24 113 0 113C24 113 39 94 39 68C39 42 24 22 0 22Z" fill="#F3F5F2" fillRule="evenodd" {...ink(2)} />
+        <Shade d="M22 16C39 24 48.4 44 48.4 68C48.4 98 31 122 4 123.4L3 113C25 112 39 94 39 68C39 48 31 32 18 25.6Z" o={0.16} />
+        <Path d="M-7 10.6C-3 10 3 10 7 10.6L6 22.4C3 22 -3 22 -6 22.4Z" fill={color} {...ink(1.4)} />
+        <Path d="M-32 52C-30 40 -23 31 -14 27.4C-18 34 -24 42 -26 54C-27 60 -33 59 -32 52Z" fill="#FFFFFF" opacity={0.7} />
+        <Circle cx={-29} cy={69} r={3} fill="#FFFFFF" opacity={0.7} />
+      </>
+    );
     case 'hijab': return (
       <>
         <Path d="M0 19C27 19 38 42 36 70C35 92 38 112 50 128C28 152 -28 152 -50 128C-38 112 -35 92 -36 70C-38 42 -27 19 0 19ZM0 42C-16 42 -26 50 -26 68C-26 88 -19 100 -11 107C-5 111.5 5 111.5 11 107C19 100 26 88 26 68C26 50 16 42 0 42Z" fill={color} fillRule="evenodd" {...ink(2)} />
@@ -783,8 +948,10 @@ function Head({ look }: { look: Look }) {
       <Features look={look} skin={skin} brow={brow} soft={soft} />
       <Stache kind={look.beard} color={hair} />
       <HairFront look={look} color={hair} />
+      {/* Les lunettes se portent sur le masque, et sous le reste. */}
+      {look.head === 'masque' ? <Headwear look={look} /> : null}
       <Glasses kind={look.glasses} />
-      <Headwear look={look} />
+      {look.head === 'masque' ? null : <Headwear look={look} />}
     </G>
   );
 }
@@ -870,6 +1037,49 @@ function Decor({ id }: { id: string }) {
         {floor('#D9CDB2', 340)}
       </>
     );
+    case 'ville': return (
+      <>
+        <Rect x={-600} y={90} width={1200} height={120} fill="#4B2F73" /><Rect x={-600} y={170} width={1200} height={170} fill="#8A4483" />
+        <Circle cx={-58} cy={52} r={34} fill="#FFF0C2" /><Circle cx={-68} cy={44} r={5} fill="#F0DCA0" /><Circle cx={-48} cy={62} r={7} fill="#F0DCA0" />
+        {xs.map((i) => <Path key={i} d={`M${i * 96 - 48} 340V${190 - ((i + 3) % 3) * 26}H${i * 96 - 6}V${168 + ((i + 3) % 2) * 34}H${i * 96 + 48}V340Z`} fill="#3A2560" />)}
+        {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => {
+          const [x, top] = [i * 78 - 34, 196 + ((i * i * 7) % 5) * 13];
+          return (
+            <G key={i}>
+              <Rect x={x} y={top} width={64} height={160} fill="#1C1436" />
+              {[0, 1, 2, 3].flatMap((r) => [0, 1, 2].map((k) => ((r * 2 + k + i * i) % 3 ? <Rect key={`${r}${k}`} x={x + 9 + k * 17} y={top + 12 + r * 24} width={10} height={13} fill="#F6C65A" /> : null)))}
+            </G>
+          );
+        })}
+        <Rect x={-600} y={332} width={1200} height={10} fill="#5B4B86" />
+        {floor('#2C2150', 340)}
+      </>
+    );
+    case 'arene': return (
+      <>
+        <Circle cx={66} cy={44} r={24} fill="#FFF3C4" />
+        <Rect x={-600} y={96} width={1200} height={250} fill="#C98F54" />
+        <Rect x={-600} y={90} width={1200} height={10} fill="#E9B87C" />
+        {[104, 186].flatMap((y) => [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <G key={`${y}${i}`}><Path d={`M${i * 48 - 15} ${y + 66}V${y + 26}A15 15 0 0 1 ${i * 48 + 15} ${y + 26}V${y + 66}Z`} fill="#6B3F22" /><Path d={`M${i * 48 + 15} ${y + 66}V${y + 26}A15 15 0 0 0 ${i * 48 + 5} ${y + 12}V${y + 66}Z`} fill="#8A5630" /></G>
+        )))}
+        <Rect x={-600} y={176} width={1200} height={9} fill="#E9B87C" /><Rect x={-600} y={258} width={1200} height={74} fill="#A86E3B" /><Rect x={-600} y={256} width={1200} height={8} fill="#E9B87C" />
+        {[-3, -2, -1, 1, 2, 3].map((i) => <Path key={i} d={`M${i * 74 - 12} 264H${i * 74 + 12}V304L${i * 74} 296L${i * 74 - 12} 304Z`} fill="#A32A2A" />)}
+        {floor('#E8C48A', 330)}
+        <Path d="M-600 338C-300 330 -120 344 40 337C200 331 380 342 600 335V350H-600Z" fill="#D9B074" />
+      </>
+    );
+    case 'lune': return (
+      <>
+        {[[-80, 24, 1.8], [-40, 60, 1.2], [-88, 110, 1.4], [-60, 170, 1.8], [30, 10, 1.4], [84, 150, 1.6], [50, 200, 1.2], [90, 226, 1.6], [-90, 232, 1.2], [-140, 60, 1.8], [-190, 140, 1.4], [150, 40, 1.8], [200, 130, 1.4], [-230, 30, 1.6], [240, 60, 1.6]].map(([x, y, r]) => <Circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#FFFFFF" />)}
+        <Circle cx={60} cy={62} r={32} fill="#2F7FC4" />
+        <Path d="M38 40C48 34 58 38 56 46C54 52 46 50 44 56C40 62 32 62 29 58C30 50 33 44 38 40ZM66 66C74 60 86 62 89 70C86 80 78 88 70 90C66 84 72 78 68 74C64 72 62 69 66 66Z" fill="#4FB06D" />
+        <Path d="M74 33A32 32 0 0 1 50 92.4A36 36 0 0 0 74 33Z" fill="#000000" opacity={0.22} />
+        <Path d="M-600 300C-380 262 -240 296 -110 276C20 258 120 292 260 270C380 254 500 280 600 268V700H-600Z" fill="#7E8794" />
+        {floor('#A9B0BA', 326)}
+        {[[-70, 344, 20], [74, 350, 24], [-150, 356, 26], [170, 340, 18], [14, 306, 14], [-56, 300, 9]].map(([x, y, r]) => <G key={x}><Ellipse cx={x} cy={y} rx={r} ry={r * 0.26} fill="#6B7380" /><Ellipse cx={x} cy={y + 1.6} rx={r * 0.86} ry={r * 0.17} fill="#8D95A1" /></G>)}
+      </>
+    );
     default: return floor(tone(bg, -0.08));
   }
 }
@@ -882,21 +1092,49 @@ const BOX: Record<Crop, string> = {
 };
 
 /** Cape : le dos, puis le col posé sur les épaules. */
-const Cape = ({ b }: { b: Body }) => {
+const Cape = ({ b, color, trim }: { b: Body; color: string; trim?: boolean }) => {
   const [w, h] = [b.jx + b.arm, b.hi];
   return (
     <>
-      <Path d={`M${f(-w * 0.7)} 74H${f(w * 0.7)}C${f(w + 16)} 150 ${f(h + 30)} 240 ${f(h + 32)} 326C${f(h)} 338 ${f(-h)} 338 ${f(-h - 32)} 326C${f(-h - 30)} 240 ${f(-w - 16)} 150 ${f(-w * 0.7)} 74Z`} fill="#A32A2A" {...ink()} />
+      <Path d={`M${f(-w * 0.7)} 74H${f(w * 0.7)}C${f(w + 16)} 150 ${f(h + 30)} 240 ${f(h + 32)} 326C${f(h)} 338 ${f(-h)} 338 ${f(-h - 32)} 326C${f(-h - 30)} 240 ${f(-w - 16)} 150 ${f(-w * 0.7)} 74Z`} fill={color} {...ink()} />
+      {trim ? <Path d={`M${f(h + 31)} 317C${f(h)} 329 ${f(-h)} 329 ${f(-h - 31)} 317L${f(-h - 32)} 326C${f(-h)} 338 ${f(h)} 338 ${f(h + 32)} 326Z`} fill={GOLD} {...ink(1.4)} /> : null}
       <Both><Shade d={`M${f(h + 8)} 332C${f(h + 8)} 290 ${f(h + 4)} 250 ${f(h)} 210L${f(h + 8)} 200C${f(h + 16)} 250 ${f(h + 18)} 290 ${f(h + 19)} 330Z`} o={0.3} /></Both>
     </>
   );
 };
-const CapeCollar = ({ b }: { b: Body }) => (
+const CapeCollar = ({ b, color }: { b: Body; color: string }) => (
   <>
-    <Both><Path d={`M${f(b.nk + 1)} 66C${f(b.nk + 6)} 72 ${f(b.jx * 0.8)} 73 ${f(b.jx - b.arm * 0.2)} 76C${f(b.jx * 0.7)} 84 ${f(b.nk)} 88 0 88V79C${f(b.nk * 0.6)} 78 ${f(b.nk)} 73 ${f(b.nk + 1)} 66Z`} fill="#A32A2A" {...ink(1.6)} /></Both>
+    <Both><Path d={`M${f(b.nk + 1)} 66C${f(b.nk + 6)} 72 ${f(b.jx * 0.8)} 73 ${f(b.jx - b.arm * 0.2)} 76C${f(b.jx * 0.7)} 84 ${f(b.nk)} 88 0 88V79C${f(b.nk * 0.6)} 78 ${f(b.nk)} 73 ${f(b.nk + 1)} 66Z`} fill={color} {...ink(1.6)} /></Both>
     <Circle cx={0} cy={84} r={4.6} fill={GOLD} {...ink(1.5)} />
   </>
 );
+
+/** Réserve d'oxygène, dans le dos. */
+const Pack = ({ b }: { b: Body }) => {
+  const w = b.jx + b.arm * 0.7;
+  return (
+    <>
+      <Both><Rect x={w - 15} y={44} width={13} height={40} rx={6.5} fill="#E8823A" {...ink(1.6)} /><Rect x={w - 11} y={38} width={5} height={8} rx={1.6} fill={METAL} {...ink(1.2)} /></Both>
+      <Rect x={-w} y={60} width={2 * w} height={104} rx={11} fill="#DDE2DE" {...ink()} />
+      <Shade d={`M${f(w - 9)} 61H${f(w - 6)}C${f(w - 1)} 63 ${f(w - 0.8)} 67 ${f(w - 0.8)} 71V152C${f(w - 1)} 160 ${f(w - 4)} 163 ${f(w - 10)} 163.4Z`} />
+    </>
+  );
+};
+
+/** Ceinture des tenues de héros et de gladiateur, posée sur le haut. */
+function Belt({ look, b }: { look: Look; b: Body }) {
+  if (look.bottom !== 'heros' && look.bottom !== 'gladiateur') return null;
+  const hero = look.bottom === 'heros';
+  const s = cut(b.torso, 169, 178);
+  return (
+    <>
+      <Path d={band(s, -1, 1, 4)} fill={hero ? GOLD : LEATHER} {...ink(1.6)} />
+      <Shade d={flank(s, 4)} />
+      <Circle cx={0} cy={173.5} r={7} fill={hero ? '#FFF3C4' : GOLD} {...ink(1.5)} />
+      {hero ? <Path d="M1.6 168.6L-3.4 174.4H-0.6L-1.6 178.6L3.4 172.8H0.6Z" fill="#C23B33" /> : <Circle cx={0} cy={173.5} r={3} fill={BRONZE} {...ink(1)} />}
+    </>
+  );
+}
 
 /** Ailes dépliées derrière les épaules. */
 const Wings = () => (
@@ -917,26 +1155,31 @@ export const AvatarArt = memo(function AvatarArt({ look, crop = 'corps', decor, 
   const head = face || crop === 'corps' || crop === 'haut';
   const feet = crop === 'pieds';
   const bare = BARE.includes(look.top);
+  const tall = TALL.includes(look.shoes);
+  const cape = look.extra === 'cape' ? '#A32A2A' : look.extra === 'heros' ? colorOf(look, 'shoesColor') : null;
   return (
     <Svg viewBox={BOX[crop]} width="100%" height="100%" style={style}>
       {decor ? <Decor id={look.decor} /> : null}
       {crop === 'corps' ? <Ellipse cx={0} cy={364} rx={b.hi + 26} ry={4.6} fill="#0A1F15" opacity={0.18} /> : null}
-      {look.extra === 'cape' ? <Cape b={b} /> : null}
+      {cape ? <Cape b={b} color={cape} trim={look.extra === 'heros'} /> : null}
+      {look.extra === 'sac' ? <Pack b={b} /> : null}
       {look.extra === 'ailes' && !face ? <Wings /> : null}
       {look.top === 'capuche' && head ? <Path d={`M${f(-b.nk - 11)} 74C${f(-b.nk - 15)} 54 -12 46 0 46C12 46 ${f(b.nk + 15)} 54 ${f(b.nk + 11)} 74Z`} fill={tone(colorOf(look, 'topColor'), -0.35)} {...ink()} /> : null}
       {head ? <G transform={HEAD}><HairBack look={look} color={colorOf(look, 'hairColor')} /></G> : null}
       {face ? null : <Legs look={look} b={b} />}
-      {face || crop === 'haut' ? null : <Shoes look={look} b={b} />}
+      {face || crop === 'haut' || tall ? null : <Shoes look={look} b={b} />}
       {face ? null : <Bottom look={look} b={b} />}
+      {face || crop === 'haut' || !tall ? null : <TallShoes look={look} b={b} />}
       {feet ? null : (
         <>
           {bare ? <Chest b={b} skin={colorOf(look, 'skin')} /> : null}
           {bare ? <Tank look={look} b={b} /> : <Shirt look={look} b={b} />}
+          <Belt look={look} b={b} />
           <Neck look={look} b={b} />
           {face ? null : <Arms look={look} b={b} />}
           {face ? <Both><Shoulder b={b} color={colorOf(look, bare ? 'skin' : 'topColor')} loose={!bare} /></Both> : null}
           <Extras look={look} b={b} />
-          {look.extra === 'cape' ? <CapeCollar b={b} /> : null}
+          {cape ? <CapeCollar b={b} color={cape} /> : null}
         </>
       )}
       {head ? <Head look={look} /> : null}

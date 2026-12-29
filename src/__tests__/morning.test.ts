@@ -132,9 +132,20 @@ test('l’idée d’inviter arrive le premier samedi du mois, au bon moment seul
   expect(ids(data({ workouts: on(28) }), null, at(29))).toEqual([]);
 });
 
-test('sans Premium, les notifications ne mènent à aucun écran réservé', () => {
+test('sans Premium, ni les notifications ni le bilan ne mènent à un écran réservé', () => {
   const free = [...morningReminders(data(), at(21, 7), true), ...trainingReminders(data(), at(21, 7), true)];
   expect(free.length).toBeGreaterThan(0);
-  expect(free.every((n) => n.url === '/')).toBe(true);
-  expect(free.map((n) => n.body).join(' ')).not.toMatch(/météo|changer l’heure/);
+  expect(free.every((n) => n.url === '/' || n.url === '/morning')).toBe(true);
+  for (const o of ['muscle', 'poids', 'bienetre'] as Objective[]) {
+    for (const now of [at(23), at(22, 21)])
+      expect(morningFor(data({ workouts: on(21, 22), ...objective(o) }), now, true).action).toMatchObject({ to: '/stats' });
+  }
+});
+
+test('sans Premium, le conseil reste dans les programmes gratuits, sauf un programme déjà choisi', () => {
+  const id = (d: MorningData) => morningFor(d, at(23), true).action;
+  expect(id(data({ workouts: on(21), ...objective('force') }))).toEqual({ type: 'program', id: 'full-body-machines' });
+  expect(id(data({ workouts: on(21), ...objective('bienetre') }))).toEqual({ type: 'program', id: 'maison' });
+  const schedule = [{ weekday: 2, time: { hour: 18, minute: 0 }, pick: { type: 'program' as const, id: 'push' } }];
+  expect(id(data({ workouts: on(21), schedule }))).toEqual({ type: 'program', id: 'push' });
 });

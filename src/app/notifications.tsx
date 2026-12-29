@@ -67,7 +67,7 @@ export default function NotificationsScreen() {
             ))}
           </Row>
         ) : null}
-        {locked ? null : <Button kind="plain" label={tr('Voir le bilan d’aujourd’hui')} onPress={() => router.push('/morning')} />}
+        <Button kind="plain" label={tr('Voir le bilan d’aujourd’hui')} onPress={() => router.push('/morning')} />
       </Card>
       <Card>
         <Toggle icon="flame" title={tr('Rappel de séance')} text={scheduled ? tr('Une heure avant chaque séance prévue') : tr('Après deux jours sans séance, à 18\u00a0h')} on={s.reminders} onChange={(on) => turn(on, { reminders: on })} />
@@ -78,10 +78,10 @@ export default function NotificationsScreen() {
         {locked ? null : <Toggle icon="moon" title={tr('Ma soirée')} text={tr('Sept minutes de récupération, à 21\u00a0h\u00a030')} on={s.eveningReminder} onChange={(on) => turn(on, { eveningReminder: on })} />}
         <Toggle icon="calendar" title={tr('Bilan de la semaine')} text={tr('Le dimanche à 19\u00a0h')} on={s.weeklyReview} onChange={(on) => turn(on, { weeklyReview: on })} />
         {supabase ? <Toggle icon="invite" title={tr('Inviter un ami')} text={tr('Une idée par mois, si tu as un compte')} on={s.inviteReminder} onChange={(on) => turn(on, { inviteReminder: on })} /> : null}
-        {locked ? null : <ListRow
+        <ListRow
           title={tr('Compléments')} subtitle={supplements ? tr('Chacun a son heure') : tr('Ajoute-en un pour recevoir ses rappels')} left={<Disc icon="pill" />}
           onPress={() => router.push('/supplements')}
-        />}
+        />
       </Card>
       <Info
         icon="shield" title={tr('Sans insister')}

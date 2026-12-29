@@ -5,6 +5,7 @@ import { PROGRAMS } from '@/data/programs';
 import { savedName, tr } from '@/i18n';
 import { dateLabel, dayKey } from '@/lib/format';
 import { morningFor, type DayKind, type MorningAction } from '@/lib/morning';
+import { usePremium } from '@/lib/premium';
 import { PROFILES } from '@/lib/profile';
 import { timeAt, timeLabel, usualTime } from '@/lib/schedule';
 import type { TimeOfDay } from '@/lib/types';
@@ -15,7 +16,6 @@ import { Disc, Info } from '@/ui/blocks';
 import { QuestList } from '@/ui/game';
 import { useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, GlossCard, ListRow, Page, Txt } from '@/ui/kit';
-import { dailyScreen } from '@/ui/premium';
 import { useMorningData } from '@/ui/reminders';
 import { TimePicker } from '@/ui/time';
 
@@ -26,11 +26,10 @@ function run(a: MorningAction) {
   if (routine) begin(() => startRoutine(routine));
 }
 
-export default dailyScreen(MorningScreen);
-
-function MorningScreen() {
+export default function MorningScreen() {
   const now = useNow(60000);
-  const m = morningFor(useMorningData(), now);
+  const { locked } = usePremium();
+  const m = morningFor(useMorningData(), now, locked);
   const p = useProgress();
   const active = useStore((s) => s.active);
   const morning = useStore((s) => s.settings.morning);

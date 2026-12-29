@@ -38,7 +38,7 @@ export default function Settings() {
       {premium.onSale ? (
         <Card style={{ paddingVertical: 8 }}>
           <ListRow
-            title={tr('Amigains Premium')} subtitle={premium.access === 'premium' ? tr('Actif. Merci !') : premium.weekUntil ? tr('Ta semaine en jetons est en cours') : tr('Mon quotidien, programmes illimités, analyses')}
+            title={tr('Amigains Premium')} subtitle={premium.access === 'premium' ? tr('Actif. Merci !') : premium.weekUntil ? tr('Ta semaine en jetons est en cours') : tr('Programmes, compléments, analyses et tenues')}
             left={<Icon name="star" color={c.gold} />} onPress={openPremium}
           />
         </Card>

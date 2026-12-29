@@ -74,7 +74,7 @@ Les boutons **Story Instagram** et **Story Facebook** ouvrent directement l'édi
 ## Fonctions mises de côté
 
 `src/lib/features.ts` masque ce qui ne sort pas dans la première version : cordée, séance à deux, duels, relais, défis de groupe, repas,
-saison, photos du mois, analyses et mise sur soi. Le code, les données et les tests restent. Passer une ligne à `true` rend la fonction et
+saison, photos du mois, finesse et mise sur soi. Le code, les données et les tests restent. Passer une ligne à `true` rend la fonction et
 ses écrans. Une saison déjà commencée et des photos déjà prises restent accessibles à qui en a. Avant de rouvrir les repas, remettre les codes-barres dans le texte
 d'autorisation de la caméra (`app.json` et `locales/en.json`).
 
@@ -173,17 +173,20 @@ navigateur.
 
 | Réservé à Premium | Toujours gratuit |
 | --- | --- |
-| Résultats de « Ce qui te réussit » | Suivi des séances, exercices, objectifs, programmes proposés |
-| Programmes personnels au-delà de 3 | 3 programmes personnels |
-| « Mon quotidien » : bilan du matin, repas, compléments, météo du corps, repos, soirée, montre | Pause protégée, finesse |
+| Programmes personnels à partir du 3e | 2 programmes personnels |
+| Tous les programmes proposés, et le conseil du matin choisi parmi eux | « Corps entier, machines » et « Maison sans matériel » |
+| Compléments à partir du 3e | 2 compléments et leurs rappels |
+| Jour de repos, soirée et montre (et les repas, mis de côté) | Bilan du matin, météo du corps, notifications, pause protégée |
+| Résultats de « Ce qui te réussit » | Suivi des séances, exercices, objectifs |
+| Trois tenues d'avatar : super-héros, gladiateur, astronaute | Tout le reste du catalogue, avec les jetons gagnés |
 | Statistiques sur 1 an et depuis le début | Statistiques jusqu'à 3 mois, historique complet, export |
 | Saisons, à partir de la deuxième | Première saison |
 | Disques émeraude et aurore | Amis, défis, classement, photos |
 
-Premium ne donne ni XP, ni avantage au classement. Les jetons du jour de repos et des défis de récupération passent par « Mon
-quotidien » : ils sont donc réservés aussi, et ces défis ne sont pas proposés en gratuit. Si l'abonnement s'arrête, rien n'est
-effacé : les programmes en trop restent utilisables, les rappels de compléments et de soirée et la lecture
-de la montre s'arrêtent. En gratuit, la notification du matin arrive toujours, mais elle ouvre l'accueil.
+Premium ne donne ni XP, ni avantage au classement. Les jetons du jour de repos et des défis de soirée ou de
+marche passent par des écrans réservés : ces défis ne sont pas proposés en gratuit. Si l'abonnement s'arrête, rien n'est
+effacé : les programmes et les compléments en trop restent utilisables, rappels compris, et l'avatar garde la tenue qu'il
+porte jusqu'à ce qu'on en change. Seuls le rappel de soirée et la lecture de la montre s'arrêtent.
 Les règles sont dans `src/lib/premium.ts`.
 
 **Une semaine de Premium** s'achète aussi 1 500 jetons, dans la boutique et sur la page Premium, une fois la vente ouverte. À
@@ -194,13 +197,18 @@ personne qui modifie ses données ou son horloge peut tricher. Si cela devient f
 Pour ouvrir la vente :
 
 1. Dans App Store Connect et Google Play Console, signe les contrats de vente, puis crée un abonnement annuel à 29,99 €
-   (avec 7 jours d'essai), un abonnement mensuel à 2,99 € et un achat unique « à vie » à 89,99 €. Les prix se règlent là,
-   jamais dans le code.
-2. Dans RevenueCat, crée le droit d'accès `premium`, rattache-lui les trois produits, puis crée une offre par défaut avec les
-   formules **Annual**, **Monthly** et **Lifetime**.
+   (avec 7 jours d'essai) et un abonnement mensuel à 2,99 €. Les prix se règlent là, jamais dans le code. L'économie affichée
+   sur l'année (16 %) est calculée à partir de ces deux prix. Ne pas ajouter de prix barré qui n'a jamais été demandé : c'est
+   une pratique commerciale trompeuse.
+2. Dans RevenueCat, crée le droit d'accès `premium`, rattache-lui les deux produits, puis crée une offre par défaut avec les
+   formules **Annual** et **Monthly**.
 3. Renseigne `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` et `EXPO_PUBLIC_PRIVACY_URL`, en local et
    dans les variables d'environnement EAS. Une clé de test (`test_…`) ne doit jamais servir dans une version publiée.
 4. Teste un achat, une résiliation et « Retrouver mon achat » sur un vrai téléphone, avec une version de développement.
+
+**Essayer sans vendre** : `EXPO_PUBLIC_PREMIUM_DEMO=1` remplace le magasin par un faux achat, sans paiement, signalé sur la page
+Premium (`src/lib/demo.ts`). C'est ce qu'il faut pour un APK d'essai, car une clé de test RevenueCat le ferait planter. Ne jamais
+l'activer dans une version envoyée à un magasin.
 
 RevenueCat reçoit les achats et l'identifiant du compte Amigains, jamais l'e-mail ni les séances. La politique de
 confidentialité et les fiches des magasins doivent le mentionner.

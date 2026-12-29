@@ -5,11 +5,12 @@ import { Platform } from 'react-native';
 import { tr } from '@/i18n';
 import { parseNum } from '@/lib/format';
 import { askPermission } from '@/lib/notify';
+import { supplementsFull, usePremium } from '@/lib/premium';
 import { deleteSupplement, getState, saveSupplement } from '@/store/store';
 import { Choice } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { Button, Card, Field, Page, Txt } from '@/ui/kit';
-import { dailyScreen } from '@/ui/premium';
+import { openPremium } from '@/ui/premium';
 
 /** Lit « 8:05 », « 8h05 » ou « 8 ». */
 function parseTime(text: string) {
@@ -18,9 +19,8 @@ function parseTime(text: string) {
   return m && hour < 24 && minute < 60 ? { hour, minute } : null;
 }
 
-export default dailyScreen(SupplementEdit);
-
-function SupplementEdit() {
+export default function SupplementEdit() {
+  const { locked } = usePremium();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [old] = useState(() => getState().supplements.find((s) => s.id === id));
   const [name, setName] = useState(old?.name ?? '');
@@ -33,6 +33,7 @@ function SupplementEdit() {
   const creatine = /cr[ée]atine/i.test(name) && grams > 3;
 
   const save = async () => {
+    if (!old && supplementsFull(getState().supplements.length, locked)) return openPremium();
     const at = parseTime(time);
     if (!name.trim()) return notice(tr('Nom manquant'), tr('Écris le nom de ton complément.'));
     if (type === 'heure' && !at) return notice(tr('Heure non reconnue'), tr('Écris-la sous la forme 8:30.'));
