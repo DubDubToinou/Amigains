@@ -30,7 +30,7 @@ export function WithAccount({ children }: { children: (me: string) => ReactNode 
   return supabase ? (
     <Empty
       title={tr('Entraîne-toi avec les autres')}
-      text={tr('Partage tes séances, compare ton XP avec tes amis et relève des défis à plusieurs.')}
+      text={tr('Partage tes séances, compare ton XP avec tes amis et retrouve les gens de ta salle.')}
       action={<Button label={tr('Se connecter')} onPress={() => router.push('/sign-in')} />}
     />
   ) : (

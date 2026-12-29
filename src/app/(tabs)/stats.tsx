@@ -14,7 +14,7 @@ import { Disc } from '@/ui/blocks';
 import { BrandBar } from '@/ui/brand';
 import { BodyMap, Scale } from '@/ui/body';
 import { Bars } from '@/ui/charts';
-import { useNow, useProgress } from '@/ui/hooks';
+import { useFeature, useNow, useProgress } from '@/ui/hooks';
 import { Button, Card, Empty, GlossCard, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { bestLabel } from '@/ui/labels';
 import { PeriodPicker } from '@/ui/premium';
@@ -35,6 +35,8 @@ export default function Stats() {
   const c = useColors();
   const now = useNow(60000);
   const p = useProgress();
+  const withAnalyses = useFeature('analyses');
+  const withPhotos = useFeature('photos');
   const workouts = useStore((s) => s.workouts);
   const [picked, setPeriod] = useState<Period>('month');
   const { locked } = usePremium();
@@ -159,17 +161,19 @@ export default function Stats() {
         </Card>
       ) : null}
 
-      <Card>
-        {plateaus.map((x) => (
-          <ListRow
-            key={x.exerciseId} title={tr('Tu cales au {0}', exerciseInline(x.exerciseId))} subtitle={tr('Trois façons d’en sortir')} left={<Disc icon="trend" />}
-            onPress={() => router.push({ pathname: '/plateau/[id]', params: { id: x.exerciseId } })}
-          />
-        ))}
-        <ListRow title={tr('Ce qui te réussit')} subtitle={tr('Sommeil, horaires, repos et force')} left={<Disc icon="bulb" />} onPress={() => router.push('/insights')} />
-        <ListRow title={tr('Mes photos')} subtitle={tr('Photo du mois, avant et après')} left={<Disc icon="image" />} onPress={() => router.push('/photos')} />
-        <ListRow title={tr('Finesse en douceur')} subtitle={tr('La tendance, pas la balance du matin')} left={<Disc icon="heart" />} onPress={() => router.push('/slim')} />
-      </Card>
+      {plateaus.length || withAnalyses || withPhotos ? (
+        <Card>
+          {plateaus.map((x) => (
+            <ListRow
+              key={x.exerciseId} title={tr('Tu cales au {0}', exerciseInline(x.exerciseId))} subtitle={tr('Trois façons d’en sortir')} left={<Disc icon="trend" />}
+              onPress={() => router.push({ pathname: '/plateau/[id]', params: { id: x.exerciseId } })}
+            />
+          ))}
+          {withAnalyses ? <ListRow title={tr('Ce qui te réussit')} subtitle={tr('Sommeil, horaires, repos et force')} left={<Disc icon="bulb" />} onPress={() => router.push('/insights')} /> : null}
+          {withPhotos ? <ListRow title={tr('Mes photos')} subtitle={tr('Photo du mois, avant et après')} left={<Disc icon="image" />} onPress={() => router.push('/photos')} /> : null}
+          {withAnalyses ? <ListRow title={tr('Finesse en douceur')} subtitle={tr('La tendance, pas la balance du matin')} left={<Disc icon="heart" />} onPress={() => router.push('/slim')} /> : null}
+        </Card>
+      ) : null}
 
       <Button kind="plain" label={tr('Historique des séances')} onPress={() => router.push('/history')} />
     </Page>

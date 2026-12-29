@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { errorText } from '@/lib/community';
 import { currentPlan, withPlan } from '@/lib/daily';
+import { isOpen, type Feature } from '@/lib/features';
 import { dayKey, dayTime } from '@/lib/format';
 import { computeProgress, type Life } from '@/lib/game';
 import { premiumWeekEnd } from '@/lib/economy';
@@ -18,6 +19,9 @@ export function useNow(everyMs = 1000): number {
   }, [everyMs]);
   return now;
 }
+
+/** Une fonction mise de côté reste ouverte à qui l'utilisait déjà. */
+export const useFeature = (f: Feature) => useStore((s) => isOpen(f, s));
 
 /** Ouvre puis referme la semaine de Premium achetée en jetons. À appeler une seule fois, à la racine. */
 export function usePremiumWeek() {

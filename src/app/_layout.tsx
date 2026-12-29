@@ -23,7 +23,7 @@ import { syncWorkouts } from '@/lib/sync';
 import { loadStore, useStore } from '@/store/store';
 import { branded } from '@/ui/brand';
 import { CoinBurst } from '@/ui/coin-burst';
-import { usePremiumWeek } from '@/ui/hooks';
+import { useFeature, usePremiumWeek } from '@/ui/hooks';
 import { OpeningScreen } from '@/ui/opening';
 import { useReminders } from '@/ui/reminders';
 import { useRestEnd } from '@/ui/rest-end';
@@ -126,6 +126,10 @@ export default function RootLayout() {
 
 /** Une autre langue redessine tous les écrans, sinon ceux déjà ouverts garderaient leurs anciens textes. */
 function Screens({ onboarded }: { onboarded: boolean }) {
+  const open = {
+    together: useFeature('together'), challenges: useFeature('challenges'), meals: useFeature('meals'), seasons: useFeature('seasons'),
+    photos: useFeature('photos'), analyses: useFeature('analyses'), bets: useFeature('bets'),
+  };
   return (
     <Stack
       screenOptions={{
@@ -150,36 +154,18 @@ function Screens({ onboarded }: { onboarded: boolean }) {
         <Stack.Screen name="check" options={{ ...branded(tr('Météo du corps')), presentation: 'modal' }} />
         <Stack.Screen name="comeback" options={{ ...branded(tr('Retour')) }} />
         <Stack.Screen name="firsts" options={{ ...branded(tr('Premières fois')) }} />
-        <Stack.Screen name="season/index" options={{ ...branded(tr('Ma saison')) }} />
-        <Stack.Screen name="season/[id]" options={{ ...branded(tr('Le film')) }} />
         <Stack.Screen name="plateau/[id]" options={{ ...branded(tr('Progression')) }} />
-        <Stack.Screen name="insights" options={{ ...branded(tr('Mes habitudes')) }} />
         <Stack.Screen name="pause" options={{ ...branded(tr('Pause')) }} />
         <Stack.Screen name="rest-day" options={{ ...branded(tr('Repos')) }} />
-        <Stack.Screen name="protein" options={{ ...branded(tr('Repère protéines')) }} />
-        <Stack.Screen name="meals" options={{ ...branded(tr('Mes repas')) }} />
-        <Stack.Screen name="scan" options={{ ...branded(tr('Scanner un produit')), presentation: 'modal' }} />
         <Stack.Screen name="supplements" options={{ ...branded(tr('Mes compléments')) }} />
         <Stack.Screen name="supplement/[id]" options={{ ...branded(tr('Complément')), presentation: 'modal' }} />
-        <Stack.Screen name="slim" options={{ ...branded(tr('Finesse')) }} />
         <Stack.Screen name="evening" options={{ ...branded(tr('Ma soirée')) }} />
         <Stack.Screen name="morning" options={{ ...branded(tr('Mon matin')) }} />
         <Stack.Screen name="training" options={{ ...branded(tr('Mes jours')) }} />
         <Stack.Screen name="notifications" options={{ ...branded(tr('Notifications')) }} />
-        <Stack.Screen name="photos/index" options={{ ...branded(tr('Mes photos')) }} />
-        <Stack.Screen name="photos/new" options={{ ...branded(tr('Photo du mois')) }} />
-        <Stack.Screen name="photos/compare" options={{ ...branded(tr('Avant et après')) }} />
         <Stack.Screen name="photo-session/[id]" options={{ ...branded(tr('Photo de séance')) }} />
         <Stack.Screen name="premium" options={{ ...branded(tr('Premium')) }} />
         <Stack.Screen name="shop" options={{ ...branded(tr('Boutique')) }} />
-        <Stack.Screen name="bet" options={{ ...branded(tr('Mise sur toi')) }} />
-        <Stack.Screen name="rope" options={{ ...branded(tr('Ma cordée')) }} />
-        <Stack.Screen name="duel/new" options={{ ...branded(tr('Nouveau duel')), presentation: 'modal' }} />
-        <Stack.Screen name="duel/[id]" options={{ ...branded(tr('Duel')) }} />
-        <Stack.Screen name="live/new" options={{ ...branded(tr('S’entraîner à deux')), presentation: 'modal' }} />
-        <Stack.Screen name="live/[id]" options={{ ...branded(tr('Séance à deux')) }} />
-        <Stack.Screen name="relay/new" options={{ ...branded(tr('Nouveau relais')), presentation: 'modal' }} />
-        <Stack.Screen name="relay/[id]" options={{ ...branded(tr('Le relais')) }} />
         <Stack.Screen name="gym" options={{ ...branded(tr('Ma salle')) }} />
         <Stack.Screen name="circle" options={{ ...branded(tr('Mon cercle')) }} />
         <Stack.Screen name="health" options={{ ...branded(tr('Ma montre')) }} />
@@ -196,6 +182,39 @@ function Screens({ onboarded }: { onboarded: boolean }) {
         <Stack.Screen name="user/[id]" options={{ ...branded(tr('Profil')) }} />
         <Stack.Screen name="invite" options={{ ...branded(tr('Inviter des amis')) }} />
         <Stack.Screen name="people" options={{ ...branded(tr('Trouver des amis')) }} />
+      </Stack.Protected>
+      {/* Fonctions mises de côté : voir `src/lib/features.ts`. */}
+      <Stack.Protected guard={onboarded && open.seasons}>
+        <Stack.Screen name="season/index" options={{ ...branded(tr('Ma saison')) }} />
+        <Stack.Screen name="season/[id]" options={{ ...branded(tr('Le film')) }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.analyses}>
+        <Stack.Screen name="insights" options={{ ...branded(tr('Mes habitudes')) }} />
+        <Stack.Screen name="slim" options={{ ...branded(tr('Finesse')) }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.meals}>
+        <Stack.Screen name="protein" options={{ ...branded(tr('Repère protéines')) }} />
+        <Stack.Screen name="meals" options={{ ...branded(tr('Mes repas')) }} />
+        <Stack.Screen name="scan" options={{ ...branded(tr('Scanner un produit')), presentation: 'modal' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.photos}>
+        <Stack.Screen name="photos/index" options={{ ...branded(tr('Mes photos')) }} />
+        <Stack.Screen name="photos/new" options={{ ...branded(tr('Photo du mois')) }} />
+        <Stack.Screen name="photos/compare" options={{ ...branded(tr('Avant et après')) }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.bets}>
+        <Stack.Screen name="bet" options={{ ...branded(tr('Mise sur toi')) }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.together}>
+        <Stack.Screen name="rope" options={{ ...branded(tr('Ma cordée')) }} />
+        <Stack.Screen name="duel/new" options={{ ...branded(tr('Nouveau duel')), presentation: 'modal' }} />
+        <Stack.Screen name="duel/[id]" options={{ ...branded(tr('Duel')) }} />
+        <Stack.Screen name="live/new" options={{ ...branded(tr('S’entraîner à deux')), presentation: 'modal' }} />
+        <Stack.Screen name="live/[id]" options={{ ...branded(tr('Séance à deux')) }} />
+        <Stack.Screen name="relay/new" options={{ ...branded(tr('Nouveau relais')), presentation: 'modal' }} />
+        <Stack.Screen name="relay/[id]" options={{ ...branded(tr('Le relais')) }} />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && open.challenges}>
         <Stack.Screen name="challenge-new" options={{ ...branded(tr('Nouveau défi')), presentation: 'modal' }} />
         <Stack.Screen name="challenge/[id]" options={{ ...branded(tr('Défi')) }} />
       </Stack.Protected>

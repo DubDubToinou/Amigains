@@ -9,7 +9,7 @@ import { REWARDS } from '@/lib/game';
 import { usePremium } from '@/lib/premium';
 import { Disc } from '@/ui/blocks';
 import { BadgeTile, QuestList } from '@/ui/game';
-import { useDayPlan, useProgress } from '@/ui/hooks';
+import { useDayPlan, useFeature, useProgress } from '@/ui/hooks';
 import { Icon } from '@/ui/icons';
 import { Card, ListRow, Meter, Page, Row, Txt } from '@/ui/kit';
 import { useColors } from '@/ui/theme';
@@ -18,6 +18,7 @@ export default function Rewards() {
   const c = useColors();
   const { onSale } = usePremium();
   const p = useProgress();
+  const withBets = useFeature('bets');
   const plan = useDayPlan();
   const of = (period: string) => p.quests.filter((q) => q.period === period);
   const r = REWARDS;
@@ -37,7 +38,7 @@ export default function Rewards() {
       </Row>
       <Card style={{ paddingVertical: 8 }}>
         <ListRow title={tr('La boutique')} subtitle={p.shields ? tr('{0} en réserve', plural(p.shields, 'bouclier')) : tr('Bouclier de streak, disques à collectionner')} left={<Disc icon="bag" />} onPress={() => router.push('/shop')} />
-        <ListRow title={tr('Mise sur toi')} subtitle={tr('Tes jetons, pas ton argent')} left={<Disc icon="flag" />} onPress={() => router.push('/bet')} />
+        {withBets ? <ListRow title={tr('Mise sur toi')} subtitle={tr('Tes jetons, pas ton argent')} left={<Disc icon="flag" />} onPress={() => router.push('/bet')} /> : null}
       </Card>
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
