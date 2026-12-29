@@ -105,6 +105,10 @@ les deux. Les captures anglaises sont dans `en/img/`.
 Trois pages répondent à des recherches Google : calcul du 1RM, disques à mettre sur la barre, carnet de musculation. Leurs calculs
 sont dans `outils.js`, avec les règles de `src/lib/workout.ts` et `src/lib/plates.ts`. Ajouter toute nouvelle page à `sitemap.xml`.
 
+`testeurs/index.html` (`en/testers.html` en anglais) recrute les testeurs du test fermé Google Play. Elle reste hors du plan du site et
+des moteurs de recherche, et rien n'y mène depuis l'accueil. Elle pointe vers le groupe Google `amigains-testeurs` : changer l'adresse
+dans les deux pages si le groupe porte un autre nom. La supprimer quand l'application est publiée.
+
 La partie Premium de l'accueil (`#premium`) est écrite à la main, dans les deux langues. La mettre à jour si les prix changent dans les
 magasins, si `src/lib/premium.ts` change ce qui est réservé, ou si `LAUNCH_PRICE` passe à `false`.
 
