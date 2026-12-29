@@ -14,7 +14,7 @@ import { Info } from '@/ui/blocks';
 import { confirm, notice } from '@/ui/dialogs';
 import { useLoad, useNow } from '@/ui/hooks';
 import { Button, Card, Chip, Empty, GlossCard, Loading, Meter, Page, Row, Txt } from '@/ui/kit';
-import { LATE_MS, prepareRing, ring } from '@/ui/rest-end';
+import { LATE_MS, prepareRing, ring, wasAway } from '@/ui/rest-end';
 import { attempt, Avatar, WithAccount } from '@/ui/social';
 
 const EVERY = 2500;
@@ -108,8 +108,8 @@ function LiveView({ id, me }: { id: string; me: string }) {
   const resting = left > 0 && !ended;
   useEffect(() => {
     restUntil.current = endsAt ?? 0;
-    syncRestAlert(endsAt && !ended ? endsAt : null);
-  }, [endsAt, ended]);
+    syncRestAlert(endsAt && !ended ? endsAt : null, `/live/${id}`);
+  }, [endsAt, ended, id]);
   // Fin prévue du repos en cours. Rien ne sonne si on le passe soi-même.
   const planned = useRef(0);
   const skipped = useRef(false);
@@ -118,7 +118,7 @@ function LiveView({ id, me }: { id: string; me: string }) {
       planned.current = endsAt ?? 0;
       return prepareRing();
     }
-    if (planned.current && !skipped.current && Date.now() - planned.current < LATE_MS) ring();
+    if (planned.current && !skipped.current && Date.now() - planned.current < LATE_MS && !wasAway(planned.current)) ring();
     planned.current = 0;
     skipped.current = false;
   }, [resting, endsAt]);

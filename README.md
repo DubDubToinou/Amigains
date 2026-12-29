@@ -252,8 +252,13 @@ Les notifications venues d'autres personnes (encouragement, invitation, duel) de
 ## Fin du repos et fin de séance
 
 - **Fin du repos** : `useRestEnd` (`src/ui/rest-end.ts`) joue un son et deux vibrations, quel que soit l'écran ouvert. Le son se
-  mélange à la musique et se tait en mode silencieux. Téléphone verrouillé, c'est la notification qui sonne et vibre.
-  « Passer » ne déclenche rien. Le son `assets/sounds/fin-repos.wav` a été créé pour l'application.
+  mélange à la musique et se tait en mode silencieux. Application en arrière-plan ou téléphone verrouillé, c'est la notification qui
+  sonne et vibre, avec le même son. « Passer » ne déclenche rien. Le son `assets/sounds/fin_repos.wav` a été créé pour
+  l'application.
+- **Repos en arrière-plan sur Android** : `modules/rest-timer`, module natif du projet, donc à recompiler. Il affiche le
+  compte à rebours, en notification en direct à partir d'Android 16, et sonne à l'heure sans l'autorisation « Alarmes et
+  rappels ». Un service court (`shortService`) tient environ trois minutes ; au-delà, des alarmes approximatives de plus
+  en plus rapprochées prennent la suite.
 - **Durée douteuse** (`src/lib/duration.ts`) : plus de 30 minutes sans série validée, ou trop peu de temps pour les séries
   notées. L'application propose alors une durée avant d'enregistrer. Les heures de validation ne quittent pas le téléphone.
 - **Programme tiré d'une séance libre** (`src/lib/routine-from.ts`) : proposé à partir de 3 exercices et 8 séries, sauf séance

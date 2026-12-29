@@ -2140,6 +2140,8 @@ export const EN: Record<string, string> = {
   'Bilan de la semaine': 'Weekly review',
   'Inviter un ami': 'Invite a friend',
   'Fin du repos': 'End of rest',
+  'Repos en cours': 'Resting',
+  'Touche pour revenir à ta séance.': 'Tap to go back to your workout.',
   'Rappels d\'entraînement': 'Training reminders',
   'Rappels de compléments': 'Supplement reminders',
   'Repos terminé': 'Rest is over',
