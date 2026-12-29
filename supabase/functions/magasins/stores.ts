@@ -1,5 +1,5 @@
 /** Lecture des réponses des deux magasins, sans dépendance pour être testable avec Jest. */
-export const APP_ID = 'com.dubdubtoinou.amigains';
+export const APP_ID = 'com.amigains.app';
 
 export const appStoreLookup = (id: string) => `https://itunes.apple.com/lookup?bundleId=${id}&country=fr`;
 export const playPage = (id: string) => `https://play.google.com/store/apps/details?id=${id}`;

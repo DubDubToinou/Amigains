@@ -11,7 +11,7 @@
       "en": "./locales/en.json"
     },
     "ios": {
-      "bundleIdentifier": "com.dubdubtoinou.amigains",
+      "bundleIdentifier": "com.amigains.app",
       "usesAppleSignIn": true,
       "supportsTablet": true,
       "config": {
@@ -30,7 +30,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.dubdubtoinou.amigains",
+      "package": "com.amigains.app",
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "permissions": [
         "android.permission.health.READ_STEPS",

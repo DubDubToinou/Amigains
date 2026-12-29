@@ -34,7 +34,7 @@ retour `amigains://`. Le lien avec la montre (Apple Santé, Health Connect) en a
    | Facebook | Facebook | developers.facebook.com |
    | X (Twitter) | X / Twitter (OAuth 2.0) | developer.x.com |
    | LinkedIn | LinkedIn (OIDC) | linkedin.com/developers |
-   | Apple | Apple (ajouter aussi l'identifiant `com.dubdubtoinou.amigains`) | developer.apple.com |
+   | Apple | Apple (ajouter aussi l'identifiant `com.amigains.app`) | developer.apple.com |
 
    Un réseau laissé inactif n'a pas de bouton dans l'application : Google seul suffit pour commencer.
    Supabase n'annonce pas l'état de X : une fois X activé, ajoute `EXPO_PUBLIC_X_SIGN_IN=1` pour afficher son bouton.
@@ -372,7 +372,7 @@ Pour un essai direct sur un téléphone, sans magasin : `npx eas-cli@latest buil
   `src/lib/food.ts` une fois l'adresse publique choisie.
 - Modération : les signalements arrivent dans la table `reports`, les mots refusés sont dans `banned_words`.
   Les cercles réunissent des inconnus : il faut quelqu'un pour lire les signalements avant de les ouvrir à tous.
-- L'identifiant `com.dubdubtoinou.amigains` (`app.json`) ne peut plus changer après la première publication.
+- L'identifiant `com.amigains.app` (`app.json`) ne peut plus changer après la première publication.
 
 ## Catalogue
 
